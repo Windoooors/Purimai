@@ -11,6 +11,7 @@ using UI.Settings.Managers;
 using UI.Theming;
 using UI.TitleScreen;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;

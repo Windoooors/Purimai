@@ -12,14 +12,22 @@ namespace UI.InGame
 
         private AchievementType _achievementType;
 
+        private static ScoreIndicator _instance;
+
+        public static ScoreIndicator Instance =>
+            _instance ??= FindAnyObjectByType<ScoreIndicator>(FindObjectsInactive.Include);
+        
         private int _settingsIndex;
 
         private void Start()
         {
+            _instance = this;
             _achievementType = (AchievementType)SettingsPool.GetValue("achievement_type");
+            
+            UpdateText();
         }
 
-        private void Update()
+        public void UpdateText()
         {
             titleText.text = _settingsIndex switch
             {

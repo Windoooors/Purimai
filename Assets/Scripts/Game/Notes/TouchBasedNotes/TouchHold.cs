@@ -423,9 +423,6 @@ namespace Game.Notes.TouchBasedNotes
 
         private void GetTouchHoldTransform(ref TouchHoldTransform result)
         {
-            if (result == null)
-                return;
-
             var currentPosition = ChartPlayer.Instance.TimeInMilliseconds;
 
             var startEmergingTiming = timing - TouchOnScreenTime - TouchOnScreenTime / 4f;
@@ -470,7 +467,7 @@ namespace Game.Notes.TouchBasedNotes
             result.Shown = false;
         }
 
-        private class TouchHoldTransform
+        private struct TouchHoldTransform
         {
             public float Alpha;
             public float Position;

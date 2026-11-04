@@ -292,9 +292,6 @@ namespace Game.Notes
 
         protected void GetTapOrLineTransform(ref TapOrLineTransform result)
         {
-            if (result == null)
-                return;
-
             var currentPosition = ChartPlayer.Instance.TimeInMilliseconds;
 
             var startEmergingTiming = timing - 2 * OnScreenTime;
@@ -379,7 +376,7 @@ namespace Game.Notes
             return (state, fast, true);
         }
 
-        protected class TapOrLineTransform
+        protected struct TapOrLineTransform
         {
             public float Alpha;
             public float PositionInLane;

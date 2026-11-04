@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Linq;
 using Game.NoteEffects;
@@ -6,10 +7,12 @@ using Game.Notes.TapBasedNotes;
 using Game.Theming;
 using LitMotion;
 using UI;
+using UI.InGame;
 using UI.Settings;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Scripting;
 using UnityEngine.UI;
 using UnityEngine.Video;
 using Logger = Logging.Logger;
@@ -100,6 +103,10 @@ namespace Game
 
         public void Awake()
         {
+#if !UNITY_EDITOR
+            GarbageCollector.GCMode = GarbageCollector.Mode.Disabled;
+#endif
+            
             Instance = this;
 
             _needCalibrationThreshold = PlayerPrefs.GetFloat("CalibrationDeltaTimeThreshold", 0.020f);
@@ -150,7 +157,7 @@ namespace Game
                     .Bind(x => Maidata.SongBassHandler.Volume = x);
             }
 
-            NoteGenerator.Instance.notesList.ForEach(noteBase =>
+            foreach (var noteBase in NoteGenerator.Instance.notesList)
             {
                 var judged = noteBase switch
                 {
@@ -161,7 +168,7 @@ namespace Game
 
                 if (_timeInSeconds + 0.1f >= noteBase.emergingTime / 1000f && (!judged || noteBase.enabled))
                     noteBase.ManualUpdate();
-            });
+            }
         }
 
         private void LateUpdate()
@@ -260,10 +267,18 @@ namespace Game
             _paused = true;
 
             succeed = true;
+            
+#if !UNITY_EDITOR
+            GarbageCollector.GCMode = GarbageCollector.Mode.Enabled;
+#endif
         }
 
         public void Resume()
         {
+#if !UNITY_EDITOR
+            GarbageCollector.GCMode = GarbageCollector.Mode.Disabled;
+#endif
+            
             StartCoroutine(ResumeRoutine());
 
             return;

@@ -456,7 +456,7 @@ namespace Game.Notes.TapBasedNotes
             }
         }
 
-        private class HoldTransform
+        private struct HoldTransform
         {
             public float Alpha;
             public float HoldSpriteLength;

@@ -5,6 +5,7 @@ using UI.LevelSelection;
 using UI.Settings;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Scripting;
 using UnityEngine.UIElements;
 
 namespace UI.Result
@@ -46,6 +47,10 @@ namespace UI.Result
 
         private void Initialize()
         {
+#if !UNITY_EDITOR
+            GarbageCollector.GCMode = GarbageCollector.Mode.Enabled;
+#endif
+            
             ScreenOrientationManager.Instance.DisablePortrait();
 
             _maidata = ChartPlayer.Instance.Maidata;

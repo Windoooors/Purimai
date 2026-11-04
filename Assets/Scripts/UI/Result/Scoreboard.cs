@@ -1,4 +1,5 @@
 using Game.Notes;
+using UI.InGame;
 
 namespace UI.Result
 {
@@ -71,6 +72,8 @@ namespace UI.Result
             }
 
             CurrentCount++;
+            
+            ScoreIndicator.Instance.UpdateText();
         }
 
         public int GetPerfectCount()

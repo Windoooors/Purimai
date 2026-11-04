@@ -100,8 +100,10 @@ namespace Game
             {
                 if (_disposed || _sourceStream == 0) return false;
                 var inMixer = BassMix.ChannelGetMixer(_sourceStream) != 0;
-                var isPaused = BassMix.ChannelHasFlag(_sourceStream, MixerPauseFlag);
-                return inMixer && !isPaused && Bass.ChannelIsActive(_sourceStream) == PlaybackState.Playing;
+                var isPaused = ChannelHasFlag(_sourceStream, MixerPauseFlag);
+
+                var result = inMixer && !isPaused && Bass.ChannelIsActive(_sourceStream) == PlaybackState.Playing;
+                return result;
             }
         }
 
@@ -143,7 +145,7 @@ namespace Game
         {
             CheckDisposed();
 
-            var state = BassMix.ChannelHasFlag(_sourceStream, MixerPauseFlag);
+            var state = ChannelHasFlag(_sourceStream, MixerPauseFlag);
 
             if (state)
                 BassMix.ChannelRemoveFlag(_sourceStream, MixerPauseFlag);
@@ -188,6 +190,12 @@ namespace Game
         ~BassHandler()
         {
             Dispose();
+        }
+        
+        private static bool ChannelHasFlag(int handle, BassFlags flag)
+        {
+            var currentFlags = BassMix.ChannelFlags(handle, BassFlags.Default, BassFlags.Default);
+            return (currentFlags & flag) == flag;
         }
     }
 }
