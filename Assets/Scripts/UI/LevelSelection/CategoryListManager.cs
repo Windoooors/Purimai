@@ -29,7 +29,7 @@ namespace UI.LevelSelection
 
         public static CategoryListManager Instance =>
             _instance == null
-                ? FindObjectsByType<CategoryListManager>(FindObjectsInactive.Include)[^1]
+                ? FindObjectsByType<CategoryListManager>(FindObjectsInactive.Include, FindObjectsSortMode.None)[^1]
                 : _instance;
 
         private void Awake()

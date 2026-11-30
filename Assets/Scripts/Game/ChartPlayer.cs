@@ -154,7 +154,7 @@ namespace Game
             {
                 isPlaying = false;
                 LMotion.Create(_songVolume, 0, 0.5f).WithOnComplete(OnPlayCompleted)
-                    .Bind(x => Maidata.SongBassHandler.Volume = x);
+                    .Bind(x => Maidata.SongAudioHandler.Volume = x);
             }
 
             foreach (var noteBase in NoteGenerator.Instance.notesList)
@@ -179,9 +179,9 @@ namespace Game
             if (_cueSoundIndex >= NoteGenerator.Instance.CriticalTimeList.Count)
                 return;
 
-            var audioTime = Maidata.SongBassHandler?.GetPosition();
+            var audioTime = Maidata.SongAudioHandler?.GetPosition();
 
-            if (_timeInSeconds <= 0 || !(Maidata.SongBassHandler?.IsPlaying ?? false))
+            if (_timeInSeconds <= 0 || !(Maidata.SongAudioHandler?.IsPlaying ?? false))
                 audioTime = _timeInSeconds;
 
             if (audioTime * 1000 >= NoteGenerator.Instance.CriticalTimeList[_cueSoundIndex])
@@ -198,10 +198,10 @@ namespace Game
 
         private void CalibrateTime()
         {
-            if (!Maidata.SongBassHandler.IsPlaying)
+            if (!Maidata.SongAudioHandler.IsPlaying)
                 return;
 
-            var songPosition = (float)Maidata.SongBassHandler.GetPosition();
+            var songPosition = (float)Maidata.SongAudioHandler.GetPosition();
 
             if (!_startCalibrated &&
                 songPosition > 0)
@@ -262,7 +262,7 @@ namespace Game
             }
 
             _videoPlayer?.Pause();
-            Maidata.SongBassHandler.Pause();
+            Maidata.SongAudioHandler.Pause();
 
             _paused = true;
 
@@ -336,14 +336,14 @@ namespace Game
                 vp.targetTexture = _videoTexture;
 
                 backgroundImage.texture = _videoTexture;
-                backgroundImage.material.SetTexture("_MainTex", _videoTexture);
-                judgeCircleGlowSpriteRenderer.material.SetTexture("_Background", _videoTexture);
+                backgroundImage.material.SetTexture(Shader.PropertyToID("_MainTex"), _videoTexture);
+                judgeCircleGlowSpriteRenderer.material.SetTexture(Shader.PropertyToID("_Background"), _videoTexture);
 
-                judgeCircleGlowSpriteRenderer.material.SetFloat("_Width", _videoPlayer.width);
-                judgeCircleGlowSpriteRenderer.material.SetFloat("_Height", _videoPlayer.height);
+                judgeCircleGlowSpriteRenderer.material.SetFloat(Shader.PropertyToID("_Width"), _videoPlayer.width);
+                judgeCircleGlowSpriteRenderer.material.SetFloat(Shader.PropertyToID("_Height"), _videoPlayer.height);
 
-                backgroundImage.material.SetFloat("_Width", _videoPlayer.width);
-                backgroundImage.material.SetFloat("_Height", _videoPlayer.height);
+                backgroundImage.material.SetFloat(Shader.PropertyToID("_Width"), _videoPlayer.width);
+                backgroundImage.material.SetFloat(Shader.PropertyToID("_Height"), _videoPlayer.height);
             };
 
             _videoPlayer.Prepare();
@@ -361,18 +361,18 @@ namespace Game
                     targetIndex = 5;
 
                 judgeCircleSpriteRenderer.color = judgeCircleColors[targetIndex];
-                judgeCircleGlowSpriteRenderer.material.SetColor("_Tint", judgeCircleColors[targetIndex]);
+                judgeCircleGlowSpriteRenderer.material.SetColor(Shader.PropertyToID("_Tint"), judgeCircleColors[targetIndex]);
             }
             else
             {
                 judgeCircleSpriteRenderer.color = Color.white;
-                judgeCircleGlowSpriteRenderer.material.SetColor("_Tint", Color.white);
+                judgeCircleGlowSpriteRenderer.material.SetColor(Shader.PropertyToID("_Tint"), Color.white);
             }
         }
 
         private void OnPlayCompleted()
         {
-            Maidata.SongBassHandler.Stop();
+            Maidata.SongAudioHandler.Stop();
 
             ShowResult();
         }
@@ -391,8 +391,8 @@ namespace Game
         {
             yield return new WaitForSeconds(delay);
 
-            Maidata.SongBassHandler.Play();
-            _timeInSeconds = (float)Maidata.SongBassHandler.GetPosition();
+            Maidata.SongAudioHandler.Play();
+            _timeInSeconds = (float)Maidata.SongAudioHandler.GetPosition();
         }
 
         private IEnumerator VideoPlaybackRoutine(float delay)
@@ -420,7 +420,7 @@ namespace Game
         {
             isPlaying = true;
 
-            _songLengthInSeconds = (float)Maidata.SongBassHandler.Duration;
+            _songLengthInSeconds = (float)Maidata.SongAudioHandler.Duration;
 
             _delayedAudioPlaybackRoutine = StartCoroutine(AudioPlaybackRoutine(_generalPlaybackDelayInSeconds));
         }
@@ -435,7 +435,7 @@ namespace Game
 
             Maidata = maidata;
 
-            Maidata.SongBassHandler.Volume = _songVolume;
+            Maidata.SongAudioHandler.Volume = _songVolume;
 
             levelDifficultyIndex = difficultyIndex;
 
@@ -453,16 +453,16 @@ namespace Game
                     ? maidata.BlurredSongCoverAsBackgroundDecodedImage.GetTexture2D()
                     : maidata.SongCoverDecodedImage.GetTexture2D();
 
-                judgeCircleGlowSpriteRenderer.material.SetTexture("_Background", tex);
+                judgeCircleGlowSpriteRenderer.material.SetTexture(Shader.PropertyToID("_Background"), tex);
 
-                judgeCircleGlowSpriteRenderer.material.SetFloat("_Width", tex.width);
-                judgeCircleGlowSpriteRenderer.material.SetFloat("_Height", tex.height);
+                judgeCircleGlowSpriteRenderer.material.SetFloat(Shader.PropertyToID("_Width"), tex.width);
+                judgeCircleGlowSpriteRenderer.material.SetFloat(Shader.PropertyToID("_Height"), tex.height);
 
                 backgroundImage.texture = tex;
-                backgroundImage.material.SetTexture("_MainTex", tex);
+                backgroundImage.material.SetTexture(Shader.PropertyToID("_MainTex"), tex);
 
-                backgroundImage.material.SetFloat("_Width", tex.width);
-                backgroundImage.material.SetFloat("_Height", tex.height);
+                backgroundImage.material.SetFloat(Shader.PropertyToID("_Width"), tex.width);
+                backgroundImage.material.SetFloat(Shader.PropertyToID("_Height"), tex.height);
 
                 Logger.LogInfo("Chart has no video.");
             }
@@ -506,7 +506,7 @@ namespace Game
         public void Skip()
         {
             _timeInSeconds = math.max(_songLengthInSeconds, NoteGenerator.Instance.endingTime / 1000f + 0.5f);
-            Maidata.SongBassHandler.Pause();
+            Maidata.SongAudioHandler.Pause();
             _videoPlayer?.Stop();
             ShowResult();
         }

@@ -24,7 +24,7 @@ namespace UI.LevelSelection
 
         public static LevelLoader Instance =>
             _instance == null
-                ? FindObjectsByType<LevelLoader>(FindObjectsInactive.Include)[^1]
+                ? FindObjectsByType<LevelLoader>(FindObjectsInactive.Include, FindObjectsSortMode.None)[^1]
                 : _instance;
 
         private void Awake()
@@ -75,7 +75,7 @@ namespace UI.LevelSelection
             if (LevelSelectionManager.Instance)
                 LevelSelectionManager.Instance.songPreviewing = false;
 
-            _maidata.SongBassHandler?.Stop();
+            _maidata.SongAudioHandler?.Stop();
 
             if (!maidata.SongLoaded)
                 maidata.LoadSongClip();

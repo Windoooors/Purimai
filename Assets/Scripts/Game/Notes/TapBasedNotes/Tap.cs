@@ -138,7 +138,7 @@ namespace Game.Notes.TapBasedNotes
 
         private void UpdateBreakGlowingEffect()
         {
-            _breakTapMaterialPropertyBlock.SetFloat("_Intensity",
+            _breakTapMaterialPropertyBlock.SetFloat(Shader.PropertyToID("_Intensity"),
                 NoteEffectPhasingManager.Instance.TapBreakGlowingPhase);
 
             tapSpriteRenderer.SetPropertyBlock(_breakTapMaterialPropertyBlock);

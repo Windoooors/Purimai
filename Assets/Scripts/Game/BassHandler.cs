@@ -1,11 +1,8 @@
+/*
 using System;
-using System.IO;
-using System.Security.Cryptography;
-using System.Text;
 using ManagedBass;
 using ManagedBass.Mix;
 using UI;
-using UnityEngine;
 
 namespace Game
 {
@@ -29,85 +26,64 @@ namespace Game
 
             Bass.ChannelPlay(MixerHandle);
 
-            UIManager.OnApplicationLoseFocus += () => { Bass.ChannelPause(MixerHandle); };
-
-            UIManager.OnApplicationHasFocus += () => { Bass.ChannelPlay(MixerHandle); };
+            UIManager.OnApplicationLoseFocus += OnApplicationLoseFocus;
+            UIManager.OnApplicationHasFocus += OnApplicationHasFocus;
         }
 
         public static void Free()
         {
+            if (MixerHandle == 0) return;
+
+            UIManager.OnApplicationLoseFocus -= OnApplicationLoseFocus;
+            UIManager.OnApplicationHasFocus -= OnApplicationHasFocus;
+
+            Bass.StreamFree(MixerHandle);
+            MixerHandle = 0;
+            Bass.Free();
+        }
+
+        private static void OnApplicationLoseFocus()
+        {
             if (MixerHandle != 0)
-            {
-                Bass.StreamFree(MixerHandle);
-                MixerHandle = 0;
-                Bass.Free();
-            }
+                Bass.ChannelPause(MixerHandle);
+        }
+
+        private static void OnApplicationHasFocus()
+        {
+            if (MixerHandle != 0)
+                Bass.ChannelPlay(MixerHandle);
         }
     }
 
-    public class BassHandler : IDisposable
+    public class BassHandler : AudioHandlerBase
     {
         private const BassFlags MixerPauseFlag = BassFlags.MixerChanPause;
-        private bool _disposed;
         private int _sourceStream;
 
         public BassHandler(string filePath)
         {
-            GlobalAudioMixer.Init();
-
-            _sourceStream = Bass.CreateStream(filePath, 0, 0, BassFlags.Decode | BassFlags.Prescan);
-
-            if (_sourceStream == 0)
-                throw new Exception($"Loading Failed: {Bass.LastError}");
-
-            BassMix.MixerAddChannel(GlobalAudioMixer.MixerHandle, _sourceStream,
-                BassFlags.Default | BassFlags.MixerChanNoRampin);
-            Pause();
+            InitFromFile(filePath);
         }
 
         public BassHandler(byte[] data)
         {
-            GlobalAudioMixer.Init();
-
-            var md5 = MD5.Create();
-            var md5Data = md5.ComputeHash(data);
-            md5.Dispose();
-
-            var sb = new StringBuilder();
-            foreach (var b in md5Data) sb.Append(b.ToString("x2"));
-
-            var hash = sb.ToString();
-
-            if (!Directory.Exists(Path.Combine(Application.persistentDataPath, "Temp")))
-                Directory.CreateDirectory(Path.Combine(Application.persistentDataPath, "Temp"));
-
-            var persistentDataPath = Path.Combine(Application.persistentDataPath, $"Temp/{hash}");
-            if (!File.Exists(persistentDataPath)) File.WriteAllBytes(persistentDataPath, data);
-
-            _sourceStream = Bass.CreateStream(persistentDataPath, 0, 0, BassFlags.Decode | BassFlags.Prescan);
-
-            if (_sourceStream == 0)
-                throw new Exception($"Loading Failed: {Bass.LastError}");
-
-            BassMix.MixerAddChannel(GlobalAudioMixer.MixerHandle, _sourceStream,
-                BassFlags.Default | BassFlags.MixerChanNoRampin);
-            Pause();
+            var tempFilePath = WriteTempAudioFile(data);
+            InitFromFile(tempFilePath);
         }
 
-        public bool IsPlaying
+        public override bool IsPlaying
         {
             get
             {
-                if (_disposed || _sourceStream == 0) return false;
+                if (IsDisposed || _sourceStream == 0) return false;
                 var inMixer = BassMix.ChannelGetMixer(_sourceStream) != 0;
                 var isPaused = ChannelHasFlag(_sourceStream, MixerPauseFlag);
 
-                var result = inMixer && !isPaused && Bass.ChannelIsActive(_sourceStream) == PlaybackState.Playing;
-                return result;
+                return inMixer && !isPaused && Bass.ChannelIsActive(_sourceStream) == PlaybackState.Playing;
             }
         }
 
-        public float Volume
+        public override float Volume
         {
             get
             {
@@ -122,36 +98,24 @@ namespace Game
             }
         }
 
-        public double Duration => Bass.ChannelBytes2Seconds(_sourceStream, Bass.ChannelGetLength(_sourceStream));
-
-        public void Dispose()
+        public override double Duration
         {
-            if (!_disposed)
+            get
             {
-                if (_sourceStream != 0)
-                {
-                    BassMix.MixerRemoveChannel(_sourceStream);
-                    Bass.StreamFree(_sourceStream);
-                    _sourceStream = 0;
-                }
-
-                _disposed = true;
+                CheckDisposed();
+                return Bass.ChannelBytes2Seconds(_sourceStream, Bass.ChannelGetLength(_sourceStream));
             }
-
-            GC.SuppressFinalize(this);
         }
 
-        public void Play()
+        public override void Play()
         {
             CheckDisposed();
 
-            var state = ChannelHasFlag(_sourceStream, MixerPauseFlag);
-
-            if (state)
+            if (ChannelHasFlag(_sourceStream, MixerPauseFlag))
                 BassMix.ChannelRemoveFlag(_sourceStream, MixerPauseFlag);
         }
 
-        public void PlayOneShot()
+        public override void PlayOneShot()
         {
             CheckDisposed();
 
@@ -159,39 +123,54 @@ namespace Game
             Play();
         }
 
-        public void Pause()
+        public override void Pause()
         {
             CheckDisposed();
             BassMix.ChannelAddFlag(_sourceStream, MixerPauseFlag);
         }
 
-        public void Stop()
+        public override void Stop()
         {
             CheckDisposed();
             Pause();
             Bass.ChannelSetPosition(_sourceStream, 0);
         }
 
-        public double GetPosition()
+        public override double GetPosition()
         {
+            CheckDisposed();
             return Bass.ChannelBytes2Seconds(_sourceStream, Bass.ChannelGetPosition(_sourceStream));
         }
 
-        public void SetPosition(double seconds)
+        public override void SetPosition(double seconds)
         {
+            CheckDisposed();
             Bass.ChannelSetPosition(_sourceStream, Bass.ChannelSeconds2Bytes(_sourceStream, seconds));
         }
 
-        private void CheckDisposed()
+        protected override void DisposeCore(bool disposing)
         {
-            if (_disposed) throw new ObjectDisposedException(nameof(BassHandler));
+            if (_sourceStream == 0) return;
+
+            BassMix.MixerRemoveChannel(_sourceStream);
+            Bass.StreamFree(_sourceStream);
+            _sourceStream = 0;
         }
 
-        ~BassHandler()
+        private void InitFromFile(string filePath)
         {
-            Dispose();
+            GlobalAudioMixer.Init();
+
+            _sourceStream = Bass.CreateStream(filePath, 0, 0, BassFlags.Decode | BassFlags.Prescan);
+
+            if (_sourceStream == 0)
+                throw new Exception($"Loading Failed: {Bass.LastError}");
+
+            BassMix.MixerAddChannel(GlobalAudioMixer.MixerHandle, _sourceStream,
+                BassFlags.Default | BassFlags.MixerChanNoRampin);
+            Pause();
         }
-        
+
         private static bool ChannelHasFlag(int handle, BassFlags flag)
         {
             var currentFlags = BassMix.ChannelFlags(handle, BassFlags.Default, BassFlags.Default);
@@ -199,3 +178,4 @@ namespace Game
         }
     }
 }
+*/

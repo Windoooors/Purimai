@@ -26,7 +26,7 @@ namespace UI.Settings
 
         private VisualElement _background;
 
-        private BassHandler _bassHandler;
+        private AudioHandlerBase _audioHandler;
 
         private int _beatIndex;
 
@@ -47,7 +47,7 @@ namespace UI.Settings
         private float _timerInSeconds;
         public static CalibrationManager Instance => _instance ??= FindAnyObjectByType<CalibrationManager>();
 
-        private float TimeInSeconds => _bassHandler.IsPlaying ? (float)_bassHandler.GetPosition() : _timerInSeconds;
+        private float TimeInSeconds => _audioHandler.IsPlaying ? (float)_audioHandler.GetPosition() : _timerInSeconds;
 
         private void Awake()
         {
@@ -73,15 +73,15 @@ namespace UI.Settings
 
             _returnButton.clicked += ClosePanel;
 
-            _cover.RegisterCallbackOnce<MouseUpEvent>(_ => StartCalibration());
+            _cover.RegisterCallback<MouseUpEvent>(CallStartCalibration);
 
             LevelSelectionManager.Instance.songPreviewing = false;
 
             var volume = SettingsPool.GetValue("volume.song") / 10f;
 
             _songFadeOutHandle = LMotion.Create(volume, 0, 0.5f)
-                .WithOnComplete(() => LevelSelectionManager.Instance.BassHandler.Stop())
-                .Bind(x => LevelSelectionManager.Instance.BassHandler.Volume = x);
+                .WithOnComplete(() => LevelSelectionManager.Instance.AudioHandler.Stop())
+                .Bind(x => LevelSelectionManager.Instance.AudioHandler.Volume = x);
 
             _preAnimatedSheet = Resources.Load<StyleSheet>("UI/USS/CalibrationPreAnimted");
 
@@ -89,12 +89,12 @@ namespace UI.Settings
             _calibrationTree.AddToClassList("out-animation");
             StartCoroutine(FadeInAnimationRoutine());
 
-            _bassHandler =
-                new BassHandler(
+            _audioHandler =
+                AudioHandlerBase.Create(
                     BetterStreamingAssets.ReadAllBytes("default_sfx/user_interface_sfx/calibration_beat.wav"));
 
-            _bassHandler.Play();
-            _bassHandler.Volume = 0;
+            _audioHandler.Play();
+            _audioHandler.Volume = 0;
 
             return;
 
@@ -104,8 +104,15 @@ namespace UI.Settings
                 _calibrationTree.styleSheets.Remove(_preAnimatedSheet);
                 yield return new WaitForSeconds(0.5f);
                 _calibrationTree.RemoveFromClassList("out-animation");
-                _bassHandler.Stop();
-                _bassHandler.Volume = 1;
+                _audioHandler.Stop();
+                _audioHandler.Volume = 1;
+            }
+
+            void CallStartCalibration(MouseUpEvent e)
+            {
+                StartCalibration();
+                
+                _cover.UnregisterCallback<MouseUpEvent>(CallStartCalibration);
             }
         }
 
@@ -113,8 +120,8 @@ namespace UI.Settings
         {
             if (_calibrationStarted)
             {
-                if (_bassHandler.IsPlaying)
-                    _timerInSeconds = (float)_bassHandler.GetPosition();
+                if (_audioHandler.IsPlaying)
+                    _timerInSeconds = (float)_audioHandler.GetPosition();
                 else _timerInSeconds += Time.deltaTime;
             }
         }
@@ -122,14 +129,15 @@ namespace UI.Settings
         private void OnDestroy()
         {
             _songFadeOutHandle.TryCancel();
+            _audioHandler?.Dispose();
 
             LevelSelectionManager.Instance.songPreviewing = true;
 
             var volume = SettingsPool.GetValue("volume.song") / 10f;
-            var currentVolume = LevelSelectionManager.Instance.BassHandler.Volume;
+            var currentVolume = LevelSelectionManager.Instance.AudioHandler.Volume;
 
             LMotion.Create(currentVolume, volume, 0.5f)
-                .Bind(x => LevelSelectionManager.Instance.BassHandler.Volume = x);
+                .Bind(x => LevelSelectionManager.Instance.AudioHandler.Volume = x);
 
             if (_calibrationTree != null)
                 UIManager.Instance.RootElement.Remove(_calibrationTree);
@@ -141,8 +149,8 @@ namespace UI.Settings
 
             _calibrationStarted = true;
 
-            _bassHandler.Volume = 1;
-            _bassHandler.Play();
+            _audioHandler.Volume = 1;
+            _audioHandler.Play();
 
             _hintLabel.style.display = DisplayStyle.None;
             _hintTappedLabel.style.display = DisplayStyle.Flex;
@@ -209,7 +217,7 @@ namespace UI.Settings
 
             StartCoroutine(FadeOutAnimationRoutine());
 
-            _bassHandler.Stop();
+            _audioHandler.Stop();
 
             return;
 

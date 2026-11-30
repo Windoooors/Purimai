@@ -16,7 +16,7 @@ namespace UI.ChartMetadataLoading
 
         public static ChartMetadataLoadingScreenManager Instance =>
             _instance == null
-                ? FindObjectsByType<ChartMetadataLoadingScreenManager>(FindObjectsInactive.Include)[^1]
+                ? FindObjectsByType<ChartMetadataLoadingScreenManager>(FindObjectsInactive.Include, FindObjectsSortMode.None)[^1]
                 : _instance;
 
         public Label ProgressLabel { get; private set; }

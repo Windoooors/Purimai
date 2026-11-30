@@ -55,7 +55,8 @@ namespace Game.Notes.TapBasedNotes
                 ? NoteEffectPhasingManager.Instance.HoldGlowingPhase
                 : NoteEffectPhasingManager.Instance.HoldNormalPhase;
 
-            _materialPropertyBlock.SetFloat("_Intensity", value);
+            holdSpriteRenderer.GetPropertyBlock(_materialPropertyBlock);
+            _materialPropertyBlock.SetFloat(Shader.PropertyToID("_Intensity"), value);
 
             holdSpriteRenderer.SetPropertyBlock(_materialPropertyBlock);
         }

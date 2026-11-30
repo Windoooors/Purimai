@@ -72,7 +72,7 @@ namespace Game.Notes.TouchBasedNotes
             _materialPropertyBlock = new MaterialPropertyBlock();
             _touchTransform = new TouchHoldTransform();
 
-            _materialPropertyBlock.SetFloat("_Phase", 0);
+            _materialPropertyBlock.SetFloat(Shader.PropertyToID("_Phase"), 0);
 
             foreach (var touchTransform in touchTransforms) touchTransform.Translate(Vector3.down * Step * scale);
 
@@ -184,7 +184,7 @@ namespace Game.Notes.TouchBasedNotes
                 TouchHoldSoundHelper.Instance.Play(this);
             }
 
-            _materialPropertyBlock.SetInteger("_Gray", 0);
+            _materialPropertyBlock.SetInteger(Shader.PropertyToID("_Gray"), 0);
 
             _judgeHeadAction.Enabled = false;
 
@@ -388,7 +388,7 @@ namespace Game.Notes.TouchBasedNotes
                 var phase = (ChartPlayer.Instance.TimeInMilliseconds - timing) / holdDuration;
                 math.clamp(phase, 0, 1);
 
-                _materialPropertyBlock.SetFloat("_Phase", phase);
+                _materialPropertyBlock.SetFloat(Shader.PropertyToID("_Phase"), phase);
 
                 if (_holdReleaseJudgable)
                     if (!_virtuallyHolding)
@@ -410,9 +410,9 @@ namespace Game.Notes.TouchBasedNotes
 
                 if (_holdReleaseJudgable)
                     if (_headJudgeState == JudgeState.Miss || !_virtuallyHolding || !headJudged)
-                        _materialPropertyBlock.SetInteger("_Gray", 1);
+                        _materialPropertyBlock.SetInteger(Shader.PropertyToID("_Gray"), 1);
                     else
-                        _materialPropertyBlock.SetInteger("_Gray", 0);
+                        _materialPropertyBlock.SetInteger(Shader.PropertyToID("_Gray"), 0);
 
                 borderSpriteRenderer.SetPropertyBlock(_materialPropertyBlock);
             }

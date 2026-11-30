@@ -212,7 +212,7 @@ namespace Game.Notes
             var filter = new ContactFilter2D();
             filter.SetLayerMask(LayerMask.GetMask("Sensors"));
 
-            addedCollider.Overlap(filter, overlapResults);
+            addedCollider.OverlapCollider(filter, overlapResults);
 
             Destroy(addedCollider);
 
@@ -264,7 +264,7 @@ namespace Game.Notes
 
         private void UpdateBreakSlideGlowingEffect()
         {
-            _glowingMaterialPropertyBlock.SetFloat("_Intensity",
+            _glowingMaterialPropertyBlock.SetFloat(Shader.PropertyToID("_Intensity"),
                 NoteEffectPhasingManager.Instance.BreakSlideGlowingPhase);
 
             GetArrowSpriteRenderers().ForEach(x => x.SetPropertyBlock(_glowingMaterialPropertyBlock));
@@ -287,9 +287,9 @@ namespace Game.Notes
             if (IsBreak)
                 UpdateBreakSlideGlowingEffect();
 
-            _starMaterialPropertyBlock.SetFloat("_Transition", _slideTransform.StarAlpha);
+            _starMaterialPropertyBlock.SetFloat(Shader.PropertyToID("_Transition"), _slideTransform.StarAlpha);
 
-            _starMaterialPropertyBlock.SetTexture("_MainTex", _starTexture);
+            _starMaterialPropertyBlock.SetTexture(Shader.PropertyToID("_MainTex"), _starTexture);
 
             foreach (var star in Stars)
             {
@@ -368,7 +368,7 @@ namespace Game.Notes
         private void PlayJudgeAnimation()
         {
             JudgeDisplaySpriteRenderer.enabled = true;
-            _judgeDisplayAnimator.SetTrigger("ShowJudgeDisplay");
+            _judgeDisplayAnimator.SetTrigger(Animator.StringToHash("ShowJudgeDisplay"));
         }
 
 

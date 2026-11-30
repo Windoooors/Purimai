@@ -89,7 +89,7 @@ namespace UI.Settings.Managers
 
                 SetUpList(listView, category.Items.ToArray());
 
-                _tabView.contentViewport.BringToFront();
+                _tabView.contentContainer.BringToFront();
 
                 _tabView.Add(tab);
             }

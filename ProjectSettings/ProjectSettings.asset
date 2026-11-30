@@ -1,18 +1,19 @@
 %YAML 1.1
-%TAG !u! tag:unity3d.com,2011:
+%TAG !u! tag:yousandi.cn,2023:
 --- !u!129 &1
 PlayerSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 28
   productGUID: 40ffdd3912d894efd906503e87ad3cbf
   AndroidProfiler: 0
+  hmiUseInternalProfiler: 0
   AndroidFilterTouchesWhenObscured: 0
   AndroidEnableSustainedPerformanceMode: 0
   defaultScreenOrientation: 2
   targetDevice: 2
   useOnDemandResources: 0
   accelerometerFrequency: 60
-  companyName: TestSetchin
+  companyName: Setchin
   productName: Purimai
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
@@ -41,6 +42,8 @@ PlayerSettings:
     height: 1
   m_SplashScreenLogos: []
   m_VirtualRealitySplashScreen: {fileID: 0}
+  expectedBundleIdentifier: com.TestSetchin.Purimai
+  integrityHash: 
   m_HolographicTrackingLossScreen: {fileID: 0}
   defaultScreenWidth: 1024
   defaultScreenHeight: 768
@@ -49,9 +52,10 @@ PlayerSettings:
   m_StereoRenderingPath: 0
   m_ActiveColorSpace: 0
   unsupportedMSAAFallback: 0
-  m_SpriteBatchMaxVertexCount: 65535
   m_SpriteBatchVertexThreshold: 300
   m_MTRendering: 1
+  renderThreadParallel: 0
+  renderThreadExp: 0
   mipStripping: 0
   numberOfMipsStripped: 0
   numberOfMipsStrippedPerMipmapLimitGroup: {}
@@ -70,20 +74,25 @@ PlayerSettings:
   androidStartInFullscreen: 1
   androidRenderOutsideSafeArea: 1
   androidUseSwappy: 0
-  androidDisplayOptions: 1
+  androidDisableUnityAndroidVSync: 0
+  useSRGBBackBuffer: 1
   androidBlitType: 0
-  androidResizeableActivity: 0
+  androidResizableWindow: 0
   androidDefaultWindowWidth: 1920
   androidDefaultWindowHeight: 1080
   androidMinimumWindowWidth: 400
   androidMinimumWindowHeight: 300
   androidFullscreenMode: 1
   androidAutoRotationBehavior: 2
+  androidUrasMode: 0
+  disableBluetoothAudioUpdate: 0
+  enableURASMultiView: 0
+  androidEnableSensors: 0
   androidPredictiveBackSupport: 0
-  androidApplicationEntry: 1
   defaultIsNativeResolution: 1
   macRetinaSupport: 1
   runInBackground: 1
+  captureSingleScreen: 0
   muteOtherAudioSources: 1
   Prepare IOS For Recording: 0
   Force IOS Speakers When Recording: 0
@@ -92,15 +101,22 @@ PlayerSettings:
   hideHomeButton: 0
   submitAnalytics: 1
   usePlayerLog: 1
+  autoStreaming: 0
+  useFontStreaming: 0
+  maxCacheSize: 0
+  maxConcurrentLoad: 0
+  autoStreamingId: 
+  instantGameAppId: 
   dedicatedServerOptimizations: 1
   bakeCollisionMeshes: 0
   forceSingleInstance: 0
   useFlipModelSwapchain: 1
   resizableWindow: 0
+  renderOverUI: 0
   useMacAppStoreValidation: 0
+  wglDisableFBODepthStencil: 0
   macAppStoreCategory: public.app-category.games
-  gpuSkinning: 0
-  meshDeformation: 0
+  meshSkinning: 0
   xboxPIXTextureCapture: 0
   xboxEnableAvatar: 0
   xboxEnableKinect: 0
@@ -132,14 +148,41 @@ PlayerSettings:
   switchAllowGpuScratchShrinking: 0
   switchNVNMaxPublicTextureIDCount: 0
   switchNVNMaxPublicSamplerIDCount: 0
-  switchMaxWorkerMultiple: 8
   switchNVNGraphicsFirmwareMemory: 32
-  switchGraphicsJobsSyncAfterKick: 1
+  switchMaxWorkerMultiple: 8
+  switch2QueueCommandMemory: 1048576
+  switch2QueueControlMemory: 16384
+  switch2QueueComputeMemory: 262144
+  switch2NVNShaderPoolsGranularity: 33554432
+  switch2NVNDefaultPoolsGranularity: 16777216
+  switch2NVNOtherPoolsGranularity: 16777216
+  switch2GpuScratchPoolGranularity: 2097152
+  switch2AllowGpuScratchShrinking: 0
+  switch2NVNMaxPublicTextureIDCount: 0
+  switch2NVNMaxPublicSamplerIDCount: 0
+  switch2MaxWorkerMultiple: 8
+  openHarmonyStartInFullscreen: 1
+  openHarmonyRenderOutsideSafeArea: 1
+  openHarmonyResizableWindow: 0
+  openHarmonyEnableLowLatencyAudio: 1
+  openHarmonyLaunchAccelerationAbility: 0
+  openHarmonyFullscreenMode: 1
+  openHarmonyAutoRotationBehavior: 1
+  openHarmonyBlitType: 0
+  openHarmonyDefaultWindowWidth: 1920
+  openHarmonyDefaultWindowHeight: 1080
+  openHarmonyMinimumWindowWidth: 400
+  openHarmonyMinimumWindowHeight: 300
+  openHarmonyMaximumWindowRatio: 10
+  openHarmonyMinimumWindowRatio: 0.1
+  stadiaPresentMode: 0
+  stadiaTargetFramerate: 0
   vulkanNumSwapchainBuffers: 3
   vulkanEnableSetSRGBWrite: 0
   vulkanEnablePreTransform: 0
   vulkanEnableLateAcquireNextImage: 0
   vulkanEnableCommandBufferRecycling: 1
+  webgpuAsyncPipelineCreation: 0
   loadStoreDebugModeEnabled: 0
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
@@ -165,9 +208,9 @@ PlayerSettings:
   resetResolutionOnWindowResize: 0
   androidSupportedAspectRatio: 1
   androidMaxAspectRatio: 2.1
-  androidMinAspectRatio: 1
   applicationIdentifier:
     Android: com.TestSetchin.Purimai
+    Standalone: com.Setchin.Purimai
     iPhone: com.TestSetchin.Purimai
   buildNumber:
     Standalone: 0
@@ -186,18 +229,18 @@ PlayerSettings:
   ForceInternetPermission: 0
   ForceSDCardPermission: 0
   CreateWallpaper: 0
-  androidSplitApplicationBinary: 0
+  APKExpansionFiles: 0
   keepLoadedShadersAlive: 0
   StripUnusedMeshComponents: 1
   strictShaderVariantMatching: 0
   VertexChannelCompressionMask: 4054
   iPhoneSdkVersion: 988
   iOSSimulatorArchitecture: 0
-  iOSTargetOSVersionString: 13.0
+  iOSTargetOSVersionString: 15.0
   tvOSSdkVersion: 0
   tvOSSimulatorArchitecture: 0
   tvOSRequireExtendedGameController: 0
-  tvOSTargetOSVersionString: 13.0
+  tvOSTargetOSVersionString: 15.0
   VisionOSSdkVersion: 0
   VisionOSTargetOSVersionString: 1.0
   uIPrerenderedIcon: 0
@@ -224,6 +267,7 @@ PlayerSettings:
     rgba: 0
   iOSLaunchScreenFillPct: 100
   iOSLaunchScreenSize: 100
+  iOSLaunchScreenCustomXibPath: 
   iOSLaunchScreeniPadType: 0
   iOSLaunchScreeniPadImage: {fileID: 0}
   iOSLaunchScreeniPadBackgroundColor:
@@ -231,6 +275,7 @@ PlayerSettings:
     rgba: 0
   iOSLaunchScreeniPadFillPct: 100
   iOSLaunchScreeniPadSize: 100
+  iOSLaunchScreeniPadCustomXibPath: 
   iOSLaunchScreenCustomStoryboardPath: 
   iOSLaunchScreeniPadCustomStoryboardPath: 
   iOSDeviceRequirements: []
@@ -255,6 +300,11 @@ PlayerSettings:
   iOSAutomaticallyDetectAndAddCapabilities: 1
   appleEnableProMotion: 0
   shaderPrecisionModel: 0
+  optimizeMiniGameShader: 1
+  useMobileShader: 1
+  limitMaxVisibleLights16: 1
+  declareTempsInMain: 1
+  declareImmCBAsConst: 1
   clonedFromGUID: 5f34be1353de5cf4398729fda238591b
   templatePackageId: com.unity.template.2d@3.3.1
   templateDefaultScene: Assets/Scenes/SampleScene.unity
@@ -267,18 +317,15 @@ PlayerSettings:
   useCustomGradleSettingsTemplate: 0
   useCustomProguardFile: 0
   AndroidTargetArchitectures: 1
+  AndroidTargetDevices: 0
   AndroidSplashScreenScale: 0
   androidSplashScreen: {fileID: 0}
   AndroidKeystoreName: 
   AndroidKeyaliasName: 
   AndroidEnableArmv9SecurityFeatures: 0
-  AndroidEnableArm64MTE: 0
   AndroidBuildApkPerCpuArchitecture: 0
   AndroidTVCompatibility: 0
   AndroidIsGame: 1
-  androidAppCategory: 3
-  useAndroidAppCategory: 1
-  androidAppCategoryOther: 
   AndroidEnableTango: 0
   androidEnableBanner: 1
   androidUseLowAccuracyLocation: 0
@@ -288,12 +335,11 @@ PlayerSettings:
     height: 180
     banner: {fileID: 0}
   androidGamepadSupportLevel: 0
+  chromeosInputEmulation: 1
   AndroidMinifyRelease: 0
   AndroidMinifyDebug: 0
   AndroidValidateAppBundleSize: 1
   AndroidAppBundleSizeToValidate: 150
-  AndroidReportGooglePlayAppDependencies: 1
-  androidSymbolsSizeThreshold: 800
   m_BuildTargetIcons: []
   m_BuildTargetPlatformIcons:
   - m_BuildTarget: iPhone
@@ -485,6 +531,198 @@ PlayerSettings:
       m_Height: 36
       m_Kind: 0
       m_SubKind: 
+  - m_BuildTarget: OpenHarmony
+    m_Icons:
+    - m_Textures: []
+      m_Width: 216
+      m_Height: 216
+      m_Kind: 1
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 162
+      m_Height: 162
+      m_Kind: 1
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 108
+      m_Height: 108
+      m_Kind: 1
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 81
+      m_Height: 81
+      m_Kind: 1
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 54
+      m_Height: 54
+      m_Kind: 1
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 41
+      m_Height: 41
+      m_Kind: 1
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 216
+      m_Height: 216
+      m_Kind: 0
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 162
+      m_Height: 162
+      m_Kind: 0
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 108
+      m_Height: 108
+      m_Kind: 0
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 81
+      m_Height: 81
+      m_Kind: 0
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 54
+      m_Height: 54
+      m_Kind: 0
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 41
+      m_Height: 41
+      m_Kind: 0
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 272
+      m_Height: 272
+      m_Kind: 3
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 204
+      m_Height: 204
+      m_Kind: 3
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 136
+      m_Height: 136
+      m_Kind: 3
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 102
+      m_Height: 102
+      m_Kind: 3
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 68
+      m_Height: 68
+      m_Kind: 3
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 51
+      m_Height: 51
+      m_Kind: 3
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 272
+      m_Height: 272
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 204
+      m_Height: 204
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 136
+      m_Height: 136
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 102
+      m_Height: 102
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 68
+      m_Height: 68
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 51
+      m_Height: 51
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 256
+      m_Height: 256
+      m_Kind: 5
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 192
+      m_Height: 192
+      m_Kind: 5
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 128
+      m_Height: 128
+      m_Kind: 5
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 96
+      m_Height: 96
+      m_Kind: 5
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 64
+      m_Height: 64
+      m_Kind: 5
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 48
+      m_Height: 48
+      m_Kind: 5
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 256
+      m_Height: 256
+      m_Kind: 4
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 192
+      m_Height: 192
+      m_Kind: 4
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 128
+      m_Height: 128
+      m_Kind: 4
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 96
+      m_Height: 96
+      m_Kind: 4
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 64
+      m_Height: 64
+      m_Kind: 4
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 48
+      m_Height: 48
+      m_Kind: 4
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 1024
+      m_Height: 1024
+      m_Kind: 7
+      m_SubKind: 
+    - m_Textures: []
+      m_Width: 1024
+      m_Height: 1024
+      m_Kind: 6
+      m_SubKind: 
   m_BuildTargetBatching:
   - m_BuildTarget: iPhone
     m_StaticBatching: 1
@@ -536,26 +774,38 @@ PlayerSettings:
   openGLRequireES31AEP: 0
   openGLRequireES32: 0
   m_TemplateCustomTags: {}
+  renderThreadMap:
+    Standalone: 0
+    WebGL: 0
+    WeixinMiniGame: 0
   mobileMTRendering:
     Android: 1
+    HMIAndroid: 1
+    OpenHarmony: 1
+    VisionOS: 1
     iPhone: 1
     tvOS: 1
+  m_VirtualGeometryRuntimeMap:
+    Android: 1
+    Standalone: 1
+    iPhone: 1
+  m_VirtualGeometryDataEncodingMap:
+    Android: 1
+    Standalone: 2
+    iPhone: 1
   m_BuildTargetGroupLightmapEncodingQuality: []
   m_BuildTargetGroupHDRCubemapEncodingQuality: []
   m_BuildTargetGroupLightmapSettings: []
   m_BuildTargetGroupLoadStoreDebugModeSettings: []
   m_BuildTargetNormalMapEncoding: []
   m_BuildTargetDefaultTextureCompressionFormat:
-  - serializedVersion: 3
-    m_BuildTarget: iOS
-    m_Formats: 03000000
-  - serializedVersion: 3
-    m_BuildTarget: Android
-    m_Formats: 01000000
+  - m_BuildTarget: iOS
+    m_Format: 0
+  - m_BuildTarget: Android
+    m_Format: 0
   playModeTestRunnerEnabled: 0
   runPlayModeTestAsEditModeTest: 0
   actionOnDotNetUnhandledException: 1
-  editorGfxJobOverride: 1
   enableInternalProfiler: 0
   logObjCUncaughtExceptions: 1
   enableCrashReportAPI: 0
@@ -708,7 +958,152 @@ PlayerSettings:
   switchEnableRamDiskSupport: 0
   switchMicroSleepForYieldTime: 25
   switchRamDiskSpaceSize: 12
-  switchUpgradedPlayerSettingsToNMETA: 0
+  switch2NMETAOverride: 
+  switch2NetLibKey: 
+  switch2SocketMemoryPoolSize: 6144
+  switch2SocketAllocatorPoolSize: 128
+  switch2SocketConcurrencyLimit: 14
+  switch2ScreenResolutionBehavior: 1
+  switch2HandheldResolution: 1
+  switch2TvResolution: 3
+  switch2UseCPUProfiler: 0
+  switch2EnableFileSystemTrace: 0
+  switch2LTOSetting: 0
+  switch2ApplicationID: 0x0400d4d000020000
+  switch2NSODependencies: 
+  switch2CompilerFlags: 
+  switch2TitleNames_0: 
+  switch2TitleNames_1: 
+  switch2TitleNames_2: 
+  switch2TitleNames_3: 
+  switch2TitleNames_4: 
+  switch2TitleNames_5: 
+  switch2TitleNames_6: 
+  switch2TitleNames_7: 
+  switch2TitleNames_8: 
+  switch2TitleNames_9: 
+  switch2TitleNames_10: 
+  switch2TitleNames_11: 
+  switch2TitleNames_12: 
+  switch2TitleNames_13: 
+  switch2TitleNames_14: 
+  switch2TitleNames_15: 
+  switch2PublisherNames_0: 
+  switch2PublisherNames_1: 
+  switch2PublisherNames_2: 
+  switch2PublisherNames_3: 
+  switch2PublisherNames_4: 
+  switch2PublisherNames_5: 
+  switch2PublisherNames_6: 
+  switch2PublisherNames_7: 
+  switch2PublisherNames_8: 
+  switch2PublisherNames_9: 
+  switch2PublisherNames_10: 
+  switch2PublisherNames_11: 
+  switch2PublisherNames_12: 
+  switch2PublisherNames_13: 
+  switch2PublisherNames_14: 
+  switch2PublisherNames_15: 
+  switch2Icons_0: {fileID: 0}
+  switch2Icons_1: {fileID: 0}
+  switch2Icons_2: {fileID: 0}
+  switch2Icons_3: {fileID: 0}
+  switch2Icons_4: {fileID: 0}
+  switch2Icons_5: {fileID: 0}
+  switch2Icons_6: {fileID: 0}
+  switch2Icons_7: {fileID: 0}
+  switch2Icons_8: {fileID: 0}
+  switch2Icons_9: {fileID: 0}
+  switch2Icons_10: {fileID: 0}
+  switch2Icons_11: {fileID: 0}
+  switch2Icons_12: {fileID: 0}
+  switch2Icons_13: {fileID: 0}
+  switch2Icons_14: {fileID: 0}
+  switch2Icons_15: {fileID: 0}
+  switch2SmallIcons_0: {fileID: 0}
+  switch2SmallIcons_1: {fileID: 0}
+  switch2SmallIcons_2: {fileID: 0}
+  switch2SmallIcons_3: {fileID: 0}
+  switch2SmallIcons_4: {fileID: 0}
+  switch2SmallIcons_5: {fileID: 0}
+  switch2SmallIcons_6: {fileID: 0}
+  switch2SmallIcons_7: {fileID: 0}
+  switch2SmallIcons_8: {fileID: 0}
+  switch2SmallIcons_9: {fileID: 0}
+  switch2SmallIcons_10: {fileID: 0}
+  switch2SmallIcons_11: {fileID: 0}
+  switch2SmallIcons_12: {fileID: 0}
+  switch2SmallIcons_13: {fileID: 0}
+  switch2SmallIcons_14: {fileID: 0}
+  switch2SmallIcons_15: {fileID: 0}
+  switch2ManualHTML: 
+  switch2AccessibleURLs: 
+  switch2LegalInformation: 
+  switch2MainThreadStackSize: 1048576
+  switch2PresenceGroupId: 
+  switch2LogoHandling: 0
+  switch2ReleaseVersion: 0
+  switch2DisplayVersion: 1.0.0
+  switch2StartupUserAccount: 0
+  switch2SupportedLanguagesMask: 0
+  switch2LogoType: 0
+  switch2ApplicationErrorCodeCategory: 
+  switch2UserAccountSaveDataSize: 0
+  switch2UserAccountSaveDataJournalSize: 0
+  switch2ApplicationAttribute: 0
+  switch2CardSpecSize: -1
+  switch2CardSpecClock: -1
+  switch2RatingsMask: 0
+  switch2RatingsInt_0: 0
+  switch2RatingsInt_1: 0
+  switch2RatingsInt_2: 0
+  switch2RatingsInt_3: 0
+  switch2RatingsInt_4: 0
+  switch2RatingsInt_5: 0
+  switch2RatingsInt_6: 0
+  switch2RatingsInt_7: 0
+  switch2RatingsInt_8: 0
+  switch2RatingsInt_9: 0
+  switch2RatingsInt_10: 0
+  switch2RatingsInt_11: 0
+  switch2RatingsInt_12: 0
+  switch2LocalCommunicationIds_0: 
+  switch2LocalCommunicationIds_1: 
+  switch2LocalCommunicationIds_2: 
+  switch2LocalCommunicationIds_3: 
+  switch2LocalCommunicationIds_4: 
+  switch2LocalCommunicationIds_5: 
+  switch2LocalCommunicationIds_6: 
+  switch2LocalCommunicationIds_7: 
+  switch2ParentalControl: 0
+  switch2AllowsScreenshot: 1
+  switch2AllowsVideoCapturing: 1
+  switch2AllowsRuntimeAddOnContentInstall: 0
+  switch2DataLossConfirmation: 0
+  switch2UserAccountLockEnabled: 0
+  switch2SystemResourceMemory: 16777216
+  switch2SupportedNpadStyles: 22
+  switch2NativeFsCacheSize: 32
+  switch2IsHoldTypeHorizontal: 1
+  switch2SupportedNpadCount: 8
+  switch2EnableTouchScreen: 1
+  switch2SocketConfigEnabled: 0
+  switch2TcpInitialSendBufferSize: 32
+  switch2TcpInitialReceiveBufferSize: 64
+  switch2TcpAutoSendBufferSizeMax: 256
+  switch2TcpAutoReceiveBufferSizeMax: 256
+  switch2UdpSendBufferSize: 9
+  switch2UdpReceiveBufferSize: 42
+  switch2SocketBufferEfficiency: 4
+  switch2SocketInitializeEnabled: 1
+  switch2NetworkInterfaceManagerInitializeEnabled: 1
+  switch2DisableHTCSPlayerConnection: 0
+  switch2UseNewStyleFilepaths: 1
+  switch2UseLegacyFmodPriorities: 0
+  switch2UseMicroSleepForYield: 1
+  switch2EnableRamDiskSupport: 0
+  switch2MicroSleepForYieldTime: 25
+  switch2RamDiskSpaceSize: 12
   ps4NPAgeRating: 12
   ps4NPTitleSecret: 
   ps4NPTrophyPackPath: 
@@ -812,11 +1207,6 @@ PlayerSettings:
   webGLMemoryGeometricGrowthStep: 0.2
   webGLMemoryGeometricGrowthCap: 96
   webGLPowerPreference: 2
-  webGLWebAssemblyTable: 0
-  webGLWebAssemblyBigInt: 0
-  webGLCloseOnQuit: 0
-  webWasm2023: 0
-  webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
     Android: 
     EmbeddedLinux: 
@@ -841,7 +1231,6 @@ PlayerSettings:
     Android: 0
   il2cppCompilerConfiguration: {}
   il2cppCodeGeneration: {}
-  il2cppStacktraceInformation: {}
   managedStrippingLevel:
     EmbeddedLinux: 1
     GameCoreScarlett: 1
@@ -862,10 +1251,11 @@ PlayerSettings:
   useDeterministicCompilation: 1
   additionalIl2CppArgs: 
   scriptingRuntimeVersion: 1
+  monoAOTCompilation: 0
   gcIncremental: 0
   gcWBarrierValidation: 0
+  gcAlgorithm: {}
   apiCompatibilityLevelPerPlatform: {}
-  editorAssembliesCompatibilityLevel: 1
   m_RenderingPath: 1
   m_MobileRenderingPath: 1
   metroPackageName: Template_2D
@@ -939,13 +1329,73 @@ PlayerSettings:
     m_VersionCode: 1
     m_VersionName: 
   hmiPlayerDataPath: 
-  hmiForceSRGBBlit: 1
   embeddedLinuxEnableGamepadInput: 0
+  logStartupTiming: 0
   hmiCpuConfiguration: 
-  hmiLogStartupTiming: 0
-  qnxGraphicConfPath: 
+  overrideBootConfigs: []
+  customShaderCachePath: 
+  openHarmonySplashScreen: {fileID: 0}
+  openHarmonySplashScreenScale: 0
+  OpenHarmonyTargetArchitectures: 2
+  openHarmonyClientID: 
+  openHarmonyAppID: 
+  openHarmonyDeviceTypes: 7
+  openHarmonyAppIconTypes: 1
+  openHarmonySupportWindowModes: 1
+  OpenHarmonyBundleVersionCode: 1
+  forceOpenHarmonyInternetPermission: 0
+  forceOpenHarmonySDCardPermission: 0
+  openHarmonyUseLowAccuracyLocation: 0
+  openHarmonyPredefinedPermissions: []
+  openHarmonyUseTuanjieLogo: 1
+  openHarmonyLaunchImage: {fileID: 0}
+  openHarmonyLaunchBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
+  OpenHarmonyKeystoreName: 
+  OpenHarmonyKeyaliasName: 
+  OpenHarmonyProfile: 
+  OpenHarmonyCertificate: 
+  OpenHarmonyCompatibleSdkVersionName: 
+  OpenHarmonyUseCustomKeystore: 0
+  OpenHarmonyUseCustomModuleJsonFive: 0
+  OpenHarmonyUseCustomTuanjiePlayerAbility: 0
   apiCompatibilityLevel: 6
-  captureStartupLogs: {}
+  weixinMiniGameMemorySize: 32
+  weixinMiniGameExceptionSupport: 1
+  weixinMiniGameExceptionOnlyEnableForUserCodes: 0
+  weixinMiniGameNameFilesAsHashes: 0
+  weixinMiniGameShowDiagnostics: 0
+  weixinMiniGameDataCaching: 1
+  weixinMiniGameDebugSymbols: 0
+  weixinMiniGameEmscriptenArgs: 
+  weixinMiniGameModulesDirectory: 
+  weixinMiniGameTemplate: APPLICATION:Default
+  weixinMiniGameAnalyzeBuildSize: 0
+  weixinMiniGameUseEmbeddedResources: 0
+  weixinMiniGameCompressionFormat: 0
+  weixinMiniGameWasmArithmeticExceptions: 0
+  weixinMiniGameLinkerTarget: 1
+  weixinMiniGameThreadsSupport: 0
+  weixinMiniGameDecompressionFallback: 0
+  weixinMiniGameInitialMemorySize: 32
+  weixinMiniGameMaximumMemorySize: 2048
+  weixinMiniGameMemoryGrowthMode: 2
+  weixinMiniGameMemoryLinearGrowthStep: 16
+  weixinMiniGameMemoryGeometricGrowthStep: 0.2
+  weixinMiniGameMemoryGeometricGrowthCap: 96
+  weixinMiniGamePowerPreference: 2
+  weixinMiniGameSIMDSupport: 0
+  weixinMiniGameUseSlimMetaFileFormat: 1
+  weixinMiniGamePhysicsEngine: 0
+  weixinMiniGameInjectStrippedMethodLogger: 0
+  weixinMiniGameEnableDotNetWasmExceptionHandling: 1
+  weixinMiniGamePreserveEventDelegate: 0
+  activeSubplatform: 0
+  serializedFileTypeTreeMemoryOptimization: 0
+  stripBuiltinResources: 0
+  minigameMTRendering: 0
+  weixinMiniGameInvariantPosition: 0
+  minigameJobEnabled: 0
+  minigameJobWorkerCount: 2
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
   cloudProjectId: 
@@ -956,10 +1406,15 @@ PlayerSettings:
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}
+  qnxEGLPriority: 0
+  embeddedLinuxEGLPriority: 0
+  androidEGLPriority: 0
   platformRequiresReadableAssets: 0
   virtualTexturingSupportEnabled: 0
   insecureHttpOption: 0
-  androidVulkanDenyFilterList: []
-  androidVulkanAllowFilterList: []
-  androidVulkanDeviceFilterListAsset: {fileID: 0}
-  d3d12DeviceFilterListAsset: {fileID: 0}
+  useStringInternPool: 0
+  renderThreadTakeSnapshotOnlyOnce: 0
+  miniGameRenderThreadSyncMode: 0
+  miniGameRenderThreadWorkerWaitMode: 1
+  miniGameRenderThreadWorkerWaitTimeout: 1
+  miniGameRenderThreadLoopMode: 2

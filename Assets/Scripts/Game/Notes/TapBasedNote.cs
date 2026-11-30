@@ -283,7 +283,7 @@ namespace Game.Notes
 
             if (judgeState == JudgeState.Miss) return;
             AreaARipple.AreaARipples.Find(x => x.sensorId == "A" + lane).CancelAnimation();
-            ChartPlayer.Instance.judgeCircleGlowAnimator.SetTrigger("ShowGlow");
+            ChartPlayer.Instance.judgeCircleGlowAnimator.SetTrigger(Animator.StringToHash("ShowGlow"));
         }
 
         protected virtual void LateStart()

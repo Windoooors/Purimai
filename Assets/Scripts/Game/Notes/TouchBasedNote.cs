@@ -215,7 +215,7 @@ namespace Game.Notes
 
             if (sensorId.StartsWith("A"))
                 AreaARipple.AreaARipples.Find(x => x.sensorId == sensorId).CancelAnimation();
-            ChartPlayer.Instance.judgeCircleGlowAnimator.SetTrigger("ShowGlow");
+            ChartPlayer.Instance.judgeCircleGlowAnimator.SetTrigger(Animator.StringToHash("ShowGlow"));
         }
 
         protected void PlayJudgeSound(JudgeState state)

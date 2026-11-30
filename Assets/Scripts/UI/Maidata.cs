@@ -50,7 +50,7 @@ namespace UI
 
         public DecodedImage BlurredSongCoverWithConstantRadiusDecodedImage;
         public bool CoverDataLoaded;
-        public BassHandler SongBassHandler;
+        public AudioHandlerBase SongAudioHandler;
         public DecodedImage SongCoverDecodedImage;
         public bool SongLoaded;
 
@@ -227,15 +227,15 @@ namespace UI
 
         public void UnloadSong()
         {
-            SongBassHandler?.Dispose();
+            SongAudioHandler?.Dispose();
 
-            SongBassHandler = null;
+            SongAudioHandler = null;
             SongLoaded = false;
         }
 
         public void UnloadResources()
         {
-            SongBassHandler?.Dispose();
+            SongAudioHandler?.Dispose();
 
             BlurredSongCoverAsBackgroundDecodedImage?.Dispose();
             BlurredSongCoverWithConstantRadiusDecodedImage?.Dispose();
@@ -248,7 +248,7 @@ namespace UI
             BlurredSongCoverAsBackgroundDecodedImage = null;
             BlurredSongCoverDecodedImage = null;
             SongCoverDecodedImage = null;
-            SongBassHandler = null;
+            SongAudioHandler = null;
 
             BlurredSongCoverGenerated = false;
             CoverDataLoaded = false;
@@ -326,7 +326,7 @@ namespace UI
             if (SongLoaded)
                 return;
 
-            SongBassHandler = new BassHandler(_songPath);
+            SongAudioHandler = AudioHandlerBase.Create(_songPath);
 
             SongLoaded = true;
         }

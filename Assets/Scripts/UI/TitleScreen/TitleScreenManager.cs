@@ -58,7 +58,7 @@ namespace UI.TitleScreen
             localizedString.RefreshString();
 
             if (!noCharts)
-                _touchCover.RegisterCallbackOnce<PointerUpEvent>(_ => { LoadLevelSelector(); });
+                _touchCover.RegisterCallback<PointerUpEvent>(CallLoadLevelSelector);
 
             _titleScreenTree.styleSheets.Add(_preAnimatedSheet =
                 Resources.Load<StyleSheet>("UI/USS/Title/TitlePreAnimated"));
@@ -80,6 +80,13 @@ namespace UI.TitleScreen
                 yield return new WaitForSeconds(0.8f);
 
                 _titleScreenTree.styleSheets.Remove(_preAnimatedSheet);
+            }
+            
+            void CallLoadLevelSelector(PointerUpEvent e)
+            {
+                LoadLevelSelector();
+                
+                _touchCover.UnregisterCallback<PointerUpEvent>(CallLoadLevelSelector);
             }
         }
 

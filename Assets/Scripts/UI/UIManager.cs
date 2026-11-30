@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Text;
 using System.Threading.Tasks;
 using Game;
@@ -28,8 +29,8 @@ namespace UI
 
         public FontAsset mainFontAsset;
 
-        [FormerlySerializedAs("uiDocument")] [FormerlySerializedAs("uIDocument")]
-        public PanelRenderer panelRenderer;
+        [FormerlySerializedAs("panelRenderer")]
+        public UIDocument uiDocument;
 
         public LevelSelectionManager levelSelectionPrefab;
         public SettingsManager settingsPrefab;
@@ -65,34 +66,30 @@ namespace UI
             DontDestroyOnLoad(gameObject);
         }
 
-        private void OnEnable()
-        {
-            GetComponent<PanelRenderer>().RegisterUIReloadCallback(OnUIReload);
-        }
-
-        private void OnDisable()
-        {
-            GetComponent<PanelRenderer>().UnregisterUIReloadCallback(OnUIReload);
-        }
-
         private void OnApplicationFocus(bool hasFocus)
         {
             if (hasFocus)
-                OnApplicationHasFocus();
+                OnApplicationHasFocus?.Invoke();
             else
-                OnApplicationLoseFocus();
+                OnApplicationLoseFocus?.Invoke();
         }
 
         private void OnApplicationQuit()
         {
-            GlobalAudioMixer.Free();
+            AudioHandlerBase.FreeGlobal();
 
             SettingsPool.Save();
         }
 
-        private async void OnUIReload(PanelRenderer renderer, VisualElement rootElement)
+        private async void Awake()
         {
-            RootElement = rootElement;
+            RootElement = uiDocument.rootVisualElement;
+            
+            RootElement.style.top = 0;
+            RootElement.style.left = 0;
+            RootElement.style.right = 0;
+            RootElement.style.bottom = 0;
+            RootElement.style.position = Position.Absolute;
 
             _instance = this;
 
@@ -211,13 +208,13 @@ namespace UI
             {
                 case ScreenOrientation.Portrait:
                 case ScreenOrientation.PortraitUpsideDown:
-                    panelRenderer.panelSettings.match = 0;
-                    panelRenderer.panelSettings.referenceResolution = portraitReferenceResolution;
+                    uiDocument.panelSettings.match = 0;
+                    uiDocument.panelSettings.referenceResolution = portraitReferenceResolution;
                     break;
                 case ScreenOrientation.LandscapeLeft:
                 case ScreenOrientation.LandscapeRight:
-                    panelRenderer.panelSettings.match = 1;
-                    panelRenderer.panelSettings.referenceResolution = landscapeReferenceResolution;
+                    uiDocument.panelSettings.match = 1;
+                    uiDocument.panelSettings.referenceResolution = landscapeReferenceResolution;
                     break;
             }
 

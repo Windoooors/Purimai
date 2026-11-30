@@ -12,7 +12,7 @@ namespace Game
     {
         private static SfxManager _instance;
 
-        private readonly Dictionary<string, BassHandler> _bassHandlers = new();
+        private readonly Dictionary<string, AudioHandlerBase> _audioHandlers = new();
 
         private readonly Dictionary<string, float> _volumes = new();
 
@@ -65,7 +65,7 @@ namespace Game
 
         private void Update()
         {
-            var sound = _bassHandlers["touch_hold"];
+            var sound = _audioHandlers["touch_hold"];
 
             if (_holdingSoundPlaying && !sound.IsPlaying && !_holdingSoundPausing)
                 ResetAndPlayTouchHoldSound();
@@ -73,10 +73,10 @@ namespace Game
 
         private void LoadAllSoundData()
         {
-            foreach (var handler in _bassHandlers.Values)
+            foreach (var handler in _audioHandlers.Values)
                 handler.Dispose();
 
-            _bassHandlers.Clear();
+            _audioHandlers.Clear();
 
             foreach (var audioSoundNameData in GameSoundNameData.audioSoundNameDataDict)
                 LoadSingleSoundData(audioSoundNameData.Value, audioSoundNameData.Key);
@@ -108,7 +108,7 @@ namespace Game
 
         public void PlayBreakSlideLaunchingSound()
         {
-            var sound = _bassHandlers["break_slide_launch"];
+            var sound = _audioHandlers["break_slide_launch"];
             sound.Volume = _volumes["break_slide_launch"];
             sound.PlayOneShot();
         }
@@ -117,13 +117,13 @@ namespace Game
         {
             _holdingSoundPlaying = false;
 
-            var sound = _bassHandlers["touch_hold"];
+            var sound = _audioHandlers["touch_hold"];
             sound.Stop();
         }
 
         public void ResetAndPlayTouchHoldSound()
         {
-            var sound = _bassHandlers["touch_hold"];
+            var sound = _audioHandlers["touch_hold"];
             sound.Volume = _volumes["touch"];
             sound.Stop();
             sound.Play();
@@ -133,14 +133,14 @@ namespace Game
 
         public void PlayTouchSound()
         {
-            var sound = _bassHandlers["touch"];
+            var sound = _audioHandlers["touch"];
             sound.Volume = _volumes["touch"];
             sound.PlayOneShot();
         }
 
         public void PauseTouchHoldSound()
         {
-            var sound = _bassHandlers["touch_hold"];
+            var sound = _audioHandlers["touch_hold"];
             _holdingSoundPausing = true;
 
             sound.Pause();
@@ -153,51 +153,51 @@ namespace Game
             if (!_holdingSoundPlaying)
                 return;
 
-            var sound = _bassHandlers["touch_hold"];
+            var sound = _audioHandlers["touch_hold"];
             sound.Play();
         }
 
         public void PlayTouchFireworksSound()
         {
-            var sound = _bassHandlers["touch_fireworks"];
+            var sound = _audioHandlers["touch_fireworks"];
             sound.Volume = _volumes["touch_fireworks"];
             sound.PlayOneShot();
         }
 
         public void PlayExSound()
         {
-            var sound = _bassHandlers["ex"];
+            var sound = _audioHandlers["ex"];
             sound.Volume = _volumes["ex"];
             sound.PlayOneShot();
         }
 
         public void PlaySlideSound()
         {
-            var sound = _bassHandlers["slide"];
+            var sound = _audioHandlers["slide"];
             sound.Volume = _volumes["slide"];
             sound.PlayOneShot();
         }
 
         public void PlayCueSound()
         {
-            var sound = _bassHandlers["cue"];
+            var sound = _audioHandlers["cue"];
             sound.Volume = _volumes["cue"];
             sound.PlayOneShot();
         }
 
         public void PlayBreakCriticalPerfectSound()
         {
-            var sound = _bassHandlers["break_extra"];
+            var sound = _audioHandlers["break_extra"];
             sound.Volume = _volumes["break"];
             sound.PlayOneShot();
-            sound = _bassHandlers["break_perfect"];
+            sound = _audioHandlers["break_perfect"];
             sound.Volume = _volumes["break"];
             sound.PlayOneShot();
         }
 
         public void PlaySlideBreakPerfectSound()
         {
-            var sound = _bassHandlers["break_extra"];
+            var sound = _audioHandlers["break_extra"];
 
             if (_volumes["break_slide_judge"] == 0)
                 return;
@@ -208,7 +208,7 @@ namespace Game
 
         public void PlaySlideBreakSlidedSound()
         {
-            var sound = _bassHandlers["slided_break"];
+            var sound = _audioHandlers["slided_break"];
 
             sound.Volume = _volumes["break_slide_judge"];
             sound.PlayOneShot();
@@ -216,35 +216,35 @@ namespace Game
 
         public void PlayBreakPerfectSound()
         {
-            var sound = _bassHandlers["break_perfect"];
+            var sound = _audioHandlers["break_perfect"];
             sound.Volume = _volumes["break"];
             sound.PlayOneShot();
         }
 
         public void PlayBreakGreatSound()
         {
-            var sound = _bassHandlers["break_great"];
+            var sound = _audioHandlers["break_great"];
             sound.Volume = _volumes["break"];
             sound.PlayOneShot();
         }
 
         public void PlayPerfectSound()
         {
-            var sound = _bassHandlers["perfect"];
+            var sound = _audioHandlers["perfect"];
             sound.Volume = _volumes["tap"];
             sound.PlayOneShot();
         }
 
         public void PlayGreatSound()
         {
-            var sound = _bassHandlers["great"];
+            var sound = _audioHandlers["great"];
             sound.Volume = _volumes["tap"];
             sound.PlayOneShot();
         }
 
         public void PlayGoodSound()
         {
-            var sound = _bassHandlers["good"];
+            var sound = _audioHandlers["good"];
             sound.Volume = _volumes["tap"];
             sound.PlayOneShot();
         }
@@ -258,27 +258,27 @@ namespace Game
 
                 var data = BetterStreamingAssets.ReadAllBytes(path);
 
-                var bassHandler = new BassHandler(data);
+                var audioHandler = AudioHandlerBase.Create(data);
 
-                UpdatePair(dictKey, bassHandler);
+                UpdatePair(dictKey, audioHandler);
             }
             else
             {
                 var path = soundNameData.fileNameRelativeToDirectory;
 
-                var bassHandler = new BassHandler(path);
+                var audioHandler = AudioHandlerBase.Create(path);
 
-                UpdatePair(dictKey, bassHandler);
+                UpdatePair(dictKey, audioHandler);
             }
 
             return;
 
-            void UpdatePair(string key, BassHandler value)
+            void UpdatePair(string key, AudioHandlerBase value)
             {
-                if (!_bassHandlers.TryAdd(key, value))
+                if (!_audioHandlers.TryAdd(key, value))
                 {
-                    _bassHandlers[key].Dispose();
-                    _bassHandlers[key] = value;
+                    _audioHandlers[key].Dispose();
+                    _audioHandlers[key] = value;
                 }
             }
         }

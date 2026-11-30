@@ -62,7 +62,7 @@ namespace UI.LevelSelection
         private Button _themesButton;
         private Button _titleButton;
 
-        public BassHandler BassHandler { get; set; }
+        public AudioHandlerBase AudioHandler { get; set; }
 
         public VisualElement LevelSelectionTree { get; set; }
 
@@ -114,18 +114,18 @@ namespace UI.LevelSelection
 
                 ChangeVolume();
 
-                maidata.SongBassHandler.PlayOneShot();
+                maidata.SongAudioHandler.PlayOneShot();
 
-                BassHandler = maidata.SongBassHandler;
+                AudioHandler = maidata.SongAudioHandler;
             }
 
-            if (_songPlaying && maidata.SongBassHandler?.IsPlaying == false && songPreviewing)
+            if (_songPlaying && maidata.SongAudioHandler?.IsPlaying == false && songPreviewing)
             {
                 ChangeVolume();
 
-                maidata.SongBassHandler.PlayOneShot();
+                maidata.SongAudioHandler.PlayOneShot();
 
-                BassHandler = maidata.SongBassHandler;
+                AudioHandler = maidata.SongAudioHandler;
             }
         }
 
@@ -149,8 +149,8 @@ namespace UI.LevelSelection
         {
             var volume = SettingsPool.GetValue("volume.song") / 10f;
 
-            if (_lastPreviewedMaidata != null)
-                _lastPreviewedMaidata.SongBassHandler.Volume = volume;
+            if (_lastPreviewedMaidata?.SongAudioHandler != null)
+                _lastPreviewedMaidata.SongAudioHandler.Volume = volume;
         }
 
         private void ChangeDifficultyInNumericalView(object sender, ScoreContentPanel.DifficultyChangeEventArgs e)
@@ -359,14 +359,14 @@ namespace UI.LevelSelection
             {
                 yield return new WaitForSeconds(0.1f);
 
-                var tempBassHandler = _lastPreviewedMaidata.SongBassHandler;
-                var volume = tempBassHandler.Volume;
+                var tempAudioHandler = _lastPreviewedMaidata.SongAudioHandler;
+                var volume = tempAudioHandler.Volume;
 
                 LMotion.Create(volume, 0, 0.5f).WithOnComplete(() =>
                 {
-                    tempBassHandler.Stop();
+                    tempAudioHandler.Stop();
                     songPreviewing = false;
-                }).Bind(x => { tempBassHandler.Volume = x; });
+                }).Bind(x => { tempAudioHandler.Volume = x; });
 
                 LevelSelectionTree.styleSheets.Add(
                     Resources.Load<StyleSheet>("UI/USS/LevelSelection/LevelSelectionToGameInAnimated"));
