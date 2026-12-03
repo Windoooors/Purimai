@@ -36,7 +36,7 @@ namespace Game.Notes.TapBasedNotes
 
         private JudgeState _holdTailJudgeState;
 
-        private HoldTransform _holdTransformData = new();
+        private HoldTransform _holdTransformData;
         private float _initialHoldLength;
         private JudgeManager.JudgeAction _leaveJudgeAction;
         private bool _lineMoving;
@@ -47,7 +47,7 @@ namespace Game.Notes.TapBasedNotes
         private int _nowEmergingTimePosition;
 
         private JudgeManager.JudgeAction _tapJudgeAction;
-        private TapOrLineTransform _tapOrLineTransform = new();
+        private TapOrLineTransform _tapOrLineTransform;
 
         private void UpdateHoldGlowingEffect()
         {

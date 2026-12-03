@@ -38,3 +38,22 @@
     max-width: 160px;
     min-width: 160px;
 }
+
+.title-label {
+    position: absolute;
+    top: 15px;
+    left: 7px;
+    -unity-font-definition: resource('Fonts/LibreBaskerville/LibreBaskerville-Regular-2 SDF');
+    font-size: 18px;
+    text-overflow: ellipsis;
+}
+
+.category-title-label {
+    position: absolute;
+    top: 30px;
+    left: 7px;
+    -unity-font-definition: resource('Fonts/LibreBaskerville/LibreBaskerville-Regular-2 SDF');
+    font-size: 18px;
+    text-overflow: ellipsis;
+    -unity-font-style: bold;
+}

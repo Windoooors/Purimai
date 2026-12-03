@@ -81,11 +81,11 @@ namespace UI.TitleScreen
 
                 _titleScreenTree.styleSheets.Remove(_preAnimatedSheet);
             }
-            
+
             void CallLoadLevelSelector(PointerUpEvent e)
             {
                 LoadLevelSelector();
-                
+
                 _touchCover.UnregisterCallback<PointerUpEvent>(CallLoadLevelSelector);
             }
         }

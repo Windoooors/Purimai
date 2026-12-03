@@ -12,10 +12,6 @@ namespace Game
     {
         private static SfxManager _instance;
 
-        private readonly Dictionary<string, AudioHandlerBase> _audioHandlers = new();
-
-        private readonly Dictionary<string, float> _volumes = new();
-
         public readonly GameSoundNameData GameSoundNameData = new()
         {
             audioSoundNameDataDict = new Dictionary<string, AudioSoundNameData>
@@ -36,6 +32,10 @@ namespace Game
                 { "touch_hold", new AudioSoundNameData("touch_hold.wav") }
             }
         };
+
+        private readonly Dictionary<string, AudioHandlerBase> _audioHandlers = new();
+
+        private readonly Dictionary<string, float> _volumes = new();
 
         private bool _holdingSoundPausing;
 

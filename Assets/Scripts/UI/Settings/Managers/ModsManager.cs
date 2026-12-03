@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Localization;
 using UnityEngine.UIElements;
 
 namespace UI.Settings.Managers
@@ -38,6 +39,11 @@ namespace UI.Settings.Managers
             _modsTree = modsTreeAsset.Instantiate();
 
             _root.Add(_modsTree);
+            
+            var titleLabel = _modsTree.Q<Label>("function-title-label");
+            var functionTitleLocalizedString = new LocalizedString("UI.Mods", "mods.title");
+
+            titleLabel.text = functionTitleLocalizedString.GetLocalizedString();
 
             _modsTree.style.position = Position.Absolute;
             _modsTree.style.left = 0;

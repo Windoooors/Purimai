@@ -236,7 +236,22 @@ namespace UI.Settings
         };
     }
 
-    public class SettingsItem
+    public class ItemBase
+    {
+        
+    }
+
+    public class TitleItem : ItemBase
+    {
+        public readonly string Title;
+        
+        public TitleItem(string title)
+        {
+            Title = title;
+        }
+    }
+
+    public class SettingsItem : ItemBase
     {
         public readonly string Identifier;
 

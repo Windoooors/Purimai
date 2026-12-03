@@ -28,9 +28,6 @@ namespace UI
 
         public static readonly HashSet<char> UsedCharacters = new();
 
-        private readonly string _songCoverPath;
-        private readonly string _songPath;
-
         public readonly string Artist;
         public readonly float Bpm;
         public readonly Chart[] Charts;
@@ -41,8 +38,8 @@ namespace UI
         public readonly string PvPath;
         public readonly string Title;
 
-        private bool _generatingBlurredCover;
-        private bool _loadingCover;
+        private readonly string _songCoverPath;
+        private readonly string _songPath;
 
         public DecodedImage BlurredSongCoverAsBackgroundDecodedImage;
         public DecodedImage BlurredSongCoverDecodedImage;
@@ -53,6 +50,9 @@ namespace UI
         public AudioHandlerBase SongAudioHandler;
         public DecodedImage SongCoverDecodedImage;
         public bool SongLoaded;
+
+        private bool _generatingBlurredCover;
+        private bool _loadingCover;
 
         public Maidata(string maidataPath, string songPath, string pvPath, string songCoverPath)
         {

@@ -11,16 +11,16 @@ namespace UI.LevelSelection
     public class LevelLoader : MonoBehaviour
     {
         private static LevelLoader _instance;
+
+        public Action PlayerPrefsSavingProcedure;
+
+        public Action SceneLoaded;
         private bool _enteringLevel;
         private int _levelIndex;
 
         private Maidata _maidata;
 
         private bool _resourceLoaded;
-
-        public Action PlayerPrefsSavingProcedure;
-
-        public Action SceneLoaded;
 
         public static LevelLoader Instance =>
             _instance == null

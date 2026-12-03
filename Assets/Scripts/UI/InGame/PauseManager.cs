@@ -2,6 +2,7 @@ using System.Collections;
 using Game;
 using UI.LevelSelection;
 using UnityEngine;
+using UnityEngine.Localization;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
@@ -25,9 +26,24 @@ namespace UI.InGame
             _pausePanelTree.style.right = 0;
             _pausePanelTree.style.bottom = 0;
 
-            _pausePanelTree.Q<Button>("retry-button").clicked += Retry;
-            _pausePanelTree.Q<Button>("back-button").clicked += Resume;
-            _pausePanelTree.Q<Button>("level-selection-button").clicked += GoToMenu;
+            var retryButton = _pausePanelTree.Q<Button>("retry-button");
+            retryButton.clicked += Retry;
+            var retryLocalizedString = new LocalizedString("UI.PausePanel", "pause_panel.retry");
+            retryButton.text = retryLocalizedString.GetLocalizedString();
+            
+            var backButton = _pausePanelTree.Q<Button>("back-button");
+            backButton.clicked += Resume;
+            var backLocalizedString = new LocalizedString("UI.PausePanel", "pause_panel.resume");
+            backButton.text = backLocalizedString.GetLocalizedString();
+            
+            var goToMenuButton = _pausePanelTree.Q<Button>("level-selection-button");
+            goToMenuButton.clicked += GoToMenu;
+            var goToMenuLocalizedString = new LocalizedString("UI.PausePanel", "pause_panel.levels");
+            goToMenuButton.text = goToMenuLocalizedString.GetLocalizedString();
+            
+            var title =  _pausePanelTree.Q<Label>("function-title-label");
+            var titleLocalizedString = new LocalizedString("UI.PausePanel", "pause_panel.paused");
+            title.text = titleLocalizedString.GetLocalizedString();
 
             StartCoroutine(StartInAnimation());
         }

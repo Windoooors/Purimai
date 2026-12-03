@@ -25678,7 +25678,6 @@ GameObject:
   - component: {fileID: 1011318217}
   - component: {fileID: 1011318216}
   - component: {fileID: 1011318218}
-  - component: {fileID: 1011318219}
   m_Layer: 0
   m_HasEditorInfo: 1
   m_Name: EventSystem
@@ -25759,18 +25758,6 @@ MonoBehaviour:
   m_PointerBehavior: 0
   m_CursorLockBehavior: 0
   m_ScrollDeltaPerTick: 6
---- !u!114 &1011318219
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1011318214}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19106, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.PanelInputConfiguration
 --- !u!1 &1015452961
 GameObject:
   m_ObjectHideFlags: 0

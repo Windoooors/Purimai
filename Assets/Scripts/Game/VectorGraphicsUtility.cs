@@ -30,11 +30,11 @@ namespace Game
         private readonly List<(float, Quaternion _rotationBeforeTurningPoint, Quaternion _rotationAfterTurningPoint)>
             _turningPoints = new();
 
+        public float ObjectRotationOffset;
+
         private Vector2 _presetOffsetPosition;
 
         private Vector3 _startPosition;
-
-        public float ObjectRotationOffset;
 
         public VectorGraphicsUtility(string svgAssetPath, float pathRotation, bool flipPathY, Vector3 startPosition,
             float objectRotationOffset = 18f)

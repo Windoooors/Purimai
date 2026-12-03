@@ -1,4 +1,4 @@
-#if UNITY_ANDROID
+#if UNITY_ANDROID || UNITY_OPENHARMONY
 using System.Collections;
 #endif
 using System;
@@ -11,11 +11,11 @@ namespace UI
     {
         private static ScreenOrientationManager _instance;
 
+        public Action ScreenChanged;
+
         private ScreenOrientation _lastLandscapeOrientation = ScreenOrientation.LandscapeLeft;
 
         private ScreenOrientation _lastScreenOrientation = ScreenOrientation.AutoRotation;
-
-        public Action ScreenChanged;
 
         public static ScreenOrientationManager Instance =>
             _instance ??= FindAnyObjectByType<ScreenOrientationManager>();
@@ -56,19 +56,17 @@ namespace UI
             Screen.autorotateToLandscapeLeft = true;
             Screen.autorotateToLandscapeRight = true;
 
-#if UNITY_ANDROID
+#if UNITY_ANDROID || UNITY_OPENHARMONY
             Screen.orientation = _lastLandscapeOrientation;
 
             StartCoroutine(WaitAndEnableAutoRotation());
 #endif
 
-#if UNITY_IOS
+#if !(UNITY_ANDROID || UNITY_OPENHARMONY)
             Screen.orientation = ScreenOrientation.AutoRotation;
 #endif
 
-            Logger.LogInfo("Screen rotation set to horizontal-only.");
-
-#if UNITY_ANDROID
+#if UNITY_ANDROID || UNITY_OPENHARMONY
             return;
             IEnumerator WaitAndEnableAutoRotation()
             {

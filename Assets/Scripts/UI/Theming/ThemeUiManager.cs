@@ -1,6 +1,7 @@
 using System.Collections;
 using Game.Theming;
 using UnityEngine;
+using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UIElements;
 
@@ -115,7 +116,12 @@ namespace UI.Theming
             _themeSelectorPanelTree.style.bottom = 0;
 
             _root.Add(_themeSelectorPanelTree);
+            
+            var titleLabel = _themeSelectorPanelTree.Q<Label>("function-title-label");
+            var functionTitleLocalizedString = new LocalizedString("UI.LevelSelection", "theme.title");
 
+            titleLabel.text = functionTitleLocalizedString.GetLocalizedString();
+            
             var clickablePanel = _themeSelectorPanelTree.Q("transparent-panel").Q("clickable-panel");
 
             clickablePanel.RegisterCallback<PointerUpEvent>(_ => { ClosePanel(); });

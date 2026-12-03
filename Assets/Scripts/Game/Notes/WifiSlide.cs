@@ -82,6 +82,8 @@ namespace Game.Notes
         private void GenerateSlideArrows()
         {
             transform.position = Vector3.zero;
+            
+            var materialPropertyBlock = new MaterialPropertyBlock();
 
             for (var i = 0; i < WifiSlideArrowCount; i++)
             {
@@ -97,6 +99,14 @@ namespace Game.Notes
                     : NoteGenerator.Instance.slideArrowPrefab;
 
                 var arrowInstance = Instantiate(prefab, transform);
+                
+                if (IsBreak)
+                {
+                    var arrowSpriteRenderer = arrowInstance.GetComponent<SpriteRenderer>();
+                    materialPropertyBlock.SetTexture(Shader.PropertyToID("_MainTex"),
+                        arrowSpriteRenderer.sprite.texture);
+                    arrowSpriteRenderer.SetPropertyBlock(materialPropertyBlock);
+                }
 
                 var pair = _vectorGraphicsUtility.GetPositionRotationPair(progress, true);
                 arrowInstance.transform.position = pair.position;

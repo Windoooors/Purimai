@@ -1,16 +1,17 @@
 %YAML 1.1
-%TAG !u! tag:unity3d.com,2011:
+%TAG !u! tag:yousandi.cn,2023:
 --- !u!1 &5106528999854178087
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
+  serializedVersion: 7
   m_Component:
   - component: {fileID: 3032585352877444857}
   - component: {fileID: 9000317558035482581}
   m_Layer: 0
+  m_HasEditorInfo: 1
   m_Name: SettingsManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -52,10 +53,10 @@ MonoBehaviour:
     type: 3}
   buttonBasedValueControllerTreeAsset: {fileID: 9197481963319205126, guid: 2b36208e0dcc942cebb74d818d48270c,
     type: 3}
+  itemTitleControllerTreeAsset: {fileID: 9197481963319205126, guid: 0830f97e037b340d7a7861f1f13eb358,
+    type: 3}
   itemTreeAsset: {fileID: 9197481963319205126, guid: 2bd499a79806944ce85c51a9766b8b58,
     type: 3}
   itemHeight: 85
   settingsTreeAsset: {fileID: 9197481963319205126, guid: 2e6c5716d61b343b89a4e290d276978b,
-    type: 3}
-  tabContentTreeAsset: {fileID: 9197481963319205126, guid: d4e76fe41d88741798282e4c80cd125b,
     type: 3}

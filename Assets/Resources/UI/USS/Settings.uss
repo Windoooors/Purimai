@@ -1,6 +1,22 @@
 :root {
 }
 
+.list-view {
+    top: 60px;
+    position: absolute;
+    bottom: 0;
+    width: 500px;
+    display: flex;
+    left: auto;
+    right: auto;
+    flex-direction: row;
+    align-items: stretch;
+    -unity-font-definition: resource('Fonts/LibreBaskerville/LibreBaskerville-Regular-2 SDF');
+    font-size: 18px;
+    margin-right: 0;
+    margin-left: 10px;
+}
+
 .left-tab-view {
     top: 0;
     position: absolute;
@@ -15,9 +31,10 @@
     font-size: 18px;
 }
 
-.left-tab-view .unity-tab-view__header-container {
+.unity-tab-view__header-container {
     flex-direction: column;
     min-width: 138px;
+    max-width: 138px;
 }
 
 .left-tab-view .unity-tab-view__next-button {
@@ -79,7 +96,9 @@
     width: 100%;
     margin: 15px 0 -15px 5px;
     min-width: 136px;
+    max-width: 136px;
     min-height: 56px;
+    max-height: 56px;
     -unity-text-align: middle-center;
     background-color: transparent;
     -unity-font-style: normal;

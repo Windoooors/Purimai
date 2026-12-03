@@ -1,15 +1,5 @@
 {
   "dependencies": {
-    "cn.tuanjie.codely.bridge": {
-      "version": "1.0.94",
-      "depth": 0,
-      "source": "registry",
-      "dependencies": {
-        "com.unity.ext.nunit": "1.0.6",
-        "com.unity.ugui": "1.0.0"
-      },
-      "url": "https://packages.tuanjie.cn"
-    },
     "com.annulusgames.lit-motion": {
       "version": "https://github.com/annulusgames/LitMotion.git?path=src/LitMotion/Assets/LitMotion",
       "depth": 0,
@@ -29,11 +19,11 @@
       "hash": "a7c6b49a0141a5bff9b1983e38137522ef61977d"
     },
     "com.gwiazdorrr.betterstreamingassets": {
-      "version": "https://github.com/gwiazdorrr/BetterStreamingAssets.git",
+      "version": "https://github.com/Windoooors/BetterStreamingAssets.git",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "103724d1001fc643412dbc089cccca3e2f07ce84"
+      "hash": "86f6fe949dbd417b0f49703f95766856b21be615"
     },
     "com.unity.2d.pixel-perfect": {
       "version": "6.0.0",
@@ -239,6 +229,12 @@
         "com.unity.modules.ui": "1.0.0",
         "com.unity.modules.imgui": "1.0.0"
       }
+    },
+    "com.unity.ui": {
+      "version": "2.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
     },
     "com.unity.vectorgraphics": {
       "version": "2.0.0-preview.25",

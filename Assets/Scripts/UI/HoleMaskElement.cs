@@ -5,9 +5,9 @@ using UnityEngine.UIElements;
 namespace UI
 {
     [UxmlElement]
-    public partial class HoleMaskElement : VisualElement
+    public class HoleMaskElement : VisualElement
     {
-        [UxmlAttribute("Center")] private Vector2 _center = Vector2.zero;
+        [UxmlAttribute("Center")] private readonly Vector2 _center = Vector2.zero;
 
         [UxmlAttribute("Radius")] private float _radius = 100f;
 

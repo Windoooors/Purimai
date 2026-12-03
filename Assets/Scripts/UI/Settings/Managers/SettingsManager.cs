@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.UIElements;
@@ -13,12 +14,10 @@ namespace UI.Settings.Managers
         public static Action OnSettingsChanged;
 
         public VisualTreeAsset settingsTreeAsset;
-        public VisualTreeAsset tabContentTreeAsset;
-
         private VisualElement _root;
 
         private VisualElement _settingsTree;
-        private TabView _tabView;
+        private ListView _listView;
 
         public static SettingsManager Instance => _instance ??=
             FindAnyObjectByType<SettingsManager>();
@@ -50,8 +49,13 @@ namespace UI.Settings.Managers
             _settingsTree.style.bottom = 0;
 
             _root.Add(_settingsTree);
+            
+            var titleLabel = _settingsTree.Q<Label>("function-title-label");
+            var functionTitleLocalizedString = new LocalizedString("UI.Settings", "settings.title");
 
-            _tabView = _settingsTree.Q("transparent-panel").Q<TabView>();
+            titleLabel.text = functionTitleLocalizedString.GetLocalizedString();
+
+            _listView = _settingsTree.Q("transparent-panel").Q<ListView>();
 
             var clickablePanel = _settingsTree.Q("transparent-panel").Q("clickable-panel");
 
@@ -64,35 +68,21 @@ namespace UI.Settings.Managers
                 ClosePanel();
             });
 
+            var itemList = new List<ItemBase>();
+
             foreach (var category in SettingsItems.Settings)
             {
-                var tab = new Tab();
-
                 var titleLocalizedString =
                     new LocalizedString(LocalizationTableName, $"settings.{category.Identifier}");
 
-                titleLocalizedString.StringChanged += value => { tab.label = value; };
-
-                titleLocalizedString.RefreshString();
-
-                var tabContent = tabContentTreeAsset.Instantiate();
-
-                tab.Add(tabContent);
-
-                tabContent.style.position = Position.Absolute;
-                tabContent.style.top = 0;
-                tabContent.style.bottom = 0;
-                tabContent.style.left = 0;
-                tabContent.style.right = 0;
-
-                var listView = tabContent.Q<ListView>();
-
-                SetUpList(listView, category.Items.ToArray());
-
-                _tabView.contentContainer.BringToFront();
-
-                _tabView.Add(tab);
+                var titleString = titleLocalizedString.GetLocalizedString();
+                
+                itemList.Add(new TitleItem(titleString));
+                
+                itemList.AddRange(category.Items);
             }
+                            
+            SetUpList(_listView, itemList.ToArray());
 
             _settingsTree.style.display = DisplayStyle.None;
 

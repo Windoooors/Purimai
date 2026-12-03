@@ -12,11 +12,6 @@
                       style="position: absolute; top: 46px; left: 20px; bottom: auto; font-size: 18px; color: rgba(0, 0, 0, 0.5); -unity-font-definition: resource(&quot;Fonts/LibreBaskerville/LibreBaskerville-Regular-2 SDF&quot;); text-overflow: ellipsis; -unity-font-style: normal; right: 14px; -unity-text-align: lower-right; white-space: nowrap; overflow: hidden; max-height: 40px;"/>
             <ui:Label text="Label" class="warning-label"
                       style="top: 7px; left: 234px; -unity-text-align: upper-right; -unity-font-definition: resource(&quot;Fonts/LibreBaskerville/LibreBaskerville-Regular-2 SDF&quot;); font-size: 14px; display: none;">
-                <Bindings>
-                    <UnityEngine.Localization.LocalizedString property="text"
-                                                              table="GUID:d2b76fd67ca914cb09e3ea41b0e1f344"
-                                                              entry="Id(50133458944)"/>
-                </Bindings>
             </ui:Label>
             <ui:Label text="BPM" name="song-bpm-title" enable-rich-text="true" emoji-fallback-support="true"
                       style="position: absolute; top: 7px; left: 20px; bottom: auto; font-size: 18px; color: rgba(0, 0, 0, 0.5); -unity-font-definition: resource(&quot;Fonts/LibreBaskerville/LibreBaskerville-Regular-2 SDF&quot;); text-overflow: ellipsis; -unity-font-style: normal; right: 13px; -unity-text-align: lower-right; white-space: nowrap;"/>

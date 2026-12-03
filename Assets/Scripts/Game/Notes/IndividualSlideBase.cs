@@ -18,10 +18,10 @@ namespace Game.Notes
         public float pathRotation;
 
         public SpriteRenderer judgeDisplaySpriteRenderer;
-
-        private float? _pathLength;
         protected bool IsClockwise;
         protected int[] SlideJudgeDisplaySpriteIndexes;
+
+        private float? _pathLength;
         public NoteDataObject.IndividualSlideDataObject IndividualSlideDataObject { get; set; }
 
         public VectorGraphicsUtility GraphicsUtility { get; private set; }
@@ -53,6 +53,8 @@ namespace Game.Notes
                 : NoteGenerator.Instance.slideArrowPrefab;
             var order = 0;
 
+            var materialPropertyBlock = new MaterialPropertyBlock();
+            
             for (var i = 0; i < slideArrowCount; i++)
             {
                 var division = slideArrowCount + 1.35;
@@ -73,6 +75,14 @@ namespace Game.Notes
                 var progress = (float)(currentProgress / division);
 
                 var arrowInstance = Instantiate(prefab, transform);
+
+                if (parentNormalSlide.IsBreak)
+                {
+                    var arrowSpriteRenderer = arrowInstance.GetComponent<SpriteRenderer>();
+                    materialPropertyBlock.SetTexture(Shader.PropertyToID("_MainTex"),
+                        arrowSpriteRenderer.sprite.texture);
+                    arrowSpriteRenderer.SetPropertyBlock(materialPropertyBlock);
+                }
 
                 var pair = GraphicsUtility.GetPositionRotationPair(progress, true);
                 arrowInstance.transform.position = pair.position;

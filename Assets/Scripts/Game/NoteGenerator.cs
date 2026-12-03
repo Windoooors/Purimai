@@ -55,8 +55,6 @@ namespace Game
             new(), new(), new(), new()
         };
 
-        public readonly List<NoteBase> notesList = new();
-
         public readonly Dictionary<string, List<TouchBasedNote>> TouchLanes = new()
         {
             { "A1", new List<TouchBasedNote>() }, { "A2", new List<TouchBasedNote>() },
@@ -77,6 +75,8 @@ namespace Game
             { "E6", new List<TouchBasedNote>() }, { "E7", new List<TouchBasedNote>() },
             { "E8", new List<TouchBasedNote>() }
         };
+
+        public readonly List<NoteBase> notesList = new();
 
         private bool _flipHorizontally;
 

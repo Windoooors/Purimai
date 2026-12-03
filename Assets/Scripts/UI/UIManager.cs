@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Text;
 using System.Threading.Tasks;
 using Game;
@@ -12,7 +11,6 @@ using UI.Settings.Managers;
 using UI.Theming;
 using UI.TitleScreen;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
@@ -61,30 +59,12 @@ namespace UI
 
         public VisualElement RootElement { get; private set; }
 
-        private void Start()
-        {
-            DontDestroyOnLoad(gameObject);
-        }
-
-        private void OnApplicationFocus(bool hasFocus)
-        {
-            if (hasFocus)
-                OnApplicationHasFocus?.Invoke();
-            else
-                OnApplicationLoseFocus?.Invoke();
-        }
-
-        private void OnApplicationQuit()
-        {
-            AudioHandlerBase.FreeGlobal();
-
-            SettingsPool.Save();
-        }
-
         private async void Awake()
         {
+            ScreenOrientationManager.Instance.DisablePortrait();
+
             RootElement = uiDocument.rootVisualElement;
-            
+
             RootElement.style.top = 0;
             RootElement.style.left = 0;
             RootElement.style.right = 0;
@@ -109,6 +89,26 @@ namespace UI
 
                 PlayerPrefs.SetFloat("CalibrationDeltaTimeThreshold", 0.020f);
             });
+        }
+
+        private void Start()
+        {
+            DontDestroyOnLoad(gameObject);
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (hasFocus)
+                OnApplicationHasFocus?.Invoke();
+            else
+                OnApplicationLoseFocus?.Invoke();
+        }
+
+        private void OnApplicationQuit()
+        {
+            AudioHandlerBase.FreeGlobal();
+
+            SettingsPool.Save();
         }
 
         public void ShowCalibrationPanel()

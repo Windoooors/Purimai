@@ -14,11 +14,11 @@ namespace UI
         private readonly SongCoverLayoutPopulationMode _mode;
         private readonly int _widthOffset;
 
+        public EventHandler<GeometryChangedEventArgs> OnGeometryChanged;
+
         private VisualElement _cover;
 
         private StyleLength _originalWidth;
-
-        public EventHandler<GeometryChangedEventArgs> OnGeometryChanged;
 
         public SongCoverManipulator(SongCoverLayoutPopulationMode mode, int widthOffset)
         {

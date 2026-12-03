@@ -10,7 +10,7 @@ using UnityEngine.UIElements;
 namespace UI
 {
     [UxmlElement]
-    public partial class ScoreContentPanel : VisualElement
+    public class ScoreContentPanel : VisualElement
     {
         private readonly string[] _difficultyNames =
         {
@@ -23,30 +23,6 @@ namespace UI
             "RE",
             "UTAGE"
         };
-
-        private Label _achievementLabel;
-
-        private Label _achievementTitleLabel;
-        private VisualElement _chartBackground;
-        private VisualElement _chartContentPanel;
-        private Label _charterNameLabel;
-        private Maidata.Chart _currentChart;
-
-        private Maidata _currentMaidata;
-        private Label _difficultyNameLabel;
-
-        private Label _difficultyRateLabel;
-        private Label _fcLabel;
-
-        private LevelSelectionManager.SortingRules _groupByRule;
-        private VisualElement _noScoreContentPanel;
-        private Label _rankLabel;
-        private Label _rankTitleLabel;
-
-        private VisualElement _scoreBackground;
-
-        private VisualElement _scoreContentPanel;
-        private Label _subAchievementLabel;
 
         [UxmlAttribute("allow-difficulty-change")]
         public bool AllowDifficultyChange = true;
@@ -96,6 +72,30 @@ namespace UI
             new(1, 1, 1, 0.122f),
             new(0, 0, 0, 0.122f)
         };
+
+        private Label _achievementLabel;
+
+        private Label _achievementTitleLabel;
+        private VisualElement _chartBackground;
+        private VisualElement _chartContentPanel;
+        private Label _charterNameLabel;
+        private Maidata.Chart _currentChart;
+
+        private Maidata _currentMaidata;
+        private Label _difficultyNameLabel;
+
+        private Label _difficultyRateLabel;
+        private Label _fcLabel;
+
+        private LevelSelectionManager.SortingRules _groupByRule;
+        private VisualElement _noScoreContentPanel;
+        private Label _rankLabel;
+        private Label _rankTitleLabel;
+
+        private VisualElement _scoreBackground;
+
+        private VisualElement _scoreContentPanel;
+        private Label _subAchievementLabel;
 
         public ScoreContentPanel()
         {

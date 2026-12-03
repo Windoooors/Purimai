@@ -63,12 +63,12 @@ namespace Game.Notes
         public bool isFast;
 
         public bool isEach;
-        private TapJudgeDisplayHandler _fireworksDisplayAnimator;
-
-        private TapJudgeDisplayHandler _judgeDisplayAnimator;
         protected GameObject NoteContentRoot;
         protected TapJudgeDisplayHandler OffsetDisplayAnimator;
         protected int TouchOnScreenTime;
+        private TapJudgeDisplayHandler _fireworksDisplayAnimator;
+
+        private TapJudgeDisplayHandler _judgeDisplayAnimator;
 
         private void Start()
         {

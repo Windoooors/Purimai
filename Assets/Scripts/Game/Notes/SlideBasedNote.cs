@@ -12,6 +12,9 @@ namespace Game.Notes
     public abstract class SlideBasedNote : NoteBase
     {
         public Segment[] Segments;
+
+        protected GameObject SlideContentRoot;
+        protected bool Slided;
         private bool _concealed;
 
         private MaterialPropertyBlock _glowingMaterialPropertyBlock;
@@ -25,15 +28,12 @@ namespace Game.Notes
         private JudgeManager.JudgeAction _leaveJudgeAction;
 
         private int _showJudgeDisplayTiming = -1;
-        private bool _slidedHalf;
         private SlideTransform _slideTransform;
+        private bool _slidedHalf;
 
         private MaterialPropertyBlock _starMaterialPropertyBlock;
 
         private Texture _starTexture;
-
-        protected GameObject SlideContentRoot;
-        protected bool Slided;
         public IStarMovementController[] Stars { get; private set; }
         public NoteDataObject.SlideDataObject SlideDataObject { get; private set; }
         public SpriteRenderer JudgeDisplaySpriteRenderer { get; private set; }
@@ -267,7 +267,11 @@ namespace Game.Notes
             _glowingMaterialPropertyBlock.SetFloat(Shader.PropertyToID("_Intensity"),
                 NoteEffectPhasingManager.Instance.BreakSlideGlowingPhase);
 
-            GetArrowSpriteRenderers().ForEach(x => x.SetPropertyBlock(_glowingMaterialPropertyBlock));
+            GetArrowSpriteRenderers().ForEach(x =>
+            {
+                _glowingMaterialPropertyBlock.SetTexture(Shader.PropertyToID("_MainTex"), x.sprite.texture);
+                x.SetPropertyBlock(_glowingMaterialPropertyBlock);
+            });
         }
 
         public override void ManualUpdate()

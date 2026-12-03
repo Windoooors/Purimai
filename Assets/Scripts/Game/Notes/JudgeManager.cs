@@ -87,9 +87,9 @@ namespace Game.Notes
         {
             public Action<object, TouchEventArgs> Callback;
             public int DisableTiming;
+            public int EnableTiming;
 
             public bool Enabled = true;
-            public int EnableTiming;
         }
     }
 }

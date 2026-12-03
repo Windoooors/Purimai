@@ -4,6 +4,8 @@ using Game;
 using LitMotion;
 using UI.LevelSelection;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Tables;
 using UnityEngine.UIElements;
 
 namespace UI.Settings
@@ -24,9 +26,9 @@ namespace UI.Settings
         private readonly Color _originalEffectColor = new(217 / 255f, 217 / 255f, 217 / 255f);
         private readonly float[] _timeArray = { 0, 0, 0, 0 };
 
-        private VisualElement _background;
-
         private AudioHandlerBase _audioHandler;
+
+        private VisualElement _background;
 
         private int _beatIndex;
 
@@ -71,6 +73,12 @@ namespace UI.Settings
             _hintLabel = _calibrationTree.Q<Label>("hint-label");
             _hintTappedLabel = _calibrationTree.Q<Label>("hint-tapped-label");
 
+            var hintLocalizedString = new LocalizedString("UI.Settings", "calibration.hint");
+            var hintTappedLocalizedString = new LocalizedString("UI.Settings", "calibration.hint_tapped");
+
+            _hintLabel.text = hintLocalizedString.GetLocalizedString();
+            _hintTappedLabel.text = hintTappedLocalizedString.GetLocalizedString();
+
             _returnButton.clicked += ClosePanel;
 
             _cover.RegisterCallback<MouseUpEvent>(CallStartCalibration);
@@ -111,7 +119,7 @@ namespace UI.Settings
             void CallStartCalibration(MouseUpEvent e)
             {
                 StartCalibration();
-                
+
                 _cover.UnregisterCallback<MouseUpEvent>(CallStartCalibration);
             }
         }

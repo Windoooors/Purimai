@@ -13,6 +13,8 @@ namespace UI.LevelSelection
         private static CategoryListManager _instance;
 
         public VisualTreeAsset itemTemplate;
+
+        public EventHandler<ChangeCategoryEventArgs> OnCategoryTendsToChange;
         private ListView _categoryList;
 
         private VisualElement _categoryPanel;
@@ -24,8 +26,6 @@ namespace UI.LevelSelection
         private CategoryData[] _rawData;
         private ScrollView _scrollView;
         private SnapScrollManipulator _snapManipulator;
-
-        public EventHandler<ChangeCategoryEventArgs> OnCategoryTendsToChange;
 
         public static CategoryListManager Instance =>
             _instance == null

@@ -11,10 +11,10 @@ namespace UI
         public readonly int Height;
         public readonly int Width;
 
+        public byte[] PixelData;
+
         private Sprite _sprite;
         private Texture2D _texture;
-
-        public byte[] PixelData;
 
         public DecodedImage(Image<Rgba32> image)
         {

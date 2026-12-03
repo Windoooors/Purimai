@@ -72,7 +72,7 @@ namespace UI.Result
             }
 
             CurrentCount++;
-            
+
             ScoreIndicator.Instance.UpdateText();
         }
 

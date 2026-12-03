@@ -5,7 +5,7 @@ namespace Game.Notes.TapBasedNotes
     public class EachLine : TapBasedNote
     {
         private bool _haveShown;
-        private TapOrLineTransform _tapOrLineTransform = new();
+        private TapOrLineTransform _tapOrLineTransform;
 
         public override void ManualUpdate()
         {

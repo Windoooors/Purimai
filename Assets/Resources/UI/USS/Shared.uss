@@ -15,19 +15,19 @@
 }
 
 .in-animation * {
-    transition: all ease-in-cubic 0.5s, display 0s 0.5s, visibility 0s 0.5s;
+    transition: all ease-in-cubic 0.5s, visibility 0s 0.5s;
 }
 
 .in-out-animation * {
-    transition: all ease-in-out-cubic 1s, display 0s 1s, visibility 0s 1s;
+    transition: all ease-in-out-cubic 1s, visibility 0s 1s;
 }
 
 .out-animation * {
-    transition: all ease-out-cubic 0.5s, display 0s 0.5s, visibility 0s 0.5s;
+    transition: opacity ease-out-cubic 0.5s, left ease-out-cubic 0.5s, right ease-out-cubic 0.5s, top ease-out-cubic 0.5s, bottom ease-out-cubic 0.5s, scale ease-out-cubic 0.5s, visibility 0s 0.5s;
 }
 
 .out-animation {
-    transition: all ease-out-cubic 0.5s, display 0s 0.5s, visibility 0s 0.5s;
+    transition: all ease-out-cubic 0.5s, visibility 0s 0.5s;
 }
 
 .safe-area {

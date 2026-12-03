@@ -30,19 +30,19 @@ namespace Game.Notes.TouchBasedNotes
         private bool _alreadyShown;
         private bool _firstCount;
 
-        private bool _headJudgedByTouchGroup;
-
         private JudgeState _headJudgeState;
+
+        private bool _headJudgedByTouchGroup;
         private bool _holdAnimationPlayed;
 
         private HoldRipperDisplayHandler _holdAnimator;
-        private bool _holding;
 
         private bool _holdJudged;
 
         private Coroutine _holdLeaveCoroutine;
 
         private bool _holdReleaseJudgable;
+        private bool _holding;
 
         private bool _isHoldSoundPlaying;
 

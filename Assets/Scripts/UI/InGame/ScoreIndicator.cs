@@ -7,24 +7,28 @@ namespace UI.InGame
 {
     public class ScoreIndicator : MonoBehaviour
     {
+        private static ScoreIndicator _instance;
         public TextMeshProUGUI scoreText;
         public TextMeshProUGUI titleText;
 
         private AchievementType _achievementType;
 
-        private static ScoreIndicator _instance;
+        private int _settingsIndex;
 
         public static ScoreIndicator Instance =>
             _instance ??= FindAnyObjectByType<ScoreIndicator>(FindObjectsInactive.Include);
-        
-        private int _settingsIndex;
 
         private void Start()
         {
             _instance = this;
             _achievementType = (AchievementType)SettingsPool.GetValue("achievement_type");
-            
+
             UpdateText();
+        }
+
+        private void OnEnable()
+        {
+            _settingsIndex = SettingsPool.GetValue("score_indicator_content");
         }
 
         public void UpdateText()
@@ -68,11 +72,6 @@ namespace UI.InGame
 
                 return splitResult[0] + $"<size=80%>.{splitResult[1]}</size>";
             }
-        }
-
-        private void OnEnable()
-        {
-            _settingsIndex = SettingsPool.GetValue("score_indicator_content");
         }
     }
 }

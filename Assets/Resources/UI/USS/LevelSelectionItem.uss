@@ -37,6 +37,7 @@
 
 .no-opacity-transition .unity-collection-view__item--selected {
     transition: opacity 0s;
+    scale: 1 1;
 }
 
 .information {
@@ -50,7 +51,6 @@
 }
 
 .unity-collection-view__item--selected .cover {
-
 }
 
 .song-item {
@@ -63,7 +63,7 @@
     bottom: 10px;
     font-size: 36px;
     color: rgba(0, 0, 0, 0.12);
-    -unity-font-definition: resource("Fonts/LibreBaskerville/LibreBaskerville-Regular-2 SDF");
+    -unity-font-definition: resource('Fonts/LibreBaskerville/LibreBaskerville-Regular-2 SDF');
     text-overflow: ellipsis;
     -unity-font-style: bold;
     align-items: stretch;
@@ -81,12 +81,7 @@
 
 .unity-collection-view__item:hover {
     background-color: rgba(255, 255, 255, 0);
-    scale: 0.9 0.9;
-}
-
-.unity-collection-view__item--selected {
-    opacity: 1;
-    background-color: rgba(255, 255, 255, 0);
+    scale: 1 1;
 }
 
 .unity-collection-view__item--selected .watermark {
@@ -95,10 +90,6 @@
 
 .confirm-entry .unity-collection-view__item {
     opacity: 0.2;
-}
-
-.confirm-entry .unity-collection-view__item--selected {
-    opacity: 1;
 }
 
 .enable-transition .watermark {
@@ -118,14 +109,22 @@
 
 .confirm-entry .unity-collection-view__item:hover {
     background-color: rgba(255, 255, 255, 0);
-    scale: 1 1;
 }
 
 .confirm-entry .unity-collection-view__item--selected:hover {
     background-color: rgba(255, 255, 255, 0);
-    scale: 0.9 0.9;
 }
 
 .warning-label {
     position: absolute;
+}
+
+.unity-collection-view__item--selected {
+    background-color: rgba(255, 255, 255, 0);
+    scale: 1 1;
+}
+
+.confirm-entry .unity-collection-view__item--selected {
+    background-color: rgba(255, 255, 255, 0);
+    scale: 1.1 1.1;
 }

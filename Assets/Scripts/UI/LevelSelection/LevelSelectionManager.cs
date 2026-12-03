@@ -299,7 +299,11 @@ namespace UI.LevelSelection
 
             _snapManipulator = new SnapScrollManipulator(ItemHeight, 741);
             _scrollView.AddManipulator(_snapManipulator);
-            _scrollView.verticalScroller.valueChanged += _ => { SetStyle(); };
+            _scrollView.verticalScroller.valueChanged += f =>
+            {
+                SetStyle();
+                if (f == 0) StartCoroutine(WaitAndInitializeGroupingsAgain()); // Having no idea why f could be 0 though
+            };
 
             _titleButton = LevelSelectionTree.Q<Button>("title-button");
 
@@ -341,6 +345,14 @@ namespace UI.LevelSelection
 
                 _lastCategoryData = _data[args.TargetIndex].Category;
             };
+
+            return;
+
+            IEnumerator WaitAndInitializeGroupingsAgain()
+            {
+                yield return new WaitForEndOfFrame();
+                InitializeGroupingRuleCore();
+            }
         }
 
         private void LoadTitle()

@@ -12,6 +12,8 @@ namespace UI
         private readonly float _itemHeight;
         private readonly float _offset;
 
+        public EventHandler<SnapToItemEventArgs> OnSnapToItem;
+
         private bool _animating;
 
         private int _currentIndexAfterAnimation;
@@ -32,8 +34,6 @@ namespace UI
         private TouchTracker _tracker;
 
         private float _velocity;
-
-        public EventHandler<SnapToItemEventArgs> OnSnapToItem;
 
 
         public SnapScrollManipulator(float itemHeight, float offset)
@@ -88,6 +88,9 @@ namespace UI
         private void OnFrameUpdate()
         {
             var currentY = _scrollView.scrollOffset.y;
+
+            if (currentY < 10)
+                return;
 
             _velocity = (currentY - _lastY) / 33 * 1000;
             _lastY = currentY;

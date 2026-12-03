@@ -49,14 +49,14 @@ namespace Game.Notes
 
         [FormerlySerializedAs("judged")] public bool headJudged;
 
-        private TapJudgeDisplayHandler _judgeDisplayAnimator;
-
         protected GameObject NoteContentRoot;
         protected TapJudgeDisplayHandler OffsetDisplayAnimator;
 
         protected int OnScreenTime;
 
         protected float Speed;
+
+        private TapJudgeDisplayHandler _judgeDisplayAnimator;
 
         private void Start()
         {

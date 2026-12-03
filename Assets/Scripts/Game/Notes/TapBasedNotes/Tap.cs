@@ -22,7 +22,7 @@ namespace Game.Notes.TapBasedNotes
 
         private JudgeManager.JudgeAction _judgeAction;
 
-        private TapOrLineTransform _tapOrLineTransform = new();
+        private TapOrLineTransform _tapOrLineTransform;
 
         public override void ManualUpdate()
         {

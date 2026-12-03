@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Linq;
 using Game.NoteEffects;
@@ -7,12 +6,13 @@ using Game.Notes.TapBasedNotes;
 using Game.Theming;
 using LitMotion;
 using UI;
-using UI.InGame;
 using UI.Settings;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if !UNITY_EDITOR
 using UnityEngine.Scripting;
+#endif
 using UnityEngine.UI;
 using UnityEngine.Video;
 using Logger = Logging.Logger;
@@ -82,7 +82,7 @@ namespace Game
         private Coroutine _delayedAudioPlaybackRoutine;
 
         private Coroutine _delayedVideoPlaybackRoutine;
-        private float _needCalibrationThreshold = 0.020f;
+        private float _needCalibrationThreshold = 0.03f;
 
         private bool _paused;
 
@@ -106,7 +106,7 @@ namespace Game
 #if !UNITY_EDITOR
             GarbageCollector.GCMode = GarbageCollector.Mode.Disabled;
 #endif
-            
+
             Instance = this;
 
             _needCalibrationThreshold = PlayerPrefs.GetFloat("CalibrationDeltaTimeThreshold", 0.020f);
@@ -267,7 +267,7 @@ namespace Game
             _paused = true;
 
             succeed = true;
-            
+
 #if !UNITY_EDITOR
             GarbageCollector.GCMode = GarbageCollector.Mode.Enabled;
 #endif
@@ -278,7 +278,7 @@ namespace Game
 #if !UNITY_EDITOR
             GarbageCollector.GCMode = GarbageCollector.Mode.Disabled;
 #endif
-            
+
             StartCoroutine(ResumeRoutine());
 
             return;
@@ -361,7 +361,8 @@ namespace Game
                     targetIndex = 5;
 
                 judgeCircleSpriteRenderer.color = judgeCircleColors[targetIndex];
-                judgeCircleGlowSpriteRenderer.material.SetColor(Shader.PropertyToID("_Tint"), judgeCircleColors[targetIndex]);
+                judgeCircleGlowSpriteRenderer.material.SetColor(Shader.PropertyToID("_Tint"),
+                    judgeCircleColors[targetIndex]);
             }
             else
             {
