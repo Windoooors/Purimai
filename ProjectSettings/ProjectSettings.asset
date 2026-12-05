@@ -18,7 +18,7 @@ PlayerSettings:
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
-  m_ShowUnitySplashScreen: 1
+  m_ShowUnitySplashScreen: 0
   m_ShowUnitySplashLogo: 1
   m_SplashScreenOverlayOpacity: 1
   m_SplashScreenAnimation: 1
@@ -213,11 +213,11 @@ PlayerSettings:
     Android: com.TestSetchin.Purimai
     OpenHarmony: org.setchin.purimai_harmony
     Standalone: com.Setchin.Purimai
-    iPhone: com.TestSetchin.Purimai
+    iPhone: com.Setchin.Purimai
   buildNumber:
     Standalone: 0
     VisionOS: 0
-    iPhone: 0
+    iPhone: 2026120501
     tvOS: 0
   overrideDefaultApplicationIdentifier: 1
   AndroidBundleVersionCode: 1
@@ -1359,7 +1359,7 @@ PlayerSettings:
   forceOpenHarmonySDCardPermission: 0
   openHarmonyUseLowAccuracyLocation: 0
   openHarmonyPredefinedPermissions: []
-  openHarmonyUseTuanjieLogo: 1
+  openHarmonyUseTuanjieLogo: 0
   openHarmonyLaunchImage: {fileID: 0}
   openHarmonyLaunchBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
   OpenHarmonyKeystoreName: /Users/setchin/.dev_eco/purimai.p12

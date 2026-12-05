@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Game.NoteEffects;
 using Game.Theming;
 using UI.Result;

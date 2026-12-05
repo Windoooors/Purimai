@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using UnityEngine;
 
 namespace Game.Theming
 {
@@ -21,7 +20,7 @@ namespace Game.Theming
 
             ThemeManager.SkinDataList.ForEach(x =>
             {
-                if ((x.AppliedModules & (1 << 5)) == 0)
+                if ((x.AppliedModules & (1 << 7)) == 0)
                     return;
 
                 var list = ThemeApplier.Instance.GetSfxPieceDataList();

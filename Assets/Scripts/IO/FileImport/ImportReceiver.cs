@@ -27,8 +27,6 @@ namespace IO.FileImport
         public static ImportReceiver Instance =>
             !_instance ? _instance = FindAnyObjectByType<ImportReceiver>() : _instance;
 
-        public static event Action<ImportedFileInfo> OnExternalFileImported;
-
         private static string PendingImportsDirectory =>
             Path.Combine(Application.persistentDataPath, "PendingImports");
 
@@ -69,6 +67,8 @@ namespace IO.FileImport
             if (hasFocus)
                 RequestImportCheck();
         }
+
+        public static event Action<ImportedFileInfo> OnExternalFileImported;
 
         [Preserve]
         public void OnFileReceived(string payloadJson)
@@ -302,17 +302,13 @@ namespace IO.FileImport
         [JsonObject]
         private sealed class PendingImportRecord
         {
-            [JsonProperty("sandboxFilePath")]
-            public string SandboxFilePath { get; set; }
+            [JsonProperty("sandboxFilePath")] public string SandboxFilePath { get; set; }
 
-            [JsonProperty("originalFileName")]
-            public string OriginalFileName { get; set; }
+            [JsonProperty("originalFileName")] public string OriginalFileName { get; set; }
 
-            [JsonProperty("sourceUri")]
-            public string SourceUri { get; set; }
+            [JsonProperty("sourceUri")] public string SourceUri { get; set; }
 
-            [JsonProperty("wantType")]
-            public string WantType { get; set; }
+            [JsonProperty("wantType")] public string WantType { get; set; }
         }
     }
 }

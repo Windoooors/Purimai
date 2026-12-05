@@ -15,7 +15,6 @@ namespace UI.LevelSelection
         public Action PlayerPrefsSavingProcedure;
 
         public Action SceneLoaded;
-        private bool _enteringLevel;
         private int _levelIndex;
 
         private Maidata _maidata;
@@ -29,7 +28,7 @@ namespace UI.LevelSelection
                 ? FindObjectsByType<LevelLoader>(FindObjectsInactive.Include, FindObjectsSortMode.None)[^1]
                 : _instance;
 
-        public bool IsEnteringLevel => _enteringLevel;
+        public bool IsEnteringLevel { get; private set; }
 
         private void Awake()
         {
@@ -41,7 +40,7 @@ namespace UI.LevelSelection
 
         private void Update()
         {
-            if (!_enteringLevel)
+            if (!IsEnteringLevel)
                 return;
 
             if (_maidata.SongLoaded && _maidata.BlurredSongCoverGenerated && _maidata.CoverDataLoaded &&
@@ -57,7 +56,7 @@ namespace UI.LevelSelection
         private void Initialize()
         {
             _resourceLoaded = false;
-            _enteringLevel = false;
+            IsEnteringLevel = false;
             _maidata = null;
             _levelIndex = 0;
         }
@@ -91,7 +90,7 @@ namespace UI.LevelSelection
 
             PlayerPrefsSavingProcedure?.Invoke();
 
-            _enteringLevel = true;
+            IsEnteringLevel = true;
 #if !UNITY_EDITOR
         }
             catch (Exception e)

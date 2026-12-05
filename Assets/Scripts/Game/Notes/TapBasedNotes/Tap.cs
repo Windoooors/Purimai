@@ -21,9 +21,9 @@ namespace Game.Notes.TapBasedNotes
         public Transform exTransform;
 
         private MaterialPropertyBlock _breakTapMaterialPropertyBlock;
-        private NoteEffectPhasingManager _phasingManager;
 
         private JudgeManager.JudgeAction _judgeAction;
+        private NoteEffectPhasingManager _phasingManager;
 
         private TapOrLineTransform _tapOrLineTransform;
 

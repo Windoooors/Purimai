@@ -8,9 +8,7 @@ namespace Game
 {
     public class UnityAudioCueSoundPlayer : CueSoundPlayerBase
     {
-        private const double LookAheadSeconds = 0.8;
-        private const int MinPoolSize = 16;
-        private const int MaxPoolSize = 96;
+        private const int PoolSize = 24;
 
         private double _clipDuration;
         private AudioClip _cueClip;
@@ -55,9 +53,8 @@ namespace Game
             _runner = hostObject.AddComponent<CueSchedulerRunner>();
             _runner.Bind(this);
 
-            var poolSize = CalculateRequiredPoolSize(_timeTableMs, _clipDuration);
-            _pool = new PooledSource[poolSize];
-            for (var i = 0; i < poolSize; i++)
+            _pool = new PooledSource[PoolSize];
+            for (var i = 0; i < PoolSize; i++)
                 _pool[i].Source = CreatePooledSource();
         }
 
@@ -114,35 +111,33 @@ namespace Game
         private void ScheduleUpcomingCues()
         {
             var nowDsp = AudioSettings.dspTime;
-            var horizonDsp = nowDsp + LookAheadSeconds;
 
             while (_scheduleIndex < _timeTableMs.Length)
             {
                 var cueDspTime = _songZeroDspTime + _timeTableMs[_scheduleIndex] / 1000.0;
-                if (cueDspTime > horizonDsp)
+
+                if (TryScheduleSingleCue(cueDspTime, nowDsp))
+                    _scheduleIndex++;
+                else
                     break;
-
-                if (cueDspTime >= nowDsp)
-                    ScheduleSingleCue(cueDspTime, nowDsp);
-
-                _scheduleIndex++;
             }
         }
 
-        private void ScheduleSingleCue(double cueDspTime, double nowDsp)
+        private bool TryScheduleSingleCue(double cueDspTime, double nowDsp)
         {
-            var slotIndex = AcquireSlotIndex(nowDsp);
+            if (!TryAcquireSlotIndex(nowDsp, out var slotIndex))
+                return false;
+
             ref var slot = ref _pool[slotIndex];
 
-            slot.Source.Stop();
-            slot.Source.timeSamples = 0;
             slot.Source.volume = _volume;
             slot.Source.PlayScheduled(cueDspTime);
             slot.BusyUntilDspTime = cueDspTime + _clipDuration;
             slot.Active = true;
+            return true;
         }
 
-        private int AcquireSlotIndex(double nowDsp)
+        private bool TryAcquireSlotIndex(double nowDsp, out int result)
         {
             var poolLength = _pool.Length;
 
@@ -154,27 +149,13 @@ namespace Game
                 if (!slot.Active || (nowDsp >= slot.BusyUntilDspTime && !slot.Source.isPlaying))
                 {
                     _nextPoolCursor = (index + 1) % poolLength;
-                    return index;
+                    result = index;
+                    return true;
                 }
             }
 
-            var oldestPlayingIndex = -1;
-            var earliestBusyUntil = double.MaxValue;
-
-            for (var i = 0; i < poolLength; i++)
-            {
-                ref var slot = ref _pool[i];
-                var startDsp = slot.BusyUntilDspTime - _clipDuration;
-                if (startDsp <= nowDsp && slot.BusyUntilDspTime < earliestBusyUntil)
-                {
-                    earliestBusyUntil = slot.BusyUntilDspTime;
-                    oldestPlayingIndex = i;
-                }
-            }
-
-            var fallbackIndex = oldestPlayingIndex >= 0 ? oldestPlayingIndex : _nextPoolCursor;
-            _nextPoolCursor = (fallbackIndex + 1) % poolLength;
-            return fallbackIndex;
+            result = -1;
+            return false;
         }
 
         private AudioSource CreatePooledSource()
@@ -242,25 +223,6 @@ namespace Game
             return UnityAudioHandler.LoadClip(soundData.fileNameRelativeToDirectory);
         }
 
-        private static int CalculateRequiredPoolSize(int[] sortedTimesMs, double clipDurationSeconds)
-        {
-            var windowMs = (int)Math.Ceiling((LookAheadSeconds + clipDurationSeconds + 0.1) * 1000.0);
-            var maxConcurrent = 0;
-            var left = 0;
-
-            for (var right = 0; right < sortedTimesMs.Length; right++)
-            {
-                while (sortedTimesMs[right] - sortedTimesMs[left] > windowMs)
-                    left++;
-
-                var count = right - left + 1;
-                if (count > maxConcurrent)
-                    maxConcurrent = count;
-            }
-
-            return Math.Clamp(maxConcurrent + 4, MinPoolSize, MaxPoolSize);
-        }
-
         private struct PooledSource
         {
             public AudioSource Source;
@@ -272,14 +234,14 @@ namespace Game
         {
             private UnityAudioCueSoundPlayer _owner;
 
-            public void Bind(UnityAudioCueSoundPlayer owner)
-            {
-                _owner = owner;
-            }
-
             private void Update()
             {
                 _owner?.Tick();
+            }
+
+            public void Bind(UnityAudioCueSoundPlayer owner)
+            {
+                _owner = owner;
             }
         }
     }

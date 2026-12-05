@@ -40,8 +40,8 @@ namespace UI.LevelSelection
         public bool songPreviewing = true;
 
         private Texture2D _appliedLargeCoverTexture;
-        private LevelListItemData[] _data;
         private VisualElement _confirmEntryBackground;
+        private LevelListItemData[] _data;
         private UQueryState<TemplateContainer> _itemContainersQuery;
         private bool _itemContainersQueryInitialized;
         private VisualElement _largeSongCover;
@@ -682,7 +682,6 @@ namespace UI.LevelSelection
             MaidataManager.MaidataList.RemoveAll(x => x.Maidata == targetMaidata);
 
             if (!string.IsNullOrEmpty(targetMaidata.DirectoryPath) && Directory.Exists(targetMaidata.DirectoryPath))
-            {
                 try
                 {
                     Directory.Delete(targetMaidata.DirectoryPath, true);
@@ -691,7 +690,6 @@ namespace UI.LevelSelection
                 {
                     Logger.LogError($"Failed to delete chart directory '{targetMaidata.DirectoryPath}': {ex.Message}");
                 }
-            }
 
             if (MaidataManager.MaidataList.Count == 0)
             {

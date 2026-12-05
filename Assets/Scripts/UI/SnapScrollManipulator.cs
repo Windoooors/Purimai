@@ -14,8 +14,6 @@ namespace UI
 
         public EventHandler<SnapToItemEventArgs> OnSnapToItem;
 
-        public bool IsLocked { get; set; }
-
         private bool _animating;
 
         private int _currentIndexAfterAnimation;
@@ -43,6 +41,8 @@ namespace UI
             _itemHeight = itemHeight;
             _offset = offset;
         }
+
+        public bool IsLocked { get; set; }
 
         protected override void RegisterCallbacksOnTarget()
         {

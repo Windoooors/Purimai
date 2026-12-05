@@ -28,30 +28,6 @@ namespace Game
             InitSource(LoadClip(data));
         }
 
-        internal static AudioClip LoadClip(string filePath)
-        {
-            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
-                throw new FileNotFoundException("Audio file not found.", filePath);
-
-            var audioType = DetectAudioTypeFromFile(filePath);
-            return audioType == AudioType.WAV && TryDecodeWav(File.ReadAllBytes(filePath), out var wavClip)
-                ? wavClip
-                : LoadClipWithWebRequest(filePath, audioType);
-        }
-
-        internal static AudioClip LoadClip(byte[] data)
-        {
-            if (data == null || data.Length == 0)
-                throw new ArgumentException("Audio data is empty.", nameof(data));
-
-            if (TryDecodeWav(data, out var wavClip))
-                return wavClip;
-
-            var (audioType, extension) = DetectAudioTypeFromHeader(data, data.Length);
-            var tempPath = WriteTempAudioFile(data, extension);
-            return LoadClipWithWebRequest(tempPath, audioType);
-        }
-
         public override bool IsPlaying
         {
             get
@@ -88,6 +64,24 @@ namespace Game
                 CheckDisposed();
                 return _audioClip.samples / (double)_audioClip.frequency;
             }
+        }
+
+        internal static AudioClip LoadClip(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
+                throw new FileNotFoundException("Audio file not found.", filePath);
+
+            return LoadClipWithWebRequest(filePath, DetectAudioTypeFromFile(filePath));
+        }
+
+        internal static AudioClip LoadClip(byte[] data)
+        {
+            if (data == null || data.Length == 0)
+                throw new ArgumentException("Audio data is empty.", nameof(data));
+
+            var (audioType, extension) = DetectAudioTypeFromHeader(data, data.Length);
+            var tempPath = WriteTempAudioFile(data, extension);
+            return LoadClipWithWebRequest(tempPath, audioType);
         }
 
         public new static void FreeGlobal()
@@ -313,127 +307,6 @@ namespace Game
                 return (AudioType.MPEG, ".mp3");
 
             return (AudioType.UNKNOWN, "");
-        }
-
-        private static bool TryDecodeWav(byte[] data, out AudioClip clip)
-        {
-            clip = null;
-            if (data == null || data.Length < 44) return false;
-
-            if (data[0] != 'R' || data[1] != 'I' || data[2] != 'F' || data[3] != 'F' ||
-                data[8] != 'W' || data[9] != 'A' || data[10] != 'V' || data[11] != 'E')
-                return false;
-
-            ushort formatTag = 0;
-            var channels = 0;
-            var sampleRate = 0;
-            var bitsPerSample = 0;
-            var dataOffset = -1;
-            var dataSize = 0;
-
-            var offset = 12;
-            while (offset + 8 <= data.Length)
-            {
-                var c0 = data[offset];
-                var c1 = data[offset + 1];
-                var c2 = data[offset + 2];
-                var c3 = data[offset + 3];
-                var chunkSize = BitConverter.ToInt32(data, offset + 4);
-                if (chunkSize < 0) return false;
-
-                var chunkDataOffset = offset + 8;
-
-                if (c0 == 'f' && c1 == 'm' && c2 == 't' && c3 == ' ')
-                {
-                    if (chunkSize < 16 || chunkDataOffset + chunkSize > data.Length)
-                        return false;
-
-                    formatTag = BitConverter.ToUInt16(data, chunkDataOffset);
-                    channels = BitConverter.ToUInt16(data, chunkDataOffset + 2);
-                    sampleRate = BitConverter.ToInt32(data, chunkDataOffset + 4);
-                    bitsPerSample = BitConverter.ToUInt16(data, chunkDataOffset + 14);
-
-                    if (formatTag == 0xFFFE)
-                    {
-                        if (chunkSize < 40) return false;
-                        formatTag = BitConverter.ToUInt16(data, chunkDataOffset + 24);
-                    }
-                }
-                else if (c0 == 'd' && c1 == 'a' && c2 == 't' && c3 == 'a')
-                {
-                    if (chunkDataOffset > data.Length) return false;
-                    dataOffset = chunkDataOffset;
-                    dataSize = Math.Min(chunkSize, data.Length - chunkDataOffset);
-                }
-
-                var nextOffset = (long)chunkDataOffset + chunkSize + (chunkSize & 1);
-                if (nextOffset > data.Length) break;
-                offset = (int)nextOffset;
-            }
-
-            if (dataOffset < 0 || dataSize <= 0 || channels <= 0 || sampleRate <= 0)
-                return false;
-
-            var isPcm = formatTag == 1 &&
-                        (bitsPerSample == 8 || bitsPerSample == 16 || bitsPerSample == 24 || bitsPerSample == 32);
-            var isFloat = formatTag == 3 && (bitsPerSample == 32 || bitsPerSample == 64);
-            if (!isPcm && !isFloat)
-                return false;
-
-            var bytesPerSample = bitsPerSample / 8;
-            var frameSize = bytesPerSample * channels;
-            var sampleFrames = dataSize / frameSize;
-            if (sampleFrames <= 0) return false;
-
-            var totalSamples = sampleFrames * channels;
-            var samples = new float[totalSamples];
-            var pos = dataOffset;
-
-            if (formatTag == 1)
-            {
-                switch (bitsPerSample)
-                {
-                    case 8:
-                        for (var i = 0; i < totalSamples; i++, pos++)
-                            samples[i] = (data[pos] - 128) / 128f;
-                        break;
-                    case 16:
-                        for (var i = 0; i < totalSamples; i++, pos += 2)
-                            samples[i] = (short)(data[pos] | (data[pos + 1] << 8)) / 32768f;
-                        break;
-                    case 24:
-                        for (var i = 0; i < totalSamples; i++, pos += 3)
-                        {
-                            var sample24 = data[pos] | (data[pos + 1] << 8) | ((sbyte)data[pos + 2] << 16);
-                            samples[i] = sample24 / 8388608f;
-                        }
-
-                        break;
-                    case 32:
-                        for (var i = 0; i < totalSamples; i++, pos += 4)
-                            samples[i] = BitConverter.ToInt32(data, pos) / 2147483648f;
-                        break;
-                }
-            }
-            else
-            {
-                if (bitsPerSample == 32)
-                    for (var i = 0; i < totalSamples; i++, pos += 4)
-                    {
-                        var val = BitConverter.ToSingle(data, pos);
-                        samples[i] = float.IsNaN(val) ? 0f : Mathf.Clamp(val, -1f, 1f);
-                    }
-                else
-                    for (var i = 0; i < totalSamples; i++, pos += 8)
-                    {
-                        var val = (float)BitConverter.ToDouble(data, pos);
-                        samples[i] = float.IsNaN(val) ? 0f : Mathf.Clamp(val, -1f, 1f);
-                    }
-            }
-
-            clip = AudioClip.Create("WavClip", sampleFrames, channels, sampleRate, false);
-            clip.SetData(samples, 0);
-            return true;
         }
 
         private sealed class UnityAudioHost : MonoBehaviour

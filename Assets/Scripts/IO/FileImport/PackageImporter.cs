@@ -81,14 +81,16 @@ namespace IO.FileImport
                                 break;
 
                             default:
-                                Logger.LogError($"Skipped unsupported or corrupted package: {fileInfo.OriginalFileName}");
+                                Logger.LogError(
+                                    $"Skipped unsupported or corrupted package: {fileInfo.OriginalFileName}");
                                 ReportFileProgress(progress, fileIndex, files.Count, 1f, fileInfo.OriginalFileName);
                                 break;
                         }
                     }
                     catch (Exception ex)
                     {
-                        Logger.LogError($"Failed to import '{fileInfo.OriginalFileName}': {ex.Message}\nStack Trace: {ex.StackTrace}");
+                        Logger.LogError(
+                            $"Failed to import '{fileInfo.OriginalFileName}': {ex.Message}\nStack Trace: {ex.StackTrace}");
                         ReportFileProgress(progress, fileIndex, files.Count, 1f, fileInfo.OriginalFileName);
                     }
                     finally
@@ -150,8 +152,8 @@ namespace IO.FileImport
                 extractedTargetDirs.Add(targetDir);
 
                 var targetDirFullPath = Path.GetFullPath(targetDir)
-                    .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-                    + Path.DirectorySeparatorChar;
+                                            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                                        + Path.DirectorySeparatorChar;
 
                 var prefix = string.IsNullOrEmpty(unitRoot) ? string.Empty : unitRoot + "/";
 
@@ -170,9 +172,7 @@ namespace IO.FileImport
 
                     if (normalizeMarkerFileToLower &&
                         string.Equals(relativePath, markerFileName, StringComparison.OrdinalIgnoreCase))
-                    {
                         relativePath = markerFileName.ToLowerInvariant();
-                    }
 
                     var destPath = Path.GetFullPath(Path.Combine(targetDir, relativePath));
                     if (!destPath.StartsWith(targetDirFullPath, StringComparison.Ordinal))
@@ -196,7 +196,8 @@ namespace IO.FileImport
                     Directory.CreateDirectory(parentDir);
 
                 entry.ExtractToFile(destPath, true);
-                ReportFileProgress(progress, fileIndex, totalFiles, (float)(i + 1) / extractionPlan.Count, fileInfo.OriginalFileName);
+                ReportFileProgress(progress, fileIndex, totalFiles, (float)(i + 1) / extractionPlan.Count,
+                    fileInfo.OriginalFileName);
             }
         }
 
@@ -229,13 +230,9 @@ namespace IO.FileImport
         {
             string best = null;
             foreach (var root in sortedUnitRoots)
-            {
                 if (root.Length == 0 ||
                     normalizedPath.StartsWith(root + "/", StringComparison.OrdinalIgnoreCase))
-                {
                     best = root;
-                }
-            }
 
             return best;
         }

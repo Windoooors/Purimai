@@ -255,9 +255,9 @@ namespace UI.Settings
         public readonly string Identifier;
 
         public readonly bool ManagedValueLocalization;
-        public readonly ValueSet ValueSet;
 
         public readonly bool ShowInSettingsUi = true;
+        public readonly ValueSet ValueSet;
 
         public SettingsItem(string identifier, int defaultValue, string[] availableValues,
             bool managedValueLocalization = true, bool numberBased = true, bool showInSettingsUi = true)
@@ -273,7 +273,8 @@ namespace UI.Settings
             ShowInSettingsUi = showInSettingsUi;
         }
 
-        public SettingsItem(string identifier, ValueSet valueSet, bool managedValueLocalization = true, bool showInSettingsUi = true)
+        public SettingsItem(string identifier, ValueSet valueSet, bool managedValueLocalization = true,
+            bool showInSettingsUi = true)
         {
             Identifier = identifier;
             ValueSet = valueSet;

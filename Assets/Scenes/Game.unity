@@ -26329,6 +26329,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f354b8041253427fb6abf7ffae914d33, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  cueClip: {fileID: 8300000, guid: 39cedf4b9a460445b9d09345b4f5084d, type: 3}
   backgroundImage: {fileID: 968953385}
   backgroundBrightnessCover: {fileID: 1127022828}
   flowSpeed: 9.5

@@ -31,10 +31,10 @@ namespace UI
         public readonly string Artist;
         public readonly float Bpm;
         public readonly Chart[] Charts;
+        public readonly string DirectoryPath;
         public readonly float FirstNoteTime;
         public readonly string Genre;
         public readonly bool IsUtage;
-        public readonly string DirectoryPath;
         public readonly string MaidataDirectoryName;
         public readonly string PvPath;
         public readonly string Title;

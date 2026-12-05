@@ -10,9 +10,16 @@ namespace IO.FileImport
         public const string UtdAdx = "org.setchin.purimai.adx";
         public const string UtdPuriskin = "org.setchin.purimai.puriskin";
         public const string UtdZip = "general.zip-archive";
+        public const string UtiZip = "public.zip-archive";
+        public const string UtiPkwareZip = "com.pkware.zip-archive";
 
         public const string MimeAdx = "application/x-purimai-adx";
+        public const string MimeAdxAlt = "application/x-adx";
+        public const string MimeAdxVnd = "application/vnd.purimai.adx";
+
         public const string MimePuriskin = "application/x-purimai-skin";
+        public const string MimePuriskinAlt = "application/x-puriskin";
+        public const string MimePuriskinVnd = "application/vnd.purimai.puriskin";
 
         private const long MaxMetadataJsonBytes = 256 * 1024;
 
@@ -64,8 +71,8 @@ namespace IO.FileImport
                     sourceUri,
                     archiveSummary.MaidataCount);
 
-            // 2. Explicit HarmonyOS Want UTD / MIME match (in case URI stripped or altered filename extension)
-            if (EqualsIgnoreCase(wantType, UtdPuriskin) || EqualsIgnoreCase(wantType, MimePuriskin))
+            // 2. Explicit platform UTD / UTI / MIME match (in case URI stripped or altered filename extension)
+            if (IsPuriskinPlatformType(wantType))
                 return new ImportedFileInfo(
                     ImportedFileType.SkinPackage,
                     FileTypeMatchSource.HarmonyWantType,
@@ -76,7 +83,7 @@ namespace IO.FileImport
                     sourceUri,
                     archiveSummary.MaidataCount);
 
-            if (EqualsIgnoreCase(wantType, UtdAdx) || EqualsIgnoreCase(wantType, MimeAdx))
+            if (IsAdxPlatformType(wantType))
                 return new ImportedFileInfo(
                     ImportedFileType.ChartPackage,
                     FileTypeMatchSource.HarmonyWantType,
@@ -211,6 +218,22 @@ namespace IO.FileImport
             {
                 return false;
             }
+        }
+
+        private static bool IsPuriskinPlatformType(string wantType)
+        {
+            return EqualsIgnoreCase(wantType, UtdPuriskin) ||
+                   EqualsIgnoreCase(wantType, MimePuriskin) ||
+                   EqualsIgnoreCase(wantType, MimePuriskinAlt) ||
+                   EqualsIgnoreCase(wantType, MimePuriskinVnd);
+        }
+
+        private static bool IsAdxPlatformType(string wantType)
+        {
+            return EqualsIgnoreCase(wantType, UtdAdx) ||
+                   EqualsIgnoreCase(wantType, MimeAdx) ||
+                   EqualsIgnoreCase(wantType, MimeAdxAlt) ||
+                   EqualsIgnoreCase(wantType, MimeAdxVnd);
         }
 
         private static bool EqualsIgnoreCase(string a, string b)

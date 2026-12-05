@@ -75,10 +75,7 @@ namespace UI.Theming
                 element.userData = userData;
             };
 
-            listView.unbindItem += (element, _) =>
-            {
-                CleanupItemUserData(element);
-            };
+            listView.unbindItem += (element, _) => { CleanupItemUserData(element); };
 
             listView.itemsSource = _items;
         }
@@ -109,7 +106,6 @@ namespace UI.Theming
             ThemeManager.SkinDataList.Remove(targetTheme);
 
             if (!string.IsNullOrEmpty(targetTheme.Path) && Directory.Exists(targetTheme.Path))
-            {
                 try
                 {
                     Directory.Delete(targetTheme.Path, true);
@@ -118,7 +114,6 @@ namespace UI.Theming
                 {
                     Logger.LogError($"Failed to delete skin directory '{targetTheme.Path}': {ex.Message}");
                 }
-            }
 
             UpdateListItems(listView, ThemeManager.SkinDataList.ToArray());
         }
@@ -131,10 +126,8 @@ namespace UI.Theming
             if (userData.ThemeSelector != null)
             {
                 if (userData.ThemeManipulator != null)
-                {
                     userData.ThemeSelector.Q("theme-selector")
                         ?.RemoveManipulator(userData.ThemeManipulator);
-                }
 
                 var elementRoot = element.Q<VisualElement>("settings-item");
                 if (elementRoot != null && userData.ThemeSelector.parent == elementRoot)
@@ -157,10 +150,10 @@ namespace UI.Theming
         private static ThemeUiManager _instance;
 
         public VisualTreeAsset themeSelectorPanelTreeAsset;
+        private ListView _listView;
 
         private VisualElement _root;
         private VisualElement _themeSelectorPanelTree;
-        private ListView _listView;
 
         public static ThemeUiManager Instance => _instance ??= FindAnyObjectByType<ThemeUiManager>();
 

@@ -295,7 +295,7 @@ namespace Game
                 _delayedAudioPlaybackRoutine = StartCoroutine(AudioPlaybackRoutine(scheduledDelay));
                 Maidata.SongAudioHandler.PlayDelayed(scheduledDelay);
                 _cueSoundPlayer?.Play(scheduledDelayMs);
-                
+
                 yield return new WaitForSeconds(delay);
 
                 if (SettingsPool.GetValue("auto_play") != 1)

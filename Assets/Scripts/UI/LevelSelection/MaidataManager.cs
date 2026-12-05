@@ -237,7 +237,6 @@ namespace UI.LevelSelection
             {
                 var result = new List<Maidata>();
                 foreach (var levelPath in chartDirectories)
-                {
                     try
                     {
                         if (TryCreateMaidata(levelPath, out var maidata))
@@ -247,7 +246,6 @@ namespace UI.LevelSelection
                     {
                         Logger.LogError($"{ex.Message} Stack Trace: {ex.StackTrace}");
                     }
-                }
 
                 return result;
             });
@@ -258,7 +256,8 @@ namespace UI.LevelSelection
             foreach (var maidata in loadedItems)
             {
                 var existingIndex = MaidataList.FindIndex(x =>
-                    string.Equals(x.Maidata.MaidataDirectoryName, maidata.MaidataDirectoryName, StringComparison.Ordinal));
+                    string.Equals(x.Maidata.MaidataDirectoryName, maidata.MaidataDirectoryName,
+                        StringComparison.Ordinal));
 
                 if (existingIndex >= 0)
                 {

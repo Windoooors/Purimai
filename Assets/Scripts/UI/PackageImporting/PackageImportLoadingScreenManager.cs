@@ -93,10 +93,8 @@ namespace UI.PackageImporting
             {
                 var batchResult = await PackageImporter.ImportBatchAsync(pendingFiles, progress);
                 foreach (var dir in batchResult.ImportedChartDirectories)
-                {
                     if (!chartDirectories.Contains(dir))
                         chartDirectories.Add(dir);
-                }
 
                 importedSkinCount += batchResult.ImportedSkinCount;
             }
