@@ -1,0 +1,89 @@
+{
+  "module": {
+    "name": "entry",
+    "type": "entry",
+    "description": "$string:module_desc",
+    "mainElement": "TuanjiePlayerAbility",
+    "deviceTypes": [
+      "default",
+      "tablet",
+      "2in1"
+    ],
+    "metadata": [
+      {
+        "name": "ArkTSPartialUpdate",
+        "value": "true"
+      },
+      {
+        "name": "partialUpdateStrictCheck",
+        "value": "warn"
+      }
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    "pages": "$profile:main_pages",
+    "abilities": [
+      {
+        "name": "TuanjiePlayerAbility",
+        "srcEntry": "./ets/ability/TuanjiePlayerAbility.ets",
+        "launchType": "singleton",
+        "description": "$string:EntryAbility_desc",
+        "icon": "$media:icon",
+        "label": "$string:EntryAbility_label",
+        "startWindowIcon": "$media:start_icon",
+        "startWindowBackground": "$color:start_window_background",
+        "orientation": "landscape",
+        "exported": true,
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "action.system.home"
+            ]
+          },
+          {
+            "actions": [
+              "ohos.want.action.viewData"
+            ],
+            "uris": [
+              {
+                "scheme": "file",
+                "utd": "org.setchin.purimai.adx",
+                "maxFileSupported": 10,
+                "linkFeature": "FileOpen"
+              },
+              {
+                "scheme": "file",
+                "utd": "org.setchin.purimai.puriskin",
+                "maxFileSupported": 10,
+                "linkFeature": "FileOpen"
+              },
+              {
+                "scheme": "file",
+                "utd": "general.zip-archive",
+                "maxFileSupported": 10,
+                "linkFeature": "FileOpen"
+              }
+            ]
+          }
+        ],
+        "metadata": [
+          {
+            "name": "ohos.ability.window.isMaximize",
+            "value": "true"
+          },
+          {
+            "name": "ohos.ability.window.width",
+            "value": "1280"
+          },
+          {
+            "name": "ohos.ability.window.height",
+            "value": "720"
+          }
+        ]
+      }
+    ]
+  }
+}

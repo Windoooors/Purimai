@@ -30,18 +30,18 @@ namespace UI.InGame
             retryButton.clicked += Retry;
             var retryLocalizedString = new LocalizedString("UI.PausePanel", "pause_panel.retry");
             retryButton.text = retryLocalizedString.GetLocalizedString();
-            
+
             var backButton = _pausePanelTree.Q<Button>("back-button");
             backButton.clicked += Resume;
             var backLocalizedString = new LocalizedString("UI.PausePanel", "pause_panel.resume");
             backButton.text = backLocalizedString.GetLocalizedString();
-            
+
             var goToMenuButton = _pausePanelTree.Q<Button>("level-selection-button");
             goToMenuButton.clicked += GoToMenu;
             var goToMenuLocalizedString = new LocalizedString("UI.PausePanel", "pause_panel.levels");
             goToMenuButton.text = goToMenuLocalizedString.GetLocalizedString();
-            
-            var title =  _pausePanelTree.Q<Label>("function-title-label");
+
+            var title = _pausePanelTree.Q<Label>("function-title-label");
             var titleLocalizedString = new LocalizedString("UI.PausePanel", "pause_panel.paused");
             title.text = titleLocalizedString.GetLocalizedString();
 

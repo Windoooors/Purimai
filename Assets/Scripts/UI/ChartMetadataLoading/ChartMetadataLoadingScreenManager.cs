@@ -48,7 +48,7 @@ namespace UI.ChartMetadataLoading
             _loadingScreenRoot.style.right = 0;
 
             ProgressLabel = _loadingScreenRoot.Q<Label>("progress-label");
-            
+
             var titleLabel = _loadingScreenRoot.Q<Label>("loading-label");
 
             var functionTitleLocalizedString = new LocalizedString("UI.LevelSelection", "meta_loading.message");
@@ -73,30 +73,28 @@ namespace UI.ChartMetadataLoading
         public async Task Load(Action onLoadComplete, bool clear = false)
         {
             if (!Directory.Exists(Path.Combine(Application.persistentDataPath, "Charts")))
-            {
                 Directory.CreateDirectory(Path.Combine(Application.persistentDataPath, "Charts"));
-            }
 
             if (!Directory.Exists(Path.Combine(Application.persistentDataPath, "Charts/example_chart")))
             {
                 Directory.CreateDirectory(Path.Combine(Application.persistentDataPath, "Charts/example_chart"));
-                
+
                 var maidata = BetterStreamingAssets.ReadAllBytes("example_chart/maidata.txt");
                 await File.WriteAllBytesAsync(
                     Path.Combine(Application.persistentDataPath, "Charts/example_chart/maidata.txt"),
                     maidata);
-                
+
                 var track = BetterStreamingAssets.ReadAllBytes("example_chart/track.mp3");
                 await File.WriteAllBytesAsync(
                     Path.Combine(Application.persistentDataPath, "Charts/example_chart/track.mp3"),
                     track);
-                
+
                 var bg = BetterStreamingAssets.ReadAllBytes("example_chart/bg.png");
                 await File.WriteAllBytesAsync(
                     Path.Combine(Application.persistentDataPath, "Charts/example_chart/bg.png"),
                     bg);
             }
-            
+
             var progress = new Progress<MaidataManager.LoadProgressReport>(report =>
             {
                 if (ProgressLabel != null) ProgressLabel.text = $"{report.Percentage * 100:0.00}%";

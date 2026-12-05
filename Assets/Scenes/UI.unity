@@ -6343,6 +6343,51 @@ SpriteShapeRenderer:
     m_Center: {x: 0.57099926, y: 0.45575678, z: 0}
     m_Extent: {x: 1.7859565, y: 1.8215456, z: 0}
   m_SpriteSortPoint: 0
+--- !u!1 &818419435
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 7
+  m_Component:
+  - component: {fileID: 818419437}
+  - component: {fileID: 818419436}
+  m_Layer: 0
+  m_HasEditorInfo: 1
+  m_Name: ImportReceiver
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &818419436
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 818419435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c689f330f7ef14e20b509cd8339022b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!4 &818419437
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 818419435}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.2015032, y: 0.51649606, z: 0.033817932}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &836010508
 GameObject:
   m_ObjectHideFlags: 0
@@ -6461,6 +6506,8 @@ MonoBehaviour:
     type: 3}
   chartMetadataLoadingPrefab: {fileID: 915952750502472840, guid: a0b2c14bb46b34ffebe8b6c7fcc37baa,
     type: 3}
+  packageImportLoadingPrefab: {fileID: 915952750502472840, guid: f19a38d45c624e719b0482e36a71c952,
+    type: 3}
   resultManager: {fileID: 0}
   levelSelectionManager: {fileID: 0}
   settingsManager: {fileID: 0}
@@ -6471,6 +6518,7 @@ MonoBehaviour:
   titleScreenManager: {fileID: 0}
   calibrationManager: {fileID: 0}
   chartMetadataLoadingManager: {fileID: 0}
+  packageImportLoadingManager: {fileID: 0}
   portraitReferenceResolution: {x: 600, y: 1024}
   landscapeReferenceResolution: {x: 1024, y: 600}
 --- !u!114 &872429107
@@ -14994,3 +15042,4 @@ SceneRoots:
   - {fileID: 449197139}
   - {fileID: 872429103}
   - {fileID: 1067024554}
+  - {fileID: 818419437}

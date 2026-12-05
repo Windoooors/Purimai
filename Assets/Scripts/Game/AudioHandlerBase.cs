@@ -37,6 +37,7 @@ namespace Game
         }
 
         public abstract void Play();
+        public abstract void PlayDelayed(double delaySeconds);
         public abstract void PlayOneShot();
         public abstract void Pause();
         public abstract void Stop();

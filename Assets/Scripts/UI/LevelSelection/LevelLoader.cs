@@ -27,6 +27,8 @@ namespace UI.LevelSelection
                 ? FindObjectsByType<LevelLoader>(FindObjectsInactive.Include, FindObjectsSortMode.None)[^1]
                 : _instance;
 
+        public bool IsEnteringLevel => _enteringLevel;
+
         private void Awake()
         {
             _instance = this;

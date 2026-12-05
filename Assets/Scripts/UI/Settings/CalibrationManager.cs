@@ -5,7 +5,6 @@ using LitMotion;
 using UI.LevelSelection;
 using UnityEngine;
 using UnityEngine.Localization;
-using UnityEngine.Localization.Tables;
 using UnityEngine.UIElements;
 
 namespace UI.Settings

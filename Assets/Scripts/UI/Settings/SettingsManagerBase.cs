@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.UIElements;
@@ -33,6 +34,12 @@ namespace UI.Settings
 
             scrollView.touchScrollBehavior = ScrollView.TouchScrollBehavior.Elastic;
 
+            var itemList = items.ToList();
+
+            itemList.RemoveAll(x => x is SettingsItem { ShowInSettingsUi: false });
+            
+            items = itemList.ToArray();
+
             listView.bindItem += (element, i) =>
             {
                 var userData = new ItemUserData();
@@ -52,7 +59,7 @@ namespace UI.Settings
                         title.text = value;
                         title.AddToClassList("title-label");
                         title.RemoveFromClassList("category-title-label");
-                        
+
                         elementRoot.Q<Label>("item-name-watermark").text =
                             value;
                     };
@@ -125,7 +132,7 @@ namespace UI.Settings
                     title.text = titleItem.Title;
                     title.RemoveFromClassList("title-label");
                     title.AddToClassList("category-title-label");
-                    
+
                     elementRoot.Q<Label>("item-description").text = "";
                 }
             };

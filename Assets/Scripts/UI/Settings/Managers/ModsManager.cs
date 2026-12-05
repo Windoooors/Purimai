@@ -39,7 +39,7 @@ namespace UI.Settings.Managers
             _modsTree = modsTreeAsset.Instantiate();
 
             _root.Add(_modsTree);
-            
+
             var titleLabel = _modsTree.Q<Label>("function-title-label");
             var functionTitleLocalizedString = new LocalizedString("UI.Mods", "mods.title");
 

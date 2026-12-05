@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using UnityEngine;
 
 namespace Game.Theming
 {
@@ -36,7 +37,7 @@ namespace Game.Theming
 
                 var path = match != null ? Path.Combine(themeData.Path, match.Path) : "";
 
-                if (!File.Exists(path)) path = Path.Combine(themeData.Path, sfxPieceData.key + ".wav");
+                if (!File.Exists(path)) path = Path.Combine(themeData.Path, "GameSfx/" + sfxPieceData.key + ".wav");
                 if (!File.Exists(path))
                     path = Path.Combine(themeData.Path, "GameSfx/" + sfxPieceData.key + ".wav");
                 if (!File.Exists(path))

@@ -15,6 +15,8 @@ namespace Game
         private AudioSource _audioSource;
         private bool _hasStarted;
         private bool _isPaused;
+        private bool _isScheduled;
+        private double _scheduledStartDspTime;
 
         public UnityAudioHandler(string filePath)
         {
@@ -54,7 +56,8 @@ namespace Game
             get
             {
                 if (IsDisposed || !_audioSource) return false;
-                if (_isPaused) return false;
+                UpdateScheduleState();
+                if (_isPaused || _isScheduled) return false;
                 if (_audioSource.isPlaying) return true;
                 if (AudioListener.pause && _hasStarted) return true;
 
@@ -94,8 +97,12 @@ namespace Game
         public override void Play()
         {
             CheckDisposed();
+            UpdateScheduleState();
 
-            if (_audioSource.isPlaying) return;
+            if (_isScheduled)
+                CancelScheduledPlayback();
+            else if (_audioSource.isPlaying)
+                return;
 
             if (_isPaused)
             {
@@ -113,10 +120,32 @@ namespace Game
             _audioSource.Play();
         }
 
+        public override void PlayDelayed(double delaySeconds)
+        {
+            CheckDisposed();
+
+            if (delaySeconds <= 0)
+            {
+                Play();
+                return;
+            }
+
+            var savedSample = _audioSource.timeSamples;
+            _audioSource.Stop();
+            _audioSource.timeSamples = savedSample >= _audioClip.samples ? 0 : savedSample;
+
+            _isPaused = false;
+            _hasStarted = true;
+            _isScheduled = true;
+            _scheduledStartDspTime = AudioSettings.dspTime + delaySeconds;
+            _audioSource.PlayScheduled(_scheduledStartDspTime);
+        }
+
         public override void PlayOneShot()
         {
             CheckDisposed();
 
+            _isScheduled = false;
             _isPaused = false;
             _hasStarted = true;
             _audioSource.Stop();
@@ -127,6 +156,13 @@ namespace Game
         public override void Pause()
         {
             CheckDisposed();
+            UpdateScheduleState();
+
+            if (_isScheduled)
+            {
+                CancelScheduledPlayback();
+                return;
+            }
 
             if (!_audioSource.isPlaying && !(AudioListener.pause && _hasStarted)) return;
 
@@ -138,6 +174,7 @@ namespace Game
         {
             CheckDisposed();
 
+            _isScheduled = false;
             _hasStarted = false;
             _isPaused = false;
             _audioSource.Stop();
@@ -186,6 +223,22 @@ namespace Game
         {
             _audioClip = clip;
             _audioSource = UnityAudioHost.CreateAudioSource(clip);
+        }
+
+        private void UpdateScheduleState()
+        {
+            if (_isScheduled && !AudioListener.pause && AudioSettings.dspTime >= _scheduledStartDspTime)
+                _isScheduled = false;
+        }
+
+        private void CancelScheduledPlayback()
+        {
+            var savedSample = _audioSource.timeSamples;
+            _audioSource.Stop();
+            _audioSource.timeSamples = savedSample >= _audioClip.samples ? 0 : savedSample;
+            _isScheduled = false;
+            _hasStarted = false;
+            _isPaused = false;
         }
 
         private static AudioClip LoadClipWithWebRequest(string filePath, AudioType audioType)

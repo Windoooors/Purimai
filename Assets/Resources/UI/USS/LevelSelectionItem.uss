@@ -128,3 +128,35 @@
     background-color: rgba(255, 255, 255, 0);
     scale: 1.1 1.1;
 }
+
+.delete-button {
+    background-image: url("project://database/Assets/Textures/UI/Shared/RoundedCornerRect.png?fileID=21300000&guid=5572f605bc32344f4b62167405b480e8&type=3#RoundedCornerRect");
+    background-color: rgba(188, 188, 188, 0);
+    height: 73px;
+    width: 71px;
+    position: absolute;
+    top: 52px;
+    left: 642px;
+    transition-property: all opacity;
+    transition-duration: 0.2s 0.5s;
+    transition-timing-function: ease ease;
+    transition-delay: 0s 0s;
+    display: none;
+    opacity: 0;
+}
+
+.confirm-entry .unity-collection-view__item--selected .delete-button {
+    background-image: url("project://database/Assets/Textures/UI/Shared/RoundedCornerRect.png?fileID=21300000&guid=5572f605bc32344f4b62167405b480e8&type=3#RoundedCornerRect");
+    background-color: rgba(188, 188, 188, 0);
+    height: 73px;
+    width: 71px;
+    position: absolute;
+    top: 52px;
+    left: 642px;
+    transition-property: all opacity;
+    transition-duration: 0.2s 0.5s;
+    transition-timing-function: ease ease;
+    transition-delay: 0s 0s;
+    display: flex;
+    opacity: 1;
+}

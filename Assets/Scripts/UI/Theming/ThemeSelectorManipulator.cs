@@ -23,6 +23,12 @@ namespace UI.Theming
 
         protected override void UnregisterCallbacksFromTarget()
         {
+            _onUpdate -= OnUpdate;
+        }
+
+        public static void NotifyUpdate()
+        {
+            _onUpdate?.Invoke();
         }
 
         protected override void RegisterCallbacksOnTarget()
@@ -77,7 +83,7 @@ namespace UI.Theming
 
             _themeData.AppliedModules |= mask;
 
-            _onUpdate();
+            _onUpdate?.Invoke();
         }
     }
 }

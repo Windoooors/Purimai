@@ -2,9 +2,12 @@ using System;
 using System.Text;
 using System.Threading.Tasks;
 using Game;
+using Game.Theming;
+using IO.FileImport;
 using UI.ChartMetadataLoading;
 using UI.InGame;
 using UI.LevelSelection;
+using UI.PackageImporting;
 using UI.Result;
 using UI.Settings;
 using UI.Settings.Managers;
@@ -40,6 +43,7 @@ namespace UI
         public TitleScreenManager titleScreenPrefab;
         public CalibrationManager calibrationPrefab;
         public ChartMetadataLoadingScreenManager chartMetadataLoadingPrefab;
+        public PackageImportLoadingScreenManager packageImportLoadingPrefab;
 
         public ResultManager resultManager;
         public LevelSelectionManager levelSelectionManager;
@@ -51,6 +55,7 @@ namespace UI
         public TitleScreenManager titleScreenManager;
         public CalibrationManager calibrationManager;
         public ChartMetadataLoadingScreenManager chartMetadataLoadingManager;
+        public PackageImportLoadingScreenManager packageImportLoadingManager;
 
         public Vector2Int portraitReferenceResolution = new(600, 600);
         public Vector2Int landscapeReferenceResolution = new(1024, 600);
@@ -76,6 +81,25 @@ namespace UI
             ApplyResolution();
 
             SettingsManager.OnSettingsChanged += ApplyResolution;
+
+            if (ImportReceiver.HasPendingImports())
+            {
+                ShowPackageImportLoadingScreen();
+
+                await Task.Delay(300);
+
+                await packageImportLoadingManager.Load(result =>
+                {
+                    if (result.ImportedSkinCount > 0)
+                    {
+                        ThemeManager.Load();
+                        if (ThemeApplier.Instance != null)
+                            ThemeApplier.Instance.LoadTheme();
+                    }
+
+                    return Task.CompletedTask;
+                });
+            }
 
             ShowChartMetaLoadingScreen();
 
@@ -132,6 +156,22 @@ namespace UI
         public void ShowChartMetaLoadingScreen()
         {
             chartMetadataLoadingManager = Instantiate(chartMetadataLoadingPrefab, transform);
+            ApplySafeArea();
+        }
+
+        public void ShowPackageImportLoadingScreen()
+        {
+            if (packageImportLoadingPrefab != null)
+            {
+                packageImportLoadingManager = Instantiate(packageImportLoadingPrefab, transform);
+            }
+            else
+            {
+                var screenObject = new GameObject("PackageImportLoadingScreen");
+                screenObject.transform.SetParent(transform, false);
+                packageImportLoadingManager = screenObject.AddComponent<PackageImportLoadingScreenManager>();
+            }
+
             ApplySafeArea();
         }
 

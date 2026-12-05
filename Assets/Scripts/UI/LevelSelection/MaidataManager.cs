@@ -187,25 +187,8 @@ namespace UI.LevelSelection
                     var levelPath = directories[i];
                     var folderName = Path.GetFileName(levelPath);
 
-                    var actualSongOggPath = "";
-                    if (!(FileExistsIgnoreCase(Path.Combine(levelPath, "maidata.txt"), out var actualMaidataPath) &&
-                          (FileExistsIgnoreCase(Path.Combine(levelPath, "track.mp3"), out var actualSongMp3Path) ||
-                           FileExistsIgnoreCase(Path.Combine(levelPath, "track.ogg"), out actualSongOggPath))))
+                    if (!TryCreateMaidata(levelPath, out var maidata))
                         continue;
-
-                    var aviExists = FileExistsIgnoreCase(Path.Combine(levelPath, "pv.avi"), out var actualPvPathAvi);
-                    FileExistsIgnoreCase(Path.Combine(levelPath, "pv.mp4"), out var actualPvPathMp4);
-
-                    var pngExists = FileExistsIgnoreCase(Path.Combine(levelPath, "bg.png"), out var actualBgPathPng);
-                    var jpgExists = FileExistsIgnoreCase(Path.Combine(levelPath, "bg.jpg"), out var actualBgPathJpg);
-
-                    if (!jpgExists)
-                        FileExistsIgnoreCase(Path.Combine(levelPath, "bg.jpeg"), out actualBgPathJpg);
-
-                    var maidata = new Maidata(actualMaidataPath,
-                        File.Exists(actualSongMp3Path) ? actualSongMp3Path : actualSongOggPath,
-                        aviExists ? actualPvPathAvi : actualPvPathMp4,
-                        pngExists ? actualBgPathPng : actualBgPathJpg);
 
                     MaidataList.Add(new MaidataReferenceCountPair
                     {
@@ -243,6 +226,94 @@ namespace UI.LevelSelection
 #endif
 
             Logger.LogInfo($"Simai metadata loading completed. Found {MaidataList.Count} chart(s).");
+        }
+
+        public static async Task LoadDirectoriesAsync(IReadOnlyList<string> chartDirectories)
+        {
+            if (chartDirectories == null || chartDirectories.Count == 0)
+                return;
+
+            var loadedItems = await Task.Run(() =>
+            {
+                var result = new List<Maidata>();
+                foreach (var levelPath in chartDirectories)
+                {
+                    try
+                    {
+                        if (TryCreateMaidata(levelPath, out var maidata))
+                            result.Add(maidata);
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.LogError($"{ex.Message} Stack Trace: {ex.StackTrace}");
+                    }
+                }
+
+                return result;
+            });
+
+            if (loadedItems.Count == 0)
+                return;
+
+            foreach (var maidata in loadedItems)
+            {
+                var existingIndex = MaidataList.FindIndex(x =>
+                    string.Equals(x.Maidata.MaidataDirectoryName, maidata.MaidataDirectoryName, StringComparison.Ordinal));
+
+                if (existingIndex >= 0)
+                {
+                    MaidataList[existingIndex].Maidata.UnloadResources();
+                    MaidataList[existingIndex] = new MaidataReferenceCountPair
+                    {
+                        Maidata = maidata,
+                        Referenced = false
+                    };
+                }
+                else
+                {
+                    MaidataList.Add(new MaidataReferenceCountPair
+                    {
+                        Maidata = maidata,
+                        Referenced = false
+                    });
+                }
+            }
+
+            try
+            {
+                UIManager.Instance.UpdateTMPAtlas(Maidata.UsedCharacters.ToArray());
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError($"{ex.Message} Stack Trace: {ex.StackTrace}");
+            }
+        }
+
+        private static bool TryCreateMaidata(string levelPath, out Maidata maidata)
+        {
+            maidata = null;
+
+            var actualSongOggPath = "";
+            if (!(FileExistsIgnoreCase(Path.Combine(levelPath, "maidata.txt"), out var actualMaidataPath) &&
+                  (FileExistsIgnoreCase(Path.Combine(levelPath, "track.mp3"), out var actualSongMp3Path) ||
+                   FileExistsIgnoreCase(Path.Combine(levelPath, "track.ogg"), out actualSongOggPath))))
+                return false;
+
+            var aviExists = FileExistsIgnoreCase(Path.Combine(levelPath, "pv.avi"), out var actualPvPathAvi);
+            FileExistsIgnoreCase(Path.Combine(levelPath, "pv.mp4"), out var actualPvPathMp4);
+
+            var pngExists = FileExistsIgnoreCase(Path.Combine(levelPath, "bg.png"), out var actualBgPathPng);
+            var jpgExists = FileExistsIgnoreCase(Path.Combine(levelPath, "bg.jpg"), out var actualBgPathJpg);
+
+            if (!jpgExists)
+                FileExistsIgnoreCase(Path.Combine(levelPath, "bg.jpeg"), out actualBgPathJpg);
+
+            maidata = new Maidata(actualMaidataPath,
+                File.Exists(actualSongMp3Path) ? actualSongMp3Path : actualSongOggPath,
+                aviExists ? actualPvPathAvi : actualPvPathMp4,
+                pngExists ? actualBgPathPng : actualBgPathJpg);
+
+            return true;
         }
 
         private static bool FileExistsIgnoreCase(string input, out string actualPath)

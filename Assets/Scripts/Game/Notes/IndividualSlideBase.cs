@@ -54,7 +54,7 @@ namespace Game.Notes
             var order = 0;
 
             var materialPropertyBlock = new MaterialPropertyBlock();
-            
+
             for (var i = 0; i < slideArrowCount; i++)
             {
                 var division = slideArrowCount + 1.35;

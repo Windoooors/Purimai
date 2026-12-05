@@ -1,0 +1,30 @@
+{
+  "UniformDataTypeDeclarations": [
+    {
+      "TypeId": "org.setchin.purimai.adx",
+      "BelongingToTypes": [
+        "general.archive"
+      ],
+      "FilenameExtensions": [
+        ".adx"
+      ],
+      "MIMETypes": [
+        "application/x-purimai-adx"
+      ],
+      "Description": "Maimai Chart Package (.adx)"
+    },
+    {
+      "TypeId": "org.setchin.purimai.puriskin",
+      "BelongingToTypes": [
+        "general.archive"
+      ],
+      "FilenameExtensions": [
+        ".puriskin"
+      ],
+      "MIMETypes": [
+        "application/x-purimai-skin"
+      ],
+      "Description": "Purimai Skin Package (.puriskin)"
+    }
+  ]
+}

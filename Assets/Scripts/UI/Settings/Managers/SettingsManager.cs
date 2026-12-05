@@ -14,10 +14,10 @@ namespace UI.Settings.Managers
         public static Action OnSettingsChanged;
 
         public VisualTreeAsset settingsTreeAsset;
+        private ListView _listView;
         private VisualElement _root;
 
         private VisualElement _settingsTree;
-        private ListView _listView;
 
         public static SettingsManager Instance => _instance ??=
             FindAnyObjectByType<SettingsManager>();
@@ -49,7 +49,7 @@ namespace UI.Settings.Managers
             _settingsTree.style.bottom = 0;
 
             _root.Add(_settingsTree);
-            
+
             var titleLabel = _settingsTree.Q<Label>("function-title-label");
             var functionTitleLocalizedString = new LocalizedString("UI.Settings", "settings.title");
 
@@ -76,12 +76,12 @@ namespace UI.Settings.Managers
                     new LocalizedString(LocalizationTableName, $"settings.{category.Identifier}");
 
                 var titleString = titleLocalizedString.GetLocalizedString();
-                
+
                 itemList.Add(new TitleItem(titleString));
-                
+
                 itemList.AddRange(category.Items);
             }
-                            
+
             SetUpList(_listView, itemList.ToArray());
 
             _settingsTree.style.display = DisplayStyle.None;

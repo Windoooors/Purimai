@@ -14,6 +14,8 @@ namespace UI
 
         public EventHandler<SnapToItemEventArgs> OnSnapToItem;
 
+        public bool IsLocked { get; set; }
+
         private bool _animating;
 
         private int _currentIndexAfterAnimation;
@@ -51,6 +53,9 @@ namespace UI
 
             _tracker = new TouchTracker(target, () =>
             {
+                if (IsLocked)
+                    return;
+
                 _isPointerDown = true;
 
                 _scrollView.scrollDecelerationRate = _scrollDecelerationRate;
@@ -58,7 +63,7 @@ namespace UI
                 StopSnapping();
             }, () =>
             {
-                if (!_isPointerDown)
+                if (IsLocked || !_isPointerDown)
                     return;
 
                 _isPointerDown = false;
@@ -87,6 +92,9 @@ namespace UI
 
         private void OnFrameUpdate()
         {
+            if (IsLocked)
+                return;
+
             var currentY = _scrollView.scrollOffset.y;
 
             if (currentY < 10)

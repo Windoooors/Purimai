@@ -1,3 +1,6 @@
+#if !UNITY_EDITOR
+using UnityEngine.Scripting;
+#endif
 using System.Collections;
 using System.Linq;
 using Game.NoteEffects;
@@ -10,9 +13,6 @@ using UI.Settings;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-#if !UNITY_EDITOR
-using UnityEngine.Scripting;
-#endif
 using UnityEngine.UI;
 using UnityEngine.Video;
 using Logger = Logging.Logger;
@@ -253,12 +253,6 @@ namespace Game
                     StopCoroutine(_delayedVideoPlaybackRoutine);
                     _delayedVideoPlaybackRoutine = null;
                 }
-
-                if (_delayedAudioPlaybackRoutine != null)
-                {
-                    StopCoroutine(_delayedAudioPlaybackRoutine);
-                    _delayedAudioPlaybackRoutine = null;
-                }
             }
 
             _videoPlayer?.Pause();
@@ -295,7 +289,8 @@ namespace Game
 
                 _delayedVideoPlaybackRoutine = StartCoroutine(VideoPlaybackRoutine(scheduledDelay));
                 _delayedAudioPlaybackRoutine = StartCoroutine(AudioPlaybackRoutine(scheduledDelay));
-
+                Maidata.SongAudioHandler.PlayDelayed(scheduledDelay);
+                
                 yield return new WaitForSeconds(delay);
 
                 if (SettingsPool.GetValue("auto_play") != 1)
@@ -392,7 +387,6 @@ namespace Game
         {
             yield return new WaitForSeconds(delay);
 
-            Maidata.SongAudioHandler.Play();
             _timeInSeconds = (float)Maidata.SongAudioHandler.GetPosition();
         }
 
@@ -424,6 +418,7 @@ namespace Game
             _songLengthInSeconds = (float)Maidata.SongAudioHandler.Duration;
 
             _delayedAudioPlaybackRoutine = StartCoroutine(AudioPlaybackRoutine(_generalPlaybackDelayInSeconds));
+            Maidata.SongAudioHandler.PlayDelayed(_generalPlaybackDelayInSeconds);
         }
 
         public void InitializeLevel(Maidata maidata, int difficultyIndex)

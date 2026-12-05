@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Game;
@@ -10,9 +12,6 @@ using UI.Settings.Managers;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Logger = Logging.Logger;
-#if !UNITY_EDITOR
-using System;
-#endif
 
 namespace UI.LevelSelection
 {
@@ -41,6 +40,7 @@ namespace UI.LevelSelection
         public bool songPreviewing = true;
 
         private LevelListItemData[] _data;
+        private VisualElement _confirmEntryBackground;
         private VisualElement _largeSongCover;
 
         private CategoryData _lastCategoryData;
@@ -96,7 +96,7 @@ namespace UI.LevelSelection
         {
             SetStyle();
 
-            if (_listView.selectedIndex >= _data.Length || _listView.selectedIndex < 0)
+            if (_data == null || _listView.selectedIndex >= _data.Length || _listView.selectedIndex < 0)
                 return;
 
             var maidata = _data[_listView.selectedIndex].MaidataReferenceCountPair.Maidata;
@@ -131,6 +131,7 @@ namespace UI.LevelSelection
 
         private void OnDestroy()
         {
+            ExitConfirmEntry();
             SettingsManager.OnSettingsChanged -= InitializeGroupingRule;
             SettingsManager.OnSettingsChanged -= ChangeVolume;
 
@@ -140,6 +141,9 @@ namespace UI.LevelSelection
 
         private void OnApplicationQuit()
         {
+            if (_rawData == null || _rawData.Length == 0)
+                return;
+
             var index = _listView.selectedIndex % _rawData.Length;
 
             PlayerPrefs.SetInt("LevelListIndex", index);
@@ -201,22 +205,25 @@ namespace UI.LevelSelection
             _listView.makeItem = () =>
             {
                 var element = itemTemplate.Instantiate();
+                var deleteButton = element.Q<Button>("delete-button");
+                deleteButton.BringToFront();
+                deleteButton.clicked += () => OnDeleteClicked(element);
+                element.Q<Button>("cover-button").clicked += () => OnItemClicked(element);
                 return element;
             };
 
             _listView.bindItem = (element, index) =>
             {
-                var informationElement = element.Q<VisualElement>("song-item").Q<VisualElement>("information");
+                var songItem = element.Q<VisualElement>("song-item");
+                var informationElement = songItem.Q<VisualElement>("information");
 
-                var songTitleWaterMark = element.Q<VisualElement>("song-item").Q<Label>("song-title-watermark");
+                var songTitleWaterMark = songItem.Q<Label>("song-title-watermark");
                 var songTitleLabel = informationElement.Q<Label>("song-title");
 
                 var maidata = _data[index].MaidataReferenceCountPair;
 
                 songTitleLabel.text = maidata.Maidata.Title;
-
-                songTitleWaterMark.text =
-                    maidata.Maidata.Title;
+                songTitleWaterMark.text = maidata.Maidata.Title;
 
                 var artistLabel = informationElement.Q<Label>("song-artist");
                 var bpmLabel = informationElement.Q<Label>("song-bpm");
@@ -224,7 +231,11 @@ namespace UI.LevelSelection
                 artistLabel.text = maidata.Maidata.Artist;
                 bpmLabel.text = maidata.Maidata.Bpm.ToString("");
 
-                if (!maidata.Maidata.CoverDataLoaded) Task.Run(() => { maidata.Maidata.LoadSongCover(); });
+                if (!maidata.Maidata.CoverDataLoaded)
+                {
+                    songItem.Q<VisualElement>("song-cover").style.backgroundImage = null;
+                    Task.Run(() => { maidata.Maidata.LoadSongCover(); });
+                }
 
                 element.userData = index;
 
@@ -232,23 +243,15 @@ namespace UI.LevelSelection
                 element.style.visibility = Visibility.Visible;
 
                 element.RemoveFromClassList("enable-transition");
-
                 element.RemoveFromClassList("show-cover");
 
-                element.Q<Button>().clicked -= OnClick;
-                element.Q<Button>().clicked += OnClick;
-
-                return;
-
-                void OnClick()
-                {
-                    OnItemClicked(element);
-                }
+                element.Q<Button>("cover-button").SetEnabled(!LevelSelectionTree.ClassListContains("confirm-entry"));
             };
 
             _listView.unbindItem = (element, index) =>
             {
-                _data[index].MaidataReferenceCountPair.Referenced = false;
+                if (_data != null && index >= 0 && index < _data.Length)
+                    _data[index].MaidataReferenceCountPair.Referenced = false;
 
                 element.RemoveFromClassList("enable-transition");
 
@@ -309,12 +312,19 @@ namespace UI.LevelSelection
 
             _titleButton.clicked += LoadTitle;
 
+            _confirmEntryBackground = LevelSelectionTree.Q<VisualElement>("confirm-entry-background");
+
+            LevelSelectionTree.Q<Button>("play-button").clicked += StartSelectedLevel;
+
             InitializeGroupingRule();
 
             LoadSong(_listView.selectedIndex);
 
             _listView.selectionChanged += _ =>
             {
+                if (_data == null || _listView.selectedIndex < 0 || _listView.selectedIndex >= _data.Length)
+                    return;
+
                 _listView.Query<TemplateContainer>().ForEach(item =>
                     {
                         if (!item.ClassListContains("enable-transition")) item.AddToClassList("enable-transition");
@@ -357,7 +367,7 @@ namespace UI.LevelSelection
 
         private void LoadTitle()
         {
-            if (_rawData.Length > 0)
+            if (_rawData != null && _rawData.Length > 0)
             {
                 var index = _listView.selectedIndex % _rawData.Length;
                 PlayerPrefs.SetInt("LevelListIndex", index);
@@ -371,14 +381,21 @@ namespace UI.LevelSelection
             {
                 yield return new WaitForSeconds(0.1f);
 
-                var tempAudioHandler = _lastPreviewedMaidata.SongAudioHandler;
-                var volume = tempAudioHandler.Volume;
-
-                LMotion.Create(volume, 0, 0.5f).WithOnComplete(() =>
+                var tempAudioHandler = _lastPreviewedMaidata?.SongAudioHandler;
+                if (tempAudioHandler != null)
                 {
-                    tempAudioHandler.Stop();
+                    var volume = tempAudioHandler.Volume;
+
+                    LMotion.Create(volume, 0, 0.5f).WithOnComplete(() =>
+                    {
+                        tempAudioHandler.Stop();
+                        songPreviewing = false;
+                    }).Bind(x => { tempAudioHandler.Volume = x; });
+                }
+                else
+                {
                     songPreviewing = false;
-                }).Bind(x => { tempAudioHandler.Volume = x; });
+                }
 
                 LevelSelectionTree.styleSheets.Add(
                     Resources.Load<StyleSheet>("UI/USS/LevelSelection/LevelSelectionToGameInAnimated"));
@@ -397,6 +414,19 @@ namespace UI.LevelSelection
             }
         }
 
+        public void RefreshAfterImport()
+        {
+            if (MaidataManager.MaidataList.Count == 0)
+            {
+                LoadTitle();
+                return;
+            }
+
+            InitializeGroupingRuleCore();
+            _listView.RefreshItems();
+            LoadSong(_listView.selectedIndex);
+        }
+
         private void LoadSong(int index)
         {
             if (_lastPreviewedMaidata != null && _lastPreviewedMaidata ==
@@ -411,9 +441,14 @@ namespace UI.LevelSelection
             _lastPreviewedMaidata = _data[index].MaidataReferenceCountPair.Maidata;
         }
 
-        private void InitializeGroupingRuleCore()
+        private void InitializeGroupingRuleCore(int? preferredRawIndex = null)
         {
-            var currentData = _data?[_listView.selectedIndex];
+            var currentData = !preferredRawIndex.HasValue &&
+                              _data != null &&
+                              _listView.selectedIndex >= 0 &&
+                              _listView.selectedIndex < _data.Length
+                ? _data[_listView.selectedIndex]
+                : null;
 
             var pairedData = MaidataManager.GetLevelListItemData(groupByRule);
 
@@ -473,7 +508,10 @@ namespace UI.LevelSelection
                     }
                 }
 
-            if (currentData == null) targetRawIndex = PlayerPrefs.GetInt("LevelListIndex");
+            if (preferredRawIndex.HasValue && _rawData.Length > 0)
+                targetRawIndex = Mathf.Clamp(preferredRawIndex.Value, 0, _rawData.Length - 1);
+            else if (currentData == null)
+                targetRawIndex = PlayerPrefs.GetInt("LevelListIndex");
 
             _snapManipulator.SnapToNearest(1, targetRawIndex, VirtualCount / 2, _rawData.Length, _scrollView,
                 out var targetIndex, false, false);
@@ -549,6 +587,9 @@ namespace UI.LevelSelection
 
         private void OnItemClicked(VisualElement element)
         {
+            if (LevelSelectionTree.ClassListContains("confirm-entry"))
+                return;
+
             var index = (int)(element?.userData ?? 0);
 
             if (_listView.selectedIndex != index)
@@ -557,24 +598,143 @@ namespace UI.LevelSelection
                 return;
             }
 
-            LevelSelectionTree.AddToClassList("confirm-entry");
+            EnterConfirmEntry();
+        }
 
-            _scrollView.SetEnabled(false);
+        private void OnDeleteClicked(VisualElement element)
+        {
+            if (_data == null || element?.userData is not int index || index < 0 || index >= _data.Length)
+                return;
 
-            var confirmEntryBackground = LevelSelectionTree.Q<VisualElement>("confirm-entry-background");
+            var targetMaidata = _data[index].MaidataReferenceCountPair.Maidata;
+            var fallbackRawIndex = _rawData != null && _rawData.Length > 0 ? index % _rawData.Length : 0;
 
-            _listView.RegisterCallback<PointerUpEvent>(Registered);
+            DeleteLevel(targetMaidata, fallbackRawIndex);
+        }
 
-            confirmEntryBackground.RegisterCallback<PointerUpEvent>(Registered);
+        private void DeleteLevel(Maidata targetMaidata, int fallbackRawIndex)
+        {
+            ExitConfirmEntry();
 
-            //Invoke(nameof(EnterLevel), 0.5f);
-
-            LevelSelectionTree.Q<Button>("play-button").clicked += () =>
+            if (targetMaidata.SongAudioHandler != null)
             {
-                LevelSelectionTree.styleSheets.Add(
-                    Resources.Load<StyleSheet>("UI/USS/LevelSelection/LevelSelectionToGameInAnimated"));
-                StartCoroutine(EnterLevel());
-            };
+                targetMaidata.SongAudioHandler.Stop();
+                if (AudioHandler == targetMaidata.SongAudioHandler)
+                    AudioHandler = null;
+            }
+
+            if (_lastPreviewedMaidata == targetMaidata)
+            {
+                _lastPreviewedMaidata = null;
+                _songPlaying = false;
+            }
+
+            if (_largeSongCover != null)
+                _largeSongCover.style.backgroundImage = null;
+
+            _listView.Query<TemplateContainer>().ForEach(item =>
+            {
+                if (item.userData is int itemIndex &&
+                    itemIndex >= 0 &&
+                    itemIndex < _data.Length &&
+                    _data[itemIndex].MaidataReferenceCountPair.Maidata == targetMaidata)
+                {
+                    var cover = item.Q<VisualElement>("song-item")?.Q<VisualElement>("song-cover");
+                    if (cover != null)
+                        cover.style.backgroundImage = null;
+
+                    item.RemoveFromClassList("show-cover");
+                }
+            });
+
+            targetMaidata.DisposeForDeletion();
+
+            MaidataManager.MaidataList.RemoveAll(x => x.Maidata == targetMaidata);
+
+            if (!string.IsNullOrEmpty(targetMaidata.DirectoryPath) && Directory.Exists(targetMaidata.DirectoryPath))
+            {
+                try
+                {
+                    Directory.Delete(targetMaidata.DirectoryPath, true);
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogError($"Failed to delete chart directory '{targetMaidata.DirectoryPath}': {ex.Message}");
+                }
+            }
+
+            if (MaidataManager.MaidataList.Count == 0)
+            {
+                songPreviewing = false;
+                _rawData = Array.Empty<LevelListItemData>();
+                _data = Array.Empty<LevelListItemData>();
+                _listView.itemsSource = _data;
+                _listView.RefreshItems();
+                LoadTitle();
+                return;
+            }
+
+            InitializeGroupingRuleCore(fallbackRawIndex);
+            _listView.RefreshItems();
+            LoadSong(_listView.selectedIndex);
+        }
+
+        private void EnterConfirmEntry()
+        {
+            LevelSelectionTree.AddToClassList("confirm-entry");
+            _snapManipulator.IsLocked = true;
+
+            _scrollView.RegisterCallback<WheelEvent>(BlockScrollWheel, TrickleDown.TrickleDown);
+            _scrollView.RegisterCallback<PointerMoveEvent>(BlockScrollDrag, TrickleDown.TrickleDown);
+            _listView.Query<Button>("cover-button").ForEach(b => b.SetEnabled(false));
+
+            _listView.RegisterCallback<PointerUpEvent>(OnConfirmEntryDismissPointerUp);
+            _confirmEntryBackground?.RegisterCallback<PointerUpEvent>(OnConfirmEntryDismissPointerUp);
+        }
+
+        private void ExitConfirmEntry()
+        {
+            if (_listView == null || _scrollView == null)
+                return;
+
+            LevelSelectionTree?.RemoveFromClassList("confirm-entry");
+            if (_snapManipulator != null)
+                _snapManipulator.IsLocked = false;
+
+            _scrollView.UnregisterCallback<WheelEvent>(BlockScrollWheel, TrickleDown.TrickleDown);
+            _scrollView.UnregisterCallback<PointerMoveEvent>(BlockScrollDrag, TrickleDown.TrickleDown);
+            _listView.Query<Button>("cover-button").ForEach(b => b.SetEnabled(true));
+
+            _listView.UnregisterCallback<PointerUpEvent>(OnConfirmEntryDismissPointerUp);
+            _confirmEntryBackground?.UnregisterCallback<PointerUpEvent>(OnConfirmEntryDismissPointerUp);
+        }
+
+        private void OnConfirmEntryDismissPointerUp(PointerUpEvent evt)
+        {
+            ExitConfirmEntry();
+        }
+
+        private static void BlockScrollWheel(WheelEvent evt)
+        {
+            evt.StopPropagation();
+        }
+
+        private static void BlockScrollDrag(PointerMoveEvent evt)
+        {
+            evt.StopPropagation();
+        }
+
+        private void StartSelectedLevel()
+        {
+            if (!LevelSelectionTree.ClassListContains("confirm-entry") ||
+                _data == null ||
+                _listView.selectedIndex < 0 ||
+                _listView.selectedIndex >= _data.Length)
+                return;
+
+            LevelSelectionTree.styleSheets.Add(
+                Resources.Load<StyleSheet>("UI/USS/LevelSelection/LevelSelectionToGameInAnimated"));
+            StartCoroutine(EnterLevel());
 
             return;
 
@@ -611,19 +771,6 @@ namespace UI.LevelSelection
 
                 RemoveThis();
             }
-
-            void Registered(PointerUpEvent evt)
-            {
-                PointerUp();
-                _listView.UnregisterCallback<PointerUpEvent>(Registered);
-                confirmEntryBackground.UnregisterCallback<PointerUpEvent>(Registered);
-            }
-
-            void PointerUp()
-            {
-                LevelSelectionTree.RemoveFromClassList("confirm-entry");
-                _scrollView.SetEnabled(true);
-            }
         }
 
         private void RemoveThis()
@@ -638,6 +785,9 @@ namespace UI.LevelSelection
 
         private void SetSingleItemStyle(VisualElement item)
         {
+            if (_data == null || _data.Length == 0 || item.userData is not int index || index < 0 || index >= _data.Length)
+                return;
+
             var relativeY = item.layout.y - _scrollView.verticalScroller.value;
 
             var normalized = relativeY / 1500 - 0.5f;
@@ -647,8 +797,6 @@ namespace UI.LevelSelection
             var centerDist = Mathf.Abs(relativeY - 750);
 
             item.style.opacity = Mathf.Clamp01(1 - centerDist / 750 * 0.8f);
-
-            var index = (int)item.userData;
 
             _data[index].MaidataReferenceCountPair.Referenced = true;
 
@@ -664,7 +812,7 @@ namespace UI.LevelSelection
                     item.AddToClassList("show-cover");
             }
 
-            if (relativeY is < 750 and > 730) _listView.selectedIndex = (int)item.userData;
+            if (relativeY is < 750 and > 730) _listView.selectedIndex = index;
         }
     }
 }

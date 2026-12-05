@@ -34,6 +34,7 @@ namespace UI
         public readonly float FirstNoteTime;
         public readonly string Genre;
         public readonly bool IsUtage;
+        public readonly string DirectoryPath;
         public readonly string MaidataDirectoryName;
         public readonly string PvPath;
         public readonly string Title;
@@ -52,11 +53,13 @@ namespace UI
         public bool SongLoaded;
 
         private bool _generatingBlurredCover;
+        private bool _isDisposed;
         private bool _loadingCover;
 
         public Maidata(string maidataPath, string songPath, string pvPath, string songCoverPath)
         {
-            MaidataDirectoryName = Path.GetFileNameWithoutExtension(Path.GetDirectoryName(maidataPath));
+            DirectoryPath = Path.GetDirectoryName(maidataPath);
+            MaidataDirectoryName = Path.GetFileNameWithoutExtension(DirectoryPath);
             _songPath = songPath;
             PvPath = pvPath;
             _songCoverPath = songCoverPath;
@@ -255,6 +258,12 @@ namespace UI
             SongLoaded = false;
         }
 
+        public void DisposeForDeletion()
+        {
+            _isDisposed = true;
+            UnloadResources();
+        }
+
         private static void AddUsedCharacters(string usedCharacters)
         {
             foreach (var character in usedCharacters) UsedCharacters.Add(character);
@@ -307,18 +316,29 @@ namespace UI
 
         public void LoadSongCover()
         {
-            if (_loadingCover)
+            if (_loadingCover || _isDisposed)
                 return;
 
             _loadingCover = true;
-            using var image = File.Exists(_songCoverPath)
-                ? Image.Load<Rgba32>(_songCoverPath)
-                : new Image<Rgba32>(50, 50, new Rgba32(0.5f, 0.5f, 0.5f));
+            try
+            {
+                if (_isDisposed)
+                    return;
 
-            SongCoverDecodedImage = new DecodedImage(image);
+                using var image = File.Exists(_songCoverPath)
+                    ? Image.Load<Rgba32>(_songCoverPath)
+                    : new Image<Rgba32>(50, 50, new Rgba32(0.5f, 0.5f, 0.5f));
 
-            CoverDataLoaded = true;
-            _loadingCover = false;
+                if (_isDisposed)
+                    return;
+
+                SongCoverDecodedImage = new DecodedImage(image);
+                CoverDataLoaded = true;
+            }
+            finally
+            {
+                _loadingCover = false;
+            }
         }
 
         public void LoadSongClip()
@@ -333,7 +353,7 @@ namespace UI
 
         public void GenerateBlurredCover()
         {
-            if (_generatingBlurredCover)
+            if (_generatingBlurredCover || _isDisposed)
                 return;
 
             if (BlurredSongCoverDecodedImage != null && BlurredSongCoverAsBackgroundDecodedImage != null)

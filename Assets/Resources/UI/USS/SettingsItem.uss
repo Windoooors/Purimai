@@ -1,17 +1,6 @@
 :root {
 }
 
-.value-panel {
-    position: absolute;
-    width: auto;
-    top: 5px;
-    left: auto;
-    right: 0;
-    bottom: auto;
-    max-width: 160px;
-    min-width: 160px;
-}
-
 .unity-collection-view__item {
     transition-property: scale, opacity;
     transition-duration: 0.2s;
