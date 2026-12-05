@@ -59,7 +59,7 @@ namespace Game
             if (IsDisposed) throw new ObjectDisposedException(GetType().Name);
         }
 
-        protected static string WriteTempAudioFile(byte[] data, string extension = "")
+        protected internal static string WriteTempAudioFile(byte[] data, string extension = "")
         {
             using var md5 = MD5.Create();
             var md5Data = md5.ComputeHash(data);

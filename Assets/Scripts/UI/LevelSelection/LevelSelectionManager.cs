@@ -39,8 +39,11 @@ namespace UI.LevelSelection
 
         public bool songPreviewing = true;
 
+        private Texture2D _appliedLargeCoverTexture;
         private LevelListItemData[] _data;
         private VisualElement _confirmEntryBackground;
+        private UQueryState<TemplateContainer> _itemContainersQuery;
+        private bool _itemContainersQueryInitialized;
         private VisualElement _largeSongCover;
 
         private CategoryData _lastCategoryData;
@@ -102,7 +105,14 @@ namespace UI.LevelSelection
             var maidata = _data[_listView.selectedIndex].MaidataReferenceCountPair.Maidata;
 
             if (maidata.CoverDataLoaded && _largeSongCover != null)
-                _largeSongCover.style.backgroundImage = maidata.SongCoverDecodedImage.GetTexture2D();
+            {
+                var largeTex = maidata.SongCoverDecodedImage.GetTexture2D();
+                if (!ReferenceEquals(_appliedLargeCoverTexture, largeTex))
+                {
+                    _largeSongCover.style.backgroundImage = largeTex;
+                    _appliedLargeCoverTexture = largeTex;
+                }
+            }
 
             foreach (var pair in MaidataManager.MaidataList)
                 if (!pair.Referenced && pair.Maidata.CoverDataLoaded)
@@ -193,6 +203,8 @@ namespace UI.LevelSelection
 
             var root = LevelSelectionTree;
             _listView = root.Q<VisualElement>("list-parent").Q<ListView>("list");
+            _itemContainersQuery = _listView.Query<TemplateContainer>().Build();
+            _itemContainersQueryInitialized = true;
 
             _scrollView = _listView.Q<ScrollView>();
 
@@ -208,36 +220,46 @@ namespace UI.LevelSelection
                 var deleteButton = element.Q<Button>("delete-button");
                 deleteButton.BringToFront();
                 deleteButton.clicked += () => OnDeleteClicked(element);
-                element.Q<Button>("cover-button").clicked += () => OnItemClicked(element);
+
+                var coverButton = element.Q<Button>("cover-button");
+                coverButton.clicked += () => OnItemClicked(element);
+
+                var songItem = element.Q<VisualElement>("song-item");
+                var informationElement = songItem.Q<VisualElement>("information");
+
+                element.userData = new LevelItemUserData
+                {
+                    SongItem = songItem,
+                    SongTitleWatermark = songItem.Q<Label>("song-title-watermark"),
+                    SongTitleLabel = informationElement.Q<Label>("song-title"),
+                    ArtistLabel = informationElement.Q<Label>("song-artist"),
+                    BpmLabel = informationElement.Q<Label>("song-bpm"),
+                    SongCover = songItem.Q<VisualElement>("song-cover"),
+                    CoverButton = coverButton
+                };
+
                 return element;
             };
 
             _listView.bindItem = (element, index) =>
             {
-                var songItem = element.Q<VisualElement>("song-item");
-                var informationElement = songItem.Q<VisualElement>("information");
-
-                var songTitleWaterMark = songItem.Q<Label>("song-title-watermark");
-                var songTitleLabel = informationElement.Q<Label>("song-title");
-
+                var userData = (LevelItemUserData)element.userData;
                 var maidata = _data[index].MaidataReferenceCountPair;
 
-                songTitleLabel.text = maidata.Maidata.Title;
-                songTitleWaterMark.text = maidata.Maidata.Title;
+                userData.SongTitleLabel.text = maidata.Maidata.Title;
+                userData.SongTitleWatermark.text = maidata.Maidata.Title;
+                userData.ArtistLabel.text = maidata.Maidata.Artist;
+                userData.BpmLabel.text = maidata.Maidata.Bpm.ToString("");
 
-                var artistLabel = informationElement.Q<Label>("song-artist");
-                var bpmLabel = informationElement.Q<Label>("song-bpm");
-
-                artistLabel.text = maidata.Maidata.Artist;
-                bpmLabel.text = maidata.Maidata.Bpm.ToString("");
+                userData.Index = index;
+                userData.LastRelativeY = float.NaN;
+                userData.AppliedCoverTexture = null;
 
                 if (!maidata.Maidata.CoverDataLoaded)
                 {
-                    songItem.Q<VisualElement>("song-cover").style.backgroundImage = null;
+                    userData.SongCover.style.backgroundImage = null;
                     Task.Run(() => { maidata.Maidata.LoadSongCover(); });
                 }
-
-                element.userData = index;
 
                 SetSingleItemStyle(element);
                 element.style.visibility = Visibility.Visible;
@@ -245,13 +267,20 @@ namespace UI.LevelSelection
                 element.RemoveFromClassList("enable-transition");
                 element.RemoveFromClassList("show-cover");
 
-                element.Q<Button>("cover-button").SetEnabled(!LevelSelectionTree.ClassListContains("confirm-entry"));
+                userData.CoverButton.SetEnabled(!LevelSelectionTree.ClassListContains("confirm-entry"));
             };
 
             _listView.unbindItem = (element, index) =>
             {
                 if (_data != null && index >= 0 && index < _data.Length)
                     _data[index].MaidataReferenceCountPair.Referenced = false;
+
+                if (element.userData is LevelItemUserData userData)
+                {
+                    userData.Index = -1;
+                    userData.LastRelativeY = float.NaN;
+                    userData.AppliedCoverTexture = null;
+                }
 
                 element.RemoveFromClassList("enable-transition");
 
@@ -325,11 +354,9 @@ namespace UI.LevelSelection
                 if (_data == null || _listView.selectedIndex < 0 || _listView.selectedIndex >= _data.Length)
                     return;
 
-                _listView.Query<TemplateContainer>().ForEach(item =>
-                    {
-                        if (!item.ClassListContains("enable-transition")) item.AddToClassList("enable-transition");
-                    }
-                );
+                foreach (var item in _itemContainersQuery)
+                    if (!item.ClassListContains("enable-transition"))
+                        item.AddToClassList("enable-transition");
 
                 _scoreContentPanel.SetChartInformationData(
                     _data[_listView.selectedIndex].MaidataReferenceCountPair.Maidata,
@@ -590,7 +617,7 @@ namespace UI.LevelSelection
             if (LevelSelectionTree.ClassListContains("confirm-entry"))
                 return;
 
-            var index = (int)(element?.userData ?? 0);
+            var index = (element?.userData as LevelItemUserData)?.Index ?? 0;
 
             if (_listView.selectedIndex != index)
             {
@@ -603,7 +630,10 @@ namespace UI.LevelSelection
 
         private void OnDeleteClicked(VisualElement element)
         {
-            if (_data == null || element?.userData is not int index || index < 0 || index >= _data.Length)
+            if (_data == null ||
+                element?.userData is not LevelItemUserData { Index: var index } ||
+                index < 0 ||
+                index >= _data.Length)
                 return;
 
             var targetMaidata = _data[index].MaidataReferenceCountPair.Maidata;
@@ -630,22 +660,22 @@ namespace UI.LevelSelection
             }
 
             if (_largeSongCover != null)
-                _largeSongCover.style.backgroundImage = null;
-
-            _listView.Query<TemplateContainer>().ForEach(item =>
             {
-                if (item.userData is int itemIndex &&
-                    itemIndex >= 0 &&
-                    itemIndex < _data.Length &&
-                    _data[itemIndex].MaidataReferenceCountPair.Maidata == targetMaidata)
-                {
-                    var cover = item.Q<VisualElement>("song-item")?.Q<VisualElement>("song-cover");
-                    if (cover != null)
-                        cover.style.backgroundImage = null;
+                _largeSongCover.style.backgroundImage = null;
+                _appliedLargeCoverTexture = null;
+            }
 
-                    item.RemoveFromClassList("show-cover");
-                }
-            });
+            if (_itemContainersQueryInitialized)
+                foreach (var item in _itemContainersQuery)
+                    if (item.userData is LevelItemUserData { Index: var itemIndex } userData &&
+                        itemIndex >= 0 &&
+                        itemIndex < _data.Length &&
+                        _data[itemIndex].MaidataReferenceCountPair.Maidata == targetMaidata)
+                    {
+                        userData.SongCover.style.backgroundImage = null;
+                        userData.AppliedCoverTexture = null;
+                        item.RemoveFromClassList("show-cover");
+                    }
 
             targetMaidata.DisposeForDeletion();
 
@@ -780,23 +810,37 @@ namespace UI.LevelSelection
 
         private void SetStyle()
         {
-            _listView.Query<TemplateContainer>().ForEach(SetSingleItemStyle);
+            if (!_itemContainersQueryInitialized)
+                return;
+
+            foreach (var item in _itemContainersQuery)
+                SetSingleItemStyle(item);
         }
 
         private void SetSingleItemStyle(VisualElement item)
         {
-            if (_data == null || _data.Length == 0 || item.userData is not int index || index < 0 || index >= _data.Length)
+            if (_data == null || _data.Length == 0 ||
+                item.userData is not LevelItemUserData { Index: var index } userData ||
+                index < 0 || index >= _data.Length)
                 return;
 
             var relativeY = item.layout.y - _scrollView.verticalScroller.value;
 
-            var normalized = relativeY / 1500 - 0.5f;
+            if (!relativeY.Equals(userData.LastRelativeY))
+            {
+                userData.LastRelativeY = relativeY;
 
-            item.style.left = normalized * normalized * 1050 - 100;
+                var normalized = relativeY / 1500 - 0.5f;
 
-            var centerDist = Mathf.Abs(relativeY - 750);
+                item.style.left = normalized * normalized * 1050 - 100;
 
-            item.style.opacity = Mathf.Clamp01(1 - centerDist / 750 * 0.8f);
+                var centerDist = Mathf.Abs(relativeY - 750);
+
+                item.style.opacity = Mathf.Clamp01(1 - centerDist / 750 * 0.8f);
+
+                if (relativeY is < 750 and > 730 && _listView.selectedIndex != index)
+                    _listView.selectedIndex = index;
+            }
 
             _data[index].MaidataReferenceCountPair.Referenced = true;
 
@@ -804,15 +848,30 @@ namespace UI.LevelSelection
 
             if (maidata.CoverDataLoaded)
             {
-                var songCoverElement = item.Q<VisualElement>("song-item").Q<VisualElement>("song-cover");
                 var tex = maidata.SongCoverDecodedImage.GetTexture2D();
-                songCoverElement.style.backgroundImage = new StyleBackground(tex);
+                if (!ReferenceEquals(userData.AppliedCoverTexture, tex))
+                {
+                    userData.SongCover.style.backgroundImage = new StyleBackground(tex);
+                    userData.AppliedCoverTexture = tex;
+                }
 
                 if (!item.ClassListContains("show-cover"))
                     item.AddToClassList("show-cover");
             }
+        }
 
-            if (relativeY is < 750 and > 730) _listView.selectedIndex = index;
+        private sealed class LevelItemUserData
+        {
+            public Texture2D AppliedCoverTexture;
+            public Label ArtistLabel;
+            public Label BpmLabel;
+            public Button CoverButton;
+            public int Index = -1;
+            public float LastRelativeY = float.NaN;
+            public VisualElement SongCover;
+            public VisualElement SongItem;
+            public Label SongTitleLabel;
+            public Label SongTitleWatermark;
         }
     }
 }

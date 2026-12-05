@@ -20,6 +20,7 @@ namespace Game
         [HideInInspector] public SimulatedSensorSettings settings;
         private readonly List<Finger> _activeFingers = new();
 
+        private TouchEventArgs _cachedEventArgs;
         private Collider2D _collider;
         private Finger _currentFinger;
         private Camera _mainCamera;
@@ -32,19 +33,18 @@ namespace Game
 
             _collider = GetComponent<Collider2D>();
             settings = GetComponent<SimulatedSensorSettings>();
+            _cachedEventArgs = TouchEventArgs.Get(settings.sensorId);
             _mainCamera = Camera.main;
 
             Sensors.Add(this);
 
-            SceneManager.sceneLoaded += (_, _) => _mainCamera = Camera.main;
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
         private void Update()
         {
-            if (_activeFingers.Count > 0)
-                if (Enabled)
-                    OnHold?.Invoke(this,
-                        new TouchEventArgs(settings.sensorId));
+            if (_activeFingers.Count > 0 && Enabled)
+                OnHold?.Invoke(this, _cachedEventArgs);
         }
 
         private void OnDestroy()
@@ -52,8 +52,14 @@ namespace Game
             Touch.onFingerDown -= OnFingerDown;
             Touch.onFingerMove -= OnFingerMove;
             Touch.onFingerUp -= OnFingerUp;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
 
             Sensors.Clear();
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            _mainCamera = Camera.main;
         }
 
         public static void Clear()
@@ -71,7 +77,7 @@ namespace Game
 
             _activeFingers.Add(finger);
             if (Enabled)
-                OnTap?.Invoke(this, new TouchEventArgs(settings.sensorId));
+                OnTap?.Invoke(this, _cachedEventArgs);
         }
 
         private void OnFingerUp(Finger finger)
@@ -82,7 +88,7 @@ namespace Game
 
             if (_activeFingers.Count == 0)
                 if (Enabled)
-                    OnLeave?.Invoke(this, new TouchEventArgs(settings.sensorId));
+                    OnLeave?.Invoke(this, _cachedEventArgs);
         }
 
         private void OnFingerMove(Finger finger)
@@ -94,14 +100,14 @@ namespace Game
             if (isInside && !isTracked)
             {
                 _activeFingers.Add(finger);
-                if (Enabled) OnTap?.Invoke(this, new TouchEventArgs(settings.sensorId));
+                if (Enabled) OnTap?.Invoke(this, _cachedEventArgs);
             }
             else if (!isInside && isTracked)
             {
                 _activeFingers.Remove(finger);
                 if (_activeFingers.Count == 0)
                     if (Enabled)
-                        OnLeave?.Invoke(this, new TouchEventArgs(settings.sensorId));
+                        OnLeave?.Invoke(this, _cachedEventArgs);
             }
         }
     }

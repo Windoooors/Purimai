@@ -10,6 +10,8 @@ namespace Game.Notes
     public class WifiSlide : SlideBasedNote
     {
         private const int WifiSlideArrowCount = 11;
+        private static readonly int MainTexPropertyId = Shader.PropertyToID("_MainTex");
+
         [FormerlySerializedAs("stars")] public WifiStarMovementController[] wifiStars;
         public Segment[] wifiSegments;
 
@@ -100,14 +102,6 @@ namespace Game.Notes
 
                 var arrowInstance = Instantiate(prefab, transform);
 
-                if (IsBreak)
-                {
-                    var arrowSpriteRenderer = arrowInstance.GetComponent<SpriteRenderer>();
-                    materialPropertyBlock.SetTexture(Shader.PropertyToID("_MainTex"),
-                        arrowSpriteRenderer.sprite.texture);
-                    arrowSpriteRenderer.SetPropertyBlock(materialPropertyBlock);
-                }
-
                 var pair = _vectorGraphicsUtility.GetPositionRotationPair(progress, true);
                 arrowInstance.transform.position = pair.position;
                 arrowInstance.transform.rotation = pair.rotation;
@@ -120,6 +114,13 @@ namespace Game.Notes
                     (true, false) => NoteGenerator.Instance.wifiSlideEachSprites[i],
                     (false, false) => NoteGenerator.Instance.wifiSlideSprites[i]
                 };
+
+                if (IsBreak)
+                {
+                    materialPropertyBlock.SetTexture(MainTexPropertyId,
+                        slideSpriteRenderer.sprite.texture);
+                    slideSpriteRenderer.SetPropertyBlock(materialPropertyBlock);
+                }
 
                 slideSpriteRenderer.sortingOrder = 1 + i + Order;
 
@@ -248,36 +249,35 @@ namespace Game.Notes
 
         private bool SensorContained(int segmentIndex, string sensorId, int pathIndex)
         {
-            var leftSensors = Segments[segmentIndex].sensors.Where(x => x.lane == Segment.Lane.Left)
-                .Select(x => x.sensor);
-            var middleSensors = Segments[segmentIndex].sensors.Where(x => x.lane == Segment.Lane.Center)
-                .Select(x => x.sensor);
-            var rightSensors = Segments[segmentIndex].sensors.Where(x => x.lane == Segment.Lane.Right)
-                .Select(x => x.sensor);
-
-            return pathIndex switch
+            var targetLane = pathIndex switch
             {
-                0 => leftSensors.Contains(sensorId),
-                1 => middleSensors.Contains(sensorId),
-                2 => rightSensors.Contains(sensorId),
-                _ => false
+                0 => Segment.Lane.Left,
+                1 => Segment.Lane.Center,
+                2 => Segment.Lane.Right,
+                _ => (Segment.Lane)(-1)
             };
+
+            if ((int)targetLane < 0)
+                return false;
+
+            var sensors = Segments[segmentIndex].sensors;
+            for (var i = 0; i < sensors.Length; i++)
+                if (sensors[i].lane == targetLane && sensors[i].sensor == sensorId)
+                    return true;
+
+            return false;
         }
 
         protected override void OnSensorHold(TouchEventArgs e)
         {
             if (!Slided)
             {
-                var leftSensors = Segments[^1].sensors.Where(x => x.lane == Segment.Lane.Left).Select(x => x.sensor);
-                var middleSensors = Segments[^1].sensors.Where(x => x.lane == Segment.Lane.Center)
-                    .Select(x => x.sensor);
-                var rightSensors = Segments[^1].sensors.Where(x => x.lane == Segment.Lane.Right).Select(x => x.sensor);
-
-                if (leftSensors.Contains(e.SensorId) && _touchedLSegmentIndex == Segments.Length - 1)
+                var lastSegmentIndex = Segments.Length - 1;
+                if (_touchedLSegmentIndex == lastSegmentIndex && SensorContained(lastSegmentIndex, e.SensorId, 0))
                     _touchedLSegmentIndex++;
-                if (middleSensors.Contains(e.SensorId) && _touchedMSegmentIndex == Segments.Length - 1)
+                if (_touchedMSegmentIndex == lastSegmentIndex && SensorContained(lastSegmentIndex, e.SensorId, 1))
                     _touchedMSegmentIndex++;
-                if (rightSensors.Contains(e.SensorId) && _touchedRSegmentIndex == Segments.Length - 1)
+                if (_touchedRSegmentIndex == lastSegmentIndex && SensorContained(lastSegmentIndex, e.SensorId, 2))
                     _touchedRSegmentIndex++;
             }
 

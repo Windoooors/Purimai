@@ -7,7 +7,7 @@ namespace Game
         private void Start()
         {
             var spriteRenderer = GetComponent<SpriteRenderer>();
-            if (spriteRenderer == null) return;
+            if (!spriteRenderer) return;
 
             var width = spriteRenderer.sprite.bounds.size.x;
             var height = spriteRenderer.sprite.bounds.size.y;

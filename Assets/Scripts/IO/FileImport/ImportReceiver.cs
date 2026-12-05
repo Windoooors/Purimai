@@ -19,11 +19,13 @@ namespace IO.FileImport
         public const string ReceiverGameObjectName = "ImportReceiver";
 
         private static ImportReceiver _instance;
+        private static bool _isGameScene;
 
-        private bool _hasPendingCheck;
         private bool _isImporting;
+        private bool _isWaitingForLevelSelection;
 
-        public static ImportReceiver Instance => _instance ??= FindAnyObjectByType<ImportReceiver>();
+        public static ImportReceiver Instance =>
+            !_instance ? _instance = FindAnyObjectByType<ImportReceiver>() : _instance;
 
         public static event Action<ImportedFileInfo> OnExternalFileImported;
 
@@ -35,45 +37,87 @@ namespace IO.FileImport
 
         private void Awake()
         {
-            if (_instance != null && _instance != this)
+            if (_instance && !ReferenceEquals(_instance, this))
             {
                 Destroy(gameObject);
                 return;
             }
 
             _instance = this;
+            _isGameScene = SceneManager.GetActiveScene().name == "Game";
+            SceneManager.activeSceneChanged += OnActiveSceneChanged;
+
             gameObject.name = ReceiverGameObjectName;
             DontDestroyOnLoad(gameObject);
         }
 
         private void Start()
         {
-            _hasPendingCheck = true;
+            RequestImportCheck();
         }
 
-        private void Update()
+        private void OnDestroy()
         {
-            if (!_hasPendingCheck || _isImporting)
-                return;
+            if (ReferenceEquals(_instance, this))
+                _instance = null;
 
-            if (!CanImportAtLevelSelection())
-                return;
-
-            _hasPendingCheck = false;
-            if (HasPendingImports())
-                _ = ImportAtLevelSelectionAsync();
+            SceneManager.activeSceneChanged -= OnActiveSceneChanged;
         }
 
         private void OnApplicationFocus(bool hasFocus)
         {
             if (hasFocus)
-                _hasPendingCheck = true;
+                RequestImportCheck();
         }
 
         [Preserve]
         public void OnFileReceived(string payloadJson)
         {
-            _hasPendingCheck = true;
+            RequestImportCheck();
+        }
+
+        private static void OnActiveSceneChanged(Scene previousScene, Scene newScene)
+        {
+            _isGameScene = newScene.name == "Game";
+        }
+
+        private void RequestImportCheck()
+        {
+            if (_isImporting || _isWaitingForLevelSelection)
+                return;
+
+            if (!HasPendingImports())
+                return;
+
+            if (CanImportAtLevelSelection())
+                _ = ImportAtLevelSelectionAsync();
+            else
+                _ = WaitForLevelSelectionAndImportAsync();
+        }
+
+        private async Task WaitForLevelSelectionAndImportAsync()
+        {
+            _isWaitingForLevelSelection = true;
+            try
+            {
+                while (this)
+                {
+                    await Task.Delay(200);
+                    if (!this || _isImporting)
+                        return;
+
+                    if (!CanImportAtLevelSelection())
+                        continue;
+
+                    if (HasPendingImports())
+                        await ImportAtLevelSelectionAsync();
+                    return;
+                }
+            }
+            finally
+            {
+                _isWaitingForLevelSelection = false;
+            }
         }
 
         public static bool HasPendingImports()
@@ -176,8 +220,8 @@ namespace IO.FileImport
 
             File.WriteAllText(recordPath, JsonConvert.SerializeObject(record));
 
-            if (Instance != null)
-                Instance._hasPendingCheck = true;
+            if (_instance)
+                _instance.RequestImportCheck();
         }
 
         private async Task ImportAtLevelSelectionAsync()
@@ -195,10 +239,10 @@ namespace IO.FileImport
                     if (result.ImportedSkinCount > 0)
                     {
                         ThemeManager.Load();
-                        if (ThemeApplier.Instance != null)
+                        if (ThemeApplier.Instance)
                             ThemeApplier.Instance.LoadTheme();
 
-                        if (ui.themeUiManager != null)
+                        if (ui.themeUiManager)
                             ui.themeUiManager.RefreshList();
                     }
 
@@ -206,7 +250,7 @@ namespace IO.FileImport
                     {
                         await MaidataManager.LoadDirectoriesAsync(result.ImportedChartDirectories);
 
-                        if (ui.levelSelectionManager != null)
+                        if (ui.levelSelectionManager)
                             ui.levelSelectionManager.RefreshAfterImport();
                     }
                 });
@@ -218,28 +262,28 @@ namespace IO.FileImport
             finally
             {
                 _isImporting = false;
-                if (HasPendingImports())
-                    _hasPendingCheck = true;
+                RequestImportCheck();
             }
         }
 
         private static bool CanImportAtLevelSelection()
         {
-            var ui = UIManager.Instance;
-            if (ui == null || ui.levelSelectionManager == null)
+            var ui = UIManager.Current;
+            if (!ui || !ui.levelSelectionManager)
                 return false;
 
-            if (ui.titleScreenManager != null ||
-                ui.pauseManager != null ||
-                ui.resultManager != null ||
-                ui.chartMetadataLoadingManager != null ||
-                ui.packageImportLoadingManager != null)
+            if (ui.titleScreenManager ||
+                ui.pauseManager ||
+                ui.resultManager ||
+                ui.chartMetadataLoadingManager ||
+                ui.packageImportLoadingManager)
                 return false;
 
-            if (LevelLoader.Instance != null && LevelLoader.Instance.IsEnteringLevel)
+            var loader = LevelLoader.Current;
+            if (loader && loader.IsEnteringLevel)
                 return false;
 
-            return SceneManager.GetActiveScene().name != "Game";
+            return !_isGameScene;
         }
 
         private static void TryDeleteFile(string path)

@@ -8,6 +8,8 @@ namespace Game.Notes.TapBasedNotes
 {
     public class Hold : TapBasedNote
     {
+        private static readonly int IntensityPropertyId = Shader.PropertyToID("_Intensity");
+
         public SpriteRenderer holdSpriteRenderer;
         public SpriteRenderer exSpriteRenderer;
         public Transform holdTransform;
@@ -38,6 +40,7 @@ namespace Game.Notes.TapBasedNotes
 
         private HoldTransform _holdTransformData;
         private float _initialHoldLength;
+        private float _lastAppliedIntensity = float.NaN;
         private JudgeManager.JudgeAction _leaveJudgeAction;
         private bool _lineMoving;
 
@@ -45,6 +48,7 @@ namespace Game.Notes.TapBasedNotes
         private bool _moving;
 
         private int _nowEmergingTimePosition;
+        private NoteEffectPhasingManager _phasingManager;
 
         private JudgeManager.JudgeAction _tapJudgeAction;
         private TapOrLineTransform _tapOrLineTransform;
@@ -52,18 +56,22 @@ namespace Game.Notes.TapBasedNotes
         private void UpdateHoldGlowingEffect()
         {
             var value = _glowing
-                ? NoteEffectPhasingManager.Instance.HoldGlowingPhase
-                : NoteEffectPhasingManager.Instance.HoldNormalPhase;
+                ? _phasingManager.HoldGlowingPhase
+                : _phasingManager.HoldNormalPhase;
 
+            if (value.Equals(_lastAppliedIntensity))
+                return;
+
+            _lastAppliedIntensity = value;
             holdSpriteRenderer.GetPropertyBlock(_materialPropertyBlock);
-            _materialPropertyBlock.SetFloat(Shader.PropertyToID("_Intensity"), value);
+            _materialPropertyBlock.SetFloat(IntensityPropertyId, value);
 
             holdSpriteRenderer.SetPropertyBlock(_materialPropertyBlock);
         }
 
         public override void ManualUpdate()
         {
-            if (holdJudged) enabled = false;
+            if (holdJudged) DisableManualUpdate();
 
             if (!ChartPlayer.Instance.isPlaying || holdJudged)
                 return;
@@ -73,7 +81,8 @@ namespace Game.Notes.TapBasedNotes
             if (!_holdTransformData.Shown &&
                 (holdJudged || ChartPlayer.Instance.TimeInMilliseconds < timing - 2 * OnScreenTime))
             {
-                NoteContentRoot.SetActive(false);
+                if (NoteContentRoot.activeSelf)
+                    NoteContentRoot.SetActive(false);
 
                 return;
             }
@@ -164,8 +173,8 @@ namespace Game.Notes.TapBasedNotes
 
             GetTapOrLineTransform(ref _tapOrLineTransform);
 
-            lineTransform.localScale = (NoteGenerator.Instance.originCircleScale +
-                                        (1 - NoteGenerator.Instance.originCircleScale) *
+            lineTransform.localScale = (NoteGenerator.originCircleScale +
+                                        (1 - NoteGenerator.originCircleScale) *
                                         (_holdTransformData.LinePositionInLane > 0
                                             ? _holdTransformData.LinePositionInLane
                                             : _tapOrLineTransform.PositionInLane))
@@ -315,16 +324,10 @@ namespace Game.Notes.TapBasedNotes
 
         private void JudgeHead(object sender, TouchEventArgs e)
         {
-            var parsed = int.TryParse(e.SensorId.Replace("A", ""), out var touchedLane);
-            if (!parsed)
+            if (!TryParseAreaALane(e.SensorId, out var touchedLane) || touchedLane != lane)
                 return;
 
-            if (touchedLane != lane)
-                return;
-
-            var noteGenerator = NoteGenerator.Instance;
-
-            if (indexInLane != 0 && !noteGenerator.LaneList[lane - 1][indexInLane - 1].headJudged)
+            if (indexInLane != 0 && !NoteGenerator.LaneList[lane - 1][indexInLane - 1].headJudged)
                 return;
 
             var deltaTiming = timing - ChartPlayer.Instance.TimeInMilliseconds + ChartPlayer.Instance.judgeDelay;
@@ -345,25 +348,25 @@ namespace Game.Notes.TapBasedNotes
             ChartPlayer.Instance.holdRippleAnimators[lane - 1].Show(ThemeManager.HoldColorRelatedHoldEffect
                 ? isEach switch
                 {
-                    true => "HoldPerfect",
-                    false => "HoldGreat"
+                    true => HoldRipperDisplayHandler.HoldPerfectHash,
+                    false => HoldRipperDisplayHandler.HoldGreatHash
                 }
                 : _headJudgeState switch
                 {
-                    JudgeState.CriticalPerfect => "HoldPerfect",
-                    JudgeState.SemiCriticalPerfect => "HoldPerfect",
-                    JudgeState.Perfect => "HoldPerfect",
-                    JudgeState.Good => "HoldGood",
-                    JudgeState.QuarterGreat => "HoldGreat",
-                    JudgeState.SemiGreat => "HoldGreat",
-                    JudgeState.Great => "HoldGreat",
-                    _ => "HoldPerfect"
+                    JudgeState.CriticalPerfect => HoldRipperDisplayHandler.HoldPerfectHash,
+                    JudgeState.SemiCriticalPerfect => HoldRipperDisplayHandler.HoldPerfectHash,
+                    JudgeState.Perfect => HoldRipperDisplayHandler.HoldPerfectHash,
+                    JudgeState.Good => HoldRipperDisplayHandler.HoldGoodHash,
+                    JudgeState.QuarterGreat => HoldRipperDisplayHandler.HoldGreatHash,
+                    JudgeState.SemiGreat => HoldRipperDisplayHandler.HoldGreatHash,
+                    JudgeState.Great => HoldRipperDisplayHandler.HoldGreatHash,
+                    _ => HoldRipperDisplayHandler.HoldPerfectHash
                 });
 
             if (isEx)
                 SfxManager.Instance.PlayExSound();
 
-            AreaARipple.AreaARipples.Find(x => x.sensorId == "A" + lane).CancelAnimation();
+            AreaARipple.CancelByLane(lane);
 
             _glowing = true;
 
@@ -372,11 +375,7 @@ namespace Game.Notes.TapBasedNotes
 
         private void OnLeave(object sender, TouchEventArgs e)
         {
-            var parsed = int.TryParse(e.SensorId.Replace("A", ""), out var touchedLane);
-            if (!parsed)
-                return;
-
-            if (touchedLane != lane)
+            if (!TryParseAreaALane(e.SensorId, out var touchedLane) || touchedLane != lane)
                 return;
 
             if (!headJudged)
@@ -433,10 +432,11 @@ namespace Game.Notes.TapBasedNotes
         protected override void LateStart()
         {
             _materialPropertyBlock = new MaterialPropertyBlock();
+            _phasingManager = NoteEffectPhasingManager.Instance;
 
             transform.position = Vector3.zero;
             holdTransform.localScale = Vector3.zero;
-            holdTransform.position *= NoteGenerator.Instance.originCircleScale;
+            holdTransform.position *= NoteGenerator.originCircleScale;
             holdSpriteRenderer.color = new Color(1, 1, 1, 0);
             holdEndSpriteRenderer.enabled = false;
             _initialHoldLength = holdSpriteRenderer.size.y;

@@ -17,7 +17,7 @@ namespace UI.PackageImporting
         private VisualElement _loadingScreenRoot;
 
         public static PackageImportLoadingScreenManager Instance =>
-            _instance == null
+            !_instance
                 ? FindObjectsByType<PackageImportLoadingScreenManager>(FindObjectsInactive.Include,
                     FindObjectsSortMode.None)[^1]
                 : _instance;
@@ -32,7 +32,7 @@ namespace UI.PackageImporting
 
         private void OnDestroy()
         {
-            if (_instance == this)
+            if (ReferenceEquals(_instance, this))
                 _instance = null;
 
             UIManager.Instance.RootElement?.Remove(_loadingScreenRoot);
@@ -40,7 +40,7 @@ namespace UI.PackageImporting
 
         private void Initialize()
         {
-            var treeAsset = loadingVisualTreeAsset != null
+            var treeAsset = loadingVisualTreeAsset
                 ? loadingVisualTreeAsset
                 : Resources.Load<VisualTreeAsset>("UI/UXML/PackageImporting");
 

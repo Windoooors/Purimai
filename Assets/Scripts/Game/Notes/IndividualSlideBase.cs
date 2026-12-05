@@ -8,6 +8,8 @@ namespace Game.Notes
 {
     public abstract class IndividualSlideBase : MonoBehaviour
     {
+        private static readonly int MainTexPropertyId = Shader.PropertyToID("_MainTex");
+
         public IndividualStarMovementController star;
         public string svgAssetPath;
         public NormalSlide parentNormalSlide;
@@ -76,14 +78,6 @@ namespace Game.Notes
 
                 var arrowInstance = Instantiate(prefab, transform);
 
-                if (parentNormalSlide.IsBreak)
-                {
-                    var arrowSpriteRenderer = arrowInstance.GetComponent<SpriteRenderer>();
-                    materialPropertyBlock.SetTexture(Shader.PropertyToID("_MainTex"),
-                        arrowSpriteRenderer.sprite.texture);
-                    arrowSpriteRenderer.SetPropertyBlock(materialPropertyBlock);
-                }
-
                 var pair = GraphicsUtility.GetPositionRotationPair(progress, true);
                 arrowInstance.transform.position = pair.position;
                 arrowInstance.transform.rotation = pair.rotation;
@@ -97,6 +91,13 @@ namespace Game.Notes
                     (false, false) => NoteGenerator.Instance.slideSprite,
                     (true, false) => NoteGenerator.Instance.slideEachSprite
                 };
+
+                if (parentNormalSlide.IsBreak)
+                {
+                    materialPropertyBlock.SetTexture(MainTexPropertyId,
+                        spriteRenderer.sprite.texture);
+                    spriteRenderer.SetPropertyBlock(materialPropertyBlock);
+                }
 
                 arrowInstance.transform.SetParent(transform);
 

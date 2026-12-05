@@ -17,7 +17,7 @@ namespace UI.ChartMetadataLoading
         private VisualElement _loadingScreenRoot;
 
         public static ChartMetadataLoadingScreenManager Instance =>
-            _instance == null
+            !_instance
                 ? FindObjectsByType<ChartMetadataLoadingScreenManager>(FindObjectsInactive.Include,
                     FindObjectsSortMode.None)[^1]
                 : _instance;

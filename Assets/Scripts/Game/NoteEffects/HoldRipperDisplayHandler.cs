@@ -6,6 +6,11 @@ namespace Game.NoteEffects
 {
     public class HoldRipperDisplayHandler : MonoBehaviour
     {
+        private static readonly int ResetHash = Animator.StringToHash("Reset");
+        public static readonly int HoldPerfectHash = Animator.StringToHash("HoldPerfect");
+        public static readonly int HoldGreatHash = Animator.StringToHash("HoldGreat");
+        public static readonly int HoldGoodHash = Animator.StringToHash("HoldGood");
+
         public float duration = 0.1f;
 
         private readonly List<SpriteRenderer> _spriteRenderers = new();
@@ -22,18 +27,23 @@ namespace Game.NoteEffects
 
         public void Show(string triggerName)
         {
+            Show(Animator.StringToHash(triggerName));
+        }
+
+        public void Show(int triggerHash)
+        {
             if (_coroutine != null)
                 StopCoroutine(_coroutine);
 
             _animator.enabled = true;
-            _spriteRenderers.ForEach(x => x.enabled = true);
+            SetRenderersEnabled(true);
 
-            _animator.SetTrigger(triggerName);
+            _animator.SetTrigger(triggerHash);
         }
 
         public void Hide()
         {
-            _animator.SetTrigger("Reset");
+            _animator.SetTrigger(ResetHash);
 
             if (_coroutine != null)
                 StopCoroutine(_coroutine);
@@ -47,8 +57,14 @@ namespace Game.NoteEffects
                 yield return new WaitForSeconds(duration);
 
                 _animator.enabled = false;
-                _spriteRenderers.ForEach(x => x.enabled = false);
+                SetRenderersEnabled(false);
             }
+        }
+
+        private void SetRenderersEnabled(bool isEnabled)
+        {
+            for (var i = 0; i < _spriteRenderers.Count; i++)
+                _spriteRenderers[i].enabled = isEnabled;
         }
     }
 }

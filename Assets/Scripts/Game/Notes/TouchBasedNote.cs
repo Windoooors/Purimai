@@ -10,6 +10,8 @@ namespace Game.Notes
 {
     public abstract class TouchBasedNote : NoteBase
     {
+        private static readonly int ShowGlowTriggerHash = Animator.StringToHash("ShowGlow");
+
         private static readonly Dictionary<float, float> TouchFlowSpeed = new()
         {
             { 1f, 175f },
@@ -64,6 +66,7 @@ namespace Game.Notes
 
         public bool isEach;
         protected GameObject NoteContentRoot;
+        protected NoteGenerator NoteGenerator;
         protected TapJudgeDisplayHandler OffsetDisplayAnimator;
         protected int TouchOnScreenTime;
         private TapJudgeDisplayHandler _fireworksDisplayAnimator;
@@ -72,6 +75,7 @@ namespace Game.Notes
 
         private void Start()
         {
+            NoteGenerator = NoteGenerator.Instance;
             TouchOnScreenTime = GetTouchOnScreenTime();
 
             LateStart();
@@ -175,7 +179,9 @@ namespace Game.Notes
                     case 1:
                         if (judgeState is not JudgeState.SemiCriticalPerfect and not JudgeState.Perfect)
                         {
-                            OffsetDisplayAnimator.Show(isFast ? "ShowFast" : "ShowLate");
+                            OffsetDisplayAnimator.Show(isFast
+                                ? TapJudgeDisplayHandler.ShowFastHash
+                                : TapJudgeDisplayHandler.ShowLateHash);
                             if (isFast)
                                 Scoreboard.FastCount++;
                             else
@@ -184,7 +190,9 @@ namespace Game.Notes
 
                         break;
                     case 2:
-                        OffsetDisplayAnimator.Show(isFast ? "ShowFast" : "ShowLate");
+                        OffsetDisplayAnimator.Show(isFast
+                            ? TapJudgeDisplayHandler.ShowFastHash
+                            : TapJudgeDisplayHandler.ShowLateHash);
                         if (isFast)
                             Scoreboard.FastCount++;
                         else
@@ -196,13 +204,13 @@ namespace Game.Notes
             switch (judgeState)
             {
                 case JudgeState.Perfect or JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect:
-                    _judgeDisplayAnimator.Show("ShowPerfect"); break;
+                    _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowPerfectHash); break;
                 case JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat:
-                    _judgeDisplayAnimator.Show("ShowGreat"); break;
+                    _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowGreatHash); break;
                 case JudgeState.Good:
-                    _judgeDisplayAnimator.Show("ShowGood"); break;
+                    _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowGoodHash); break;
                 case JudgeState.Miss:
-                    _judgeDisplayAnimator.Show("ShowMiss"); break;
+                    _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowMissHash); break;
             }
 
             if (judgeState == JudgeState.Miss) return;
@@ -210,12 +218,12 @@ namespace Game.Notes
             if (withFireworks)
             {
                 _fireworksDisplayAnimator.transform.position = transform.position;
-                _fireworksDisplayAnimator.Show("ShowFireworks");
+                _fireworksDisplayAnimator.Show(TapJudgeDisplayHandler.ShowFireworksHash);
             }
 
-            if (sensorId.StartsWith("A"))
-                AreaARipple.AreaARipples.Find(x => x.sensorId == sensorId).CancelAnimation();
-            ChartPlayer.Instance.judgeCircleGlowAnimator.SetTrigger(Animator.StringToHash("ShowGlow"));
+            if (sensorId.Length > 0 && sensorId[0] == 'A')
+                AreaARipple.CancelBySensorId(sensorId);
+            ChartPlayer.Instance.judgeCircleGlowAnimator.SetTrigger(ShowGlowTriggerHash);
         }
 
         protected void PlayJudgeSound(JudgeState state)
@@ -245,7 +253,7 @@ namespace Game.Notes
 
             foreach (var item in input)
             {
-                if (item == null || globalVisited.Contains(item))
+                if (!item || globalVisited.Contains(item))
                     continue;
 
                 var currentGroup = new List<TouchBasedNote>();
@@ -264,7 +272,7 @@ namespace Game.Notes
                     if (adjacentTouches == null) continue;
 
                     foreach (var adj in adjacentTouches)
-                        if (adj != null && !globalVisited.Contains(adj))
+                        if (adj && !globalVisited.Contains(adj))
                         {
                             globalVisited.Add(adj);
                             queue.Enqueue(adj);

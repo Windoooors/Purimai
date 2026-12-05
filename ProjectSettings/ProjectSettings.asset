@@ -1354,7 +1354,7 @@ PlayerSettings:
   openHarmonyDeviceTypes: 7
   openHarmonyAppIconTypes: 1
   openHarmonySupportWindowModes: 1
-  OpenHarmonyBundleVersionCode: 1
+  OpenHarmonyBundleVersionCode: 2
   forceOpenHarmonyInternetPermission: 0
   forceOpenHarmonySDCardPermission: 0
   openHarmonyUseLowAccuracyLocation: 0

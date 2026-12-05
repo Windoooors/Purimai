@@ -11,10 +11,17 @@ namespace Game.Notes
 {
     public abstract class SlideBasedNote : NoteBase
     {
+        private static readonly int IntensityPropertyId = Shader.PropertyToID("_Intensity");
+        private static readonly int MainTexPropertyId = Shader.PropertyToID("_MainTex");
+        private static readonly int TransitionPropertyId = Shader.PropertyToID("_Transition");
+        private static readonly int ShowJudgeDisplayTriggerHash = Animator.StringToHash("ShowJudgeDisplay");
+
         public Segment[] Segments;
 
         protected GameObject SlideContentRoot;
         protected bool Slided;
+        private SpriteRenderer[] _breakArrowRenderers;
+        private Texture[] _breakArrowTextures;
         private bool _concealed;
 
         private MaterialPropertyBlock _glowingMaterialPropertyBlock;
@@ -26,6 +33,7 @@ namespace Game.Notes
         private JudgeState _judgeState;
 
         private JudgeManager.JudgeAction _leaveJudgeAction;
+        private NoteEffectPhasingManager _phasingManager;
 
         private int _showJudgeDisplayTiming = -1;
         private SlideTransform _slideTransform;
@@ -58,7 +66,11 @@ namespace Game.Notes
             int noteTiming,
             ref int slideArrowOrder)
         {
-            if (isSlideBreak) _glowingMaterialPropertyBlock = new MaterialPropertyBlock();
+            if (isSlideBreak)
+            {
+                _glowingMaterialPropertyBlock = new MaterialPropertyBlock();
+                _phasingManager = NoteEffectPhasingManager.Instance;
+            }
 
             _starMaterialPropertyBlock = new MaterialPropertyBlock();
             _slideTransform = new SlideTransform();
@@ -78,6 +90,15 @@ namespace Game.Notes
             InitializeSlideSensorIds();
 
             slideArrowOrder -= GenerateSlideArrowObjects();
+
+            if (IsBreak)
+            {
+                var arrowRenderers = GetArrowSpriteRenderers();
+                _breakArrowRenderers = arrowRenderers.ToArray();
+                _breakArrowTextures = new Texture[_breakArrowRenderers.Length];
+                for (var i = 0; i < _breakArrowRenderers.Length; i++)
+                    _breakArrowTextures[i] = _breakArrowRenderers[i].sprite.texture;
+            }
 
             var dataPair = InitializeSlideSegments();
             JudgeTiming = dataPair.judgeTiming;
@@ -264,25 +285,33 @@ namespace Game.Notes
 
         private void UpdateBreakSlideGlowingEffect()
         {
-            _glowingMaterialPropertyBlock.SetFloat(Shader.PropertyToID("_Intensity"),
-                NoteEffectPhasingManager.Instance.BreakSlideGlowingPhase);
+            _glowingMaterialPropertyBlock.SetFloat(IntensityPropertyId,
+                _phasingManager.BreakSlideGlowingPhase);
 
-            GetArrowSpriteRenderers().ForEach(x =>
+            Texture lastTexture = null;
+            for (var i = 0; i < _breakArrowRenderers.Length; i++)
             {
-                _glowingMaterialPropertyBlock.SetTexture(Shader.PropertyToID("_MainTex"), x.sprite.texture);
-                x.SetPropertyBlock(_glowingMaterialPropertyBlock);
-            });
+                var tex = _breakArrowTextures[i];
+                if (!ReferenceEquals(tex, lastTexture))
+                {
+                    _glowingMaterialPropertyBlock.SetTexture(MainTexPropertyId, tex);
+                    lastTexture = tex;
+                }
+
+                _breakArrowRenderers[i].SetPropertyBlock(_glowingMaterialPropertyBlock);
+            }
         }
 
         public override void ManualUpdate()
         {
             GetSlideTransform(ref _slideTransform);
 
-            SlideContentRoot.SetActive(_slideTransform.Shown);
+            if (SlideContentRoot.activeSelf != _slideTransform.Shown)
+                SlideContentRoot.SetActive(_slideTransform.Shown);
 
             if (!_slideTransform.Shown)
             {
-                if (_haveShown) enabled = false;
+                if (_haveShown) DisableManualUpdate();
                 return;
             }
 
@@ -291,9 +320,9 @@ namespace Game.Notes
             if (IsBreak)
                 UpdateBreakSlideGlowingEffect();
 
-            _starMaterialPropertyBlock.SetFloat(Shader.PropertyToID("_Transition"), _slideTransform.StarAlpha);
+            _starMaterialPropertyBlock.SetFloat(TransitionPropertyId, _slideTransform.StarAlpha);
 
-            _starMaterialPropertyBlock.SetTexture(Shader.PropertyToID("_MainTex"), _starTexture);
+            _starMaterialPropertyBlock.SetTexture(MainTexPropertyId, _starTexture);
 
             foreach (var star in Stars)
             {
@@ -372,7 +401,7 @@ namespace Game.Notes
         private void PlayJudgeAnimation()
         {
             JudgeDisplaySpriteRenderer.enabled = true;
-            _judgeDisplayAnimator.SetTrigger(Animator.StringToHash("ShowJudgeDisplay"));
+            _judgeDisplayAnimator.SetTrigger(ShowJudgeDisplayTriggerHash);
         }
 
 

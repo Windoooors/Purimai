@@ -20,35 +20,36 @@ namespace Game
 
         public UnityAudioHandler(string filePath)
         {
-            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
-                throw new FileNotFoundException("Audio file not found.", filePath);
-
-            var audioType = DetectAudioTypeFromFile(filePath);
-            var clip = audioType == AudioType.WAV && TryDecodeWav(File.ReadAllBytes(filePath), out var wavClip)
-                ? wavClip
-                : LoadClipWithWebRequest(filePath, audioType);
-
-            InitSource(clip);
+            InitSource(LoadClip(filePath));
         }
 
         public UnityAudioHandler(byte[] data)
         {
+            InitSource(LoadClip(data));
+        }
+
+        internal static AudioClip LoadClip(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
+                throw new FileNotFoundException("Audio file not found.", filePath);
+
+            var audioType = DetectAudioTypeFromFile(filePath);
+            return audioType == AudioType.WAV && TryDecodeWav(File.ReadAllBytes(filePath), out var wavClip)
+                ? wavClip
+                : LoadClipWithWebRequest(filePath, audioType);
+        }
+
+        internal static AudioClip LoadClip(byte[] data)
+        {
             if (data == null || data.Length == 0)
                 throw new ArgumentException("Audio data is empty.", nameof(data));
 
-            AudioClip clip;
             if (TryDecodeWav(data, out var wavClip))
-            {
-                clip = wavClip;
-            }
-            else
-            {
-                var (audioType, extension) = DetectAudioTypeFromHeader(data, data.Length);
-                var tempPath = WriteTempAudioFile(data, extension);
-                clip = LoadClipWithWebRequest(tempPath, audioType);
-            }
+                return wavClip;
 
-            InitSource(clip);
+            var (audioType, extension) = DetectAudioTypeFromHeader(data, data.Length);
+            var tempPath = WriteTempAudioFile(data, extension);
+            return LoadClipWithWebRequest(tempPath, audioType);
         }
 
         public override bool IsPlaying
@@ -443,7 +444,8 @@ namespace Game
 
             private void Update()
             {
-                DrainDestroyQueue();
+                if (!PendingDestroyQueue.IsEmpty)
+                    DrainDestroyQueue();
             }
 
             public static AudioSource CreateAudioSource(AudioClip clip)

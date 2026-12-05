@@ -36,6 +36,8 @@ namespace Game.Notes
 
     public abstract class TapBasedNote : NoteBase
     {
+        private static readonly int ShowGlowTriggerHash = Animator.StringToHash("ShowGlow");
+
         public int timing;
         public bool isEach;
 
@@ -50,6 +52,7 @@ namespace Game.Notes
         [FormerlySerializedAs("judged")] public bool headJudged;
 
         protected GameObject NoteContentRoot;
+        protected NoteGenerator NoteGenerator;
         protected TapJudgeDisplayHandler OffsetDisplayAnimator;
 
         protected int OnScreenTime;
@@ -60,6 +63,7 @@ namespace Game.Notes
 
         private void Start()
         {
+            NoteGenerator = NoteGenerator.Instance;
             var laneIndex = lane - 1;
             var endPoint = Lanes.Instance.endPoints[laneIndex];
             var startPoint = Lanes.Instance.startPoints[laneIndex];
@@ -230,7 +234,9 @@ namespace Game.Notes
                     case 1:
                         if (judgeState is not JudgeState.SemiCriticalPerfect and not JudgeState.Perfect)
                         {
-                            OffsetDisplayAnimator.Show(isFast ? "ShowFast" : "ShowLate");
+                            OffsetDisplayAnimator.Show(isFast
+                                ? TapJudgeDisplayHandler.ShowFastHash
+                                : TapJudgeDisplayHandler.ShowLateHash);
                             if (isFast)
                                 Scoreboard.FastCount++;
                             else
@@ -239,7 +245,9 @@ namespace Game.Notes
 
                         break;
                     case 2:
-                        OffsetDisplayAnimator.Show(isFast ? "ShowFast" : "ShowLate");
+                        OffsetDisplayAnimator.Show(isFast
+                            ? TapJudgeDisplayHandler.ShowFastHash
+                            : TapJudgeDisplayHandler.ShowLateHash);
                         if (isFast)
                             Scoreboard.FastCount++;
                         else
@@ -252,38 +260,54 @@ namespace Game.Notes
                 switch (judgeState)
                 {
                     case JudgeState.CriticalPerfect:
-                        _judgeDisplayAnimator.Show("Show2600"); break;
+                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show2600Hash); break;
                     case JudgeState.SemiCriticalPerfect:
-                        _judgeDisplayAnimator.Show("Show2550"); break;
+                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show2550Hash); break;
                     case JudgeState.Perfect:
-                        _judgeDisplayAnimator.Show("Show2500"); break;
+                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show2500Hash); break;
                     case JudgeState.Great:
-                        _judgeDisplayAnimator.Show("Show2000"); break;
+                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show2000Hash); break;
                     case JudgeState.SemiGreat:
-                        _judgeDisplayAnimator.Show("Show1500"); break;
+                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show1500Hash); break;
                     case JudgeState.QuarterGreat:
-                        _judgeDisplayAnimator.Show("Show1250"); break;
+                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show1250Hash); break;
                     case JudgeState.Good:
-                        _judgeDisplayAnimator.Show("Show1000"); break;
+                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show1000Hash); break;
                     case JudgeState.Miss:
-                        _judgeDisplayAnimator.Show("ShowMiss"); break;
+                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowMissHash); break;
                 }
             else
                 switch (judgeState)
                 {
                     case JudgeState.Perfect or JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect:
-                        _judgeDisplayAnimator.Show("ShowPerfect"); break;
+                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowPerfectHash); break;
                     case JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat:
-                        _judgeDisplayAnimator.Show("ShowGreat"); break;
+                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowGreatHash); break;
                     case JudgeState.Good:
-                        _judgeDisplayAnimator.Show("ShowGood"); break;
+                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowGoodHash); break;
                     case JudgeState.Miss:
-                        _judgeDisplayAnimator.Show("ShowMiss"); break;
+                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowMissHash); break;
                 }
 
             if (judgeState == JudgeState.Miss) return;
-            AreaARipple.AreaARipples.Find(x => x.sensorId == "A" + lane).CancelAnimation();
-            ChartPlayer.Instance.judgeCircleGlowAnimator.SetTrigger(Animator.StringToHash("ShowGlow"));
+            AreaARipple.CancelByLane(lane);
+            ChartPlayer.Instance.judgeCircleGlowAnimator.SetTrigger(ShowGlowTriggerHash);
+        }
+
+        protected static bool TryParseAreaALane(string sensorId, out int parsedLane)
+        {
+            if (sensorId is { Length: 2 } && sensorId[0] == 'A')
+            {
+                var digit = sensorId[1] - '0';
+                if (digit is >= 1 and <= 8)
+                {
+                    parsedLane = digit;
+                    return true;
+                }
+            }
+
+            parsedLane = 0;
+            return false;
         }
 
         protected virtual void LateStart()

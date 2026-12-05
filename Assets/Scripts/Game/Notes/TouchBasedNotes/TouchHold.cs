@@ -18,6 +18,9 @@ namespace Game.Notes.TouchBasedNotes
         private const int ReleaseWaitDuration = 50;
         private const int ReleaseCompensation = 50;
 
+        private static readonly int PhasePropertyId = Shader.PropertyToID("_Phase");
+        private static readonly int GrayPropertyId = Shader.PropertyToID("_Gray");
+
         public int holdDuration;
         public Transform[] touchTransforms;
         public SpriteRenderer[] touchSpriteRenderers;
@@ -72,7 +75,7 @@ namespace Game.Notes.TouchBasedNotes
             _materialPropertyBlock = new MaterialPropertyBlock();
             _touchTransform = new TouchHoldTransform();
 
-            _materialPropertyBlock.SetFloat(Shader.PropertyToID("_Phase"), 0);
+            _materialPropertyBlock.SetFloat(PhasePropertyId, 0);
 
             foreach (var touchTransform in touchTransforms) touchTransform.Translate(Vector3.down * Step * scale);
 
@@ -144,9 +147,7 @@ namespace Game.Notes.TouchBasedNotes
             if (e.SensorId != sensorId)
                 return;
 
-            var noteGenerator = NoteGenerator.Instance;
-
-            if (indexInLane != 0 && !noteGenerator.TouchLanes[sensorId][indexInLane - 1].headJudged)
+            if (indexInLane != 0 && !NoteGenerator.TouchLanes[sensorId][indexInLane - 1].headJudged)
                 return;
 
             var deltaTiming = timing - ChartPlayer.Instance.TimeInMilliseconds + ChartPlayer.Instance.judgeDelay;
@@ -168,14 +169,15 @@ namespace Game.Notes.TouchBasedNotes
             {
                 _headJudgedByTouchGroup = true;
 
-                touchGroup.ForEach(x =>
+                for (var i = 0; i < touchGroup.Count; i++)
                 {
-                    if (x == this)
-                        return;
+                    var x = touchGroup[i];
+                    if (ReferenceEquals(x, this))
+                        continue;
 
                     x._headJudgedByTouchGroup = true;
-                    x.JudgeHead(sender, new TouchEventArgs(x.sensorId));
-                });
+                    x.JudgeHead(sender, TouchEventArgs.Get(x.sensorId));
+                }
             }
 
             if (!_isHoldSoundPlaying)
@@ -184,7 +186,7 @@ namespace Game.Notes.TouchBasedNotes
                 TouchHoldSoundHelper.Instance.Play(this);
             }
 
-            _materialPropertyBlock.SetInteger(Shader.PropertyToID("_Gray"), 0);
+            _materialPropertyBlock.SetInteger(GrayPropertyId, 0);
 
             _judgeHeadAction.Enabled = false;
 
@@ -197,30 +199,43 @@ namespace Game.Notes.TouchBasedNotes
             _holdAnimator.Show(ThemeManager.HoldColorRelatedHoldEffect
                 ? isEach switch
                 {
-                    true => "HoldPerfect",
-                    false => "HoldGreat"
+                    true => HoldRipperDisplayHandler.HoldPerfectHash,
+                    false => HoldRipperDisplayHandler.HoldGreatHash
                 }
                 : targetJudgeState switch
                 {
-                    JudgeState.CriticalPerfect => "HoldPerfect",
-                    JudgeState.SemiCriticalPerfect => "HoldPerfect",
-                    JudgeState.Perfect => "HoldPerfect",
-                    JudgeState.Good => "HoldGood",
-                    JudgeState.QuarterGreat => "HoldGreat",
-                    JudgeState.SemiGreat => "HoldGreat",
-                    JudgeState.Great => "HoldGreat",
-                    _ => "HoldPerfect"
+                    JudgeState.CriticalPerfect => HoldRipperDisplayHandler.HoldPerfectHash,
+                    JudgeState.SemiCriticalPerfect => HoldRipperDisplayHandler.HoldPerfectHash,
+                    JudgeState.Perfect => HoldRipperDisplayHandler.HoldPerfectHash,
+                    JudgeState.Good => HoldRipperDisplayHandler.HoldGoodHash,
+                    JudgeState.QuarterGreat => HoldRipperDisplayHandler.HoldGreatHash,
+                    JudgeState.SemiGreat => HoldRipperDisplayHandler.HoldGreatHash,
+                    JudgeState.Great => HoldRipperDisplayHandler.HoldGreatHash,
+                    _ => HoldRipperDisplayHandler.HoldPerfectHash
                 });
         }
 
         private float GetTouchGroupHeadJudgedProportion()
         {
-            return touchGroup.Count(x => x.headJudged) / (float)touchGroup.Count;
+            var count = 0;
+            for (var i = 0; i < touchGroup.Count; i++)
+                if (touchGroup[i].headJudged)
+                    count++;
+
+            return count / (float)touchGroup.Count;
         }
 
         private float GetTouchGroupHoldingProportion()
         {
-            return touchGroup.Count(x => x._holding && !x._holdJudged) / (float)touchGroup.Count;
+            var count = 0;
+            for (var i = 0; i < touchGroup.Count; i++)
+            {
+                var item = touchGroup[i];
+                if (item._holding && !item._holdJudged)
+                    count++;
+            }
+
+            return count / (float)touchGroup.Count;
         }
 
         public override void AddAutoPlayKeyFrame()
@@ -241,10 +256,18 @@ namespace Game.Notes.TouchBasedNotes
 
             if (_touchTransform.Shown && !_alreadyShown) _alreadyShown = true;
 
-            if ((!_touchTransform.Shown && !headJudged && !_alreadyShown) ||
-                (_alreadyShown && headJudged && _holdJudged))
+            if (_alreadyShown && headJudged && _holdJudged)
             {
-                NoteContentRoot.SetActive(false);
+                if (NoteContentRoot.activeSelf)
+                    NoteContentRoot.SetActive(false);
+                DisableManualUpdate();
+                return;
+            }
+
+            if (!_touchTransform.Shown && !headJudged && !_alreadyShown)
+            {
+                if (NoteContentRoot.activeSelf)
+                    NoteContentRoot.SetActive(false);
                 return;
             }
 
@@ -388,7 +411,7 @@ namespace Game.Notes.TouchBasedNotes
                 var phase = (ChartPlayer.Instance.TimeInMilliseconds - timing) / holdDuration;
                 math.clamp(phase, 0, 1);
 
-                _materialPropertyBlock.SetFloat(Shader.PropertyToID("_Phase"), phase);
+                _materialPropertyBlock.SetFloat(PhasePropertyId, phase);
 
                 if (_holdReleaseJudgable)
                     if (!_virtuallyHolding)
@@ -410,9 +433,9 @@ namespace Game.Notes.TouchBasedNotes
 
                 if (_holdReleaseJudgable)
                     if (_headJudgeState == JudgeState.Miss || !_virtuallyHolding || !headJudged)
-                        _materialPropertyBlock.SetInteger(Shader.PropertyToID("_Gray"), 1);
+                        _materialPropertyBlock.SetInteger(GrayPropertyId, 1);
                     else
-                        _materialPropertyBlock.SetInteger(Shader.PropertyToID("_Gray"), 0);
+                        _materialPropertyBlock.SetInteger(GrayPropertyId, 0);
 
                 borderSpriteRenderer.SetPropertyBlock(_materialPropertyBlock);
             }
@@ -431,7 +454,7 @@ namespace Game.Notes.TouchBasedNotes
 
             if (currentPosition < startEmergingTiming - 100 ||
                 currentPosition > timing + holdDuration ||
-                (indexInLane - 1 >= 0 && !NoteGenerator.Instance.TouchLanes[sensorId][indexInLane - 1].headJudged))
+                (indexInLane - 1 >= 0 && !NoteGenerator.TouchLanes[sensorId][indexInLane - 1].headJudged))
             {
                 result.Shown = false;
                 return;

@@ -134,7 +134,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1747442}
   - component: {fileID: 1747447}
-  - component: {fileID: 1747446}
   - component: {fileID: 1747445}
   - component: {fileID: 1747444}
   - component: {fileID: 1747443}
@@ -246,18 +245,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &1747446
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1747441}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1747447
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -378,7 +365,6 @@ GameObject:
   m_Component:
   - component: {fileID: 16759154}
   - component: {fileID: 16759158}
-  - component: {fileID: 16759157}
   - component: {fileID: 16759156}
   - component: {fileID: 16759155}
   m_Layer: 6
@@ -471,18 +457,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &16759157
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 16759153}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &16759158
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -557,7 +531,6 @@ GameObject:
   m_Component:
   - component: {fileID: 41661427}
   - component: {fileID: 41661432}
-  - component: {fileID: 41661431}
   - component: {fileID: 41661430}
   - component: {fileID: 41661429}
   - component: {fileID: 41661428}
@@ -667,18 +640,6 @@ PolygonCollider2D:
       - {x: -1.0385289, y: 0.58353114}
       - {x: -1.0309329, y: 0.60168445}
   m_UseDelaunayMesh: 0
---- !u!114 &41661431
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 41661426}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &41661432
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -901,7 +862,6 @@ GameObject:
   m_Component:
   - component: {fileID: 78388204}
   - component: {fileID: 78388209}
-  - component: {fileID: 78388208}
   - component: {fileID: 78388207}
   - component: {fileID: 78388206}
   - component: {fileID: 78388205}
@@ -1010,18 +970,6 @@ PolygonCollider2D:
       - {x: -1.0339453, y: 0.024234474}
       - {x: -1.0318391, y: 0.6007589}
   m_UseDelaunayMesh: 0
---- !u!114 &78388208
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 78388203}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &78388209
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -1096,7 +1044,6 @@ GameObject:
   m_Component:
   - component: {fileID: 88104386}
   - component: {fileID: 88104390}
-  - component: {fileID: 88104389}
   - component: {fileID: 88104388}
   - component: {fileID: 88104387}
   m_Layer: 6
@@ -1190,18 +1137,6 @@ PolygonCollider2D:
       - {x: -1.0385289, y: 0.58353114}
       - {x: -1.0307245, y: 0.60188407}
   m_UseDelaunayMesh: 0
---- !u!114 &88104389
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 88104385}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &88104390
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -1322,7 +1257,6 @@ GameObject:
   m_Component:
   - component: {fileID: 119809580}
   - component: {fileID: 119809585}
-  - component: {fileID: 119809584}
   - component: {fileID: 119809583}
   - component: {fileID: 119809582}
   - component: {fileID: 119809581}
@@ -1429,18 +1363,6 @@ PolygonCollider2D:
       - {x: -0.6326338, y: -0.026690656}
       - {x: 0.0004638298, y: 0.61685723}
   m_UseDelaunayMesh: 0
---- !u!114 &119809584
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 119809579}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &119809585
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -1515,7 +1437,6 @@ GameObject:
   m_Component:
   - component: {fileID: 120420340}
   - component: {fileID: 120420345}
-  - component: {fileID: 120420344}
   - component: {fileID: 120420343}
   - component: {fileID: 120420342}
   - component: {fileID: 120420341}
@@ -1622,18 +1543,6 @@ PolygonCollider2D:
       - {x: -0.6326338, y: -0.026690656}
       - {x: 0.0004638298, y: 0.61685723}
   m_UseDelaunayMesh: 0
---- !u!114 &120420344
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 120420339}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &120420345
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -1800,7 +1709,6 @@ GameObject:
   m_Component:
   - component: {fileID: 160365222}
   - component: {fileID: 160365226}
-  - component: {fileID: 160365225}
   - component: {fileID: 160365224}
   - component: {fileID: 160365223}
   m_Layer: 6
@@ -1893,18 +1801,6 @@ PolygonCollider2D:
       - {x: -1.0339453, y: 0.024234474}
       - {x: -1.0315511, y: 0.6010635}
   m_UseDelaunayMesh: 0
---- !u!114 &160365225
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 160365221}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &160365226
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -1979,7 +1875,6 @@ GameObject:
   m_Component:
   - component: {fileID: 175005185}
   - component: {fileID: 175005189}
-  - component: {fileID: 175005188}
   - component: {fileID: 175005187}
   - component: {fileID: 175005186}
   m_Layer: 6
@@ -2073,18 +1968,6 @@ PolygonCollider2D:
       - {x: -1.0385289, y: 0.58353114}
       - {x: -1.0311273, y: 0.6014937}
   m_UseDelaunayMesh: 0
---- !u!114 &175005188
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 175005184}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &175005189
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -2159,7 +2042,6 @@ GameObject:
   m_Component:
   - component: {fileID: 229685926}
   - component: {fileID: 229685931}
-  - component: {fileID: 229685930}
   - component: {fileID: 229685929}
   - component: {fileID: 229685928}
   - component: {fileID: 229685927}
@@ -2269,18 +2151,6 @@ PolygonCollider2D:
       - {x: -1.0385289, y: 0.58353114}
       - {x: -1.0309274, y: 0.60168964}
   m_UseDelaunayMesh: 0
---- !u!114 &229685930
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 229685925}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &229685931
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -2355,7 +2225,6 @@ GameObject:
   m_Component:
   - component: {fileID: 230979315}
   - component: {fileID: 230979319}
-  - component: {fileID: 230979318}
   - component: {fileID: 230979317}
   - component: {fileID: 230979316}
   m_Layer: 6
@@ -2448,18 +2317,6 @@ PolygonCollider2D:
       - {x: -1.0339453, y: 0.024234474}
       - {x: -1.0318391, y: 0.6007589}
   m_UseDelaunayMesh: 0
---- !u!114 &230979318
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 230979314}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &230979319
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -2580,7 +2437,6 @@ GameObject:
   m_Component:
   - component: {fileID: 262125838}
   - component: {fileID: 262125842}
-  - component: {fileID: 262125841}
   - component: {fileID: 262125840}
   - component: {fileID: 262125839}
   m_Layer: 6
@@ -2676,18 +2532,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &262125841
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 262125837}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &262125842
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -2873,7 +2717,6 @@ GameObject:
   m_Component:
   - component: {fileID: 309975950}
   - component: {fileID: 309975954}
-  - component: {fileID: 309975953}
   - component: {fileID: 309975952}
   - component: {fileID: 309975951}
   m_Layer: 6
@@ -2969,18 +2812,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &309975953
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 309975949}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &309975954
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -3120,7 +2951,6 @@ GameObject:
   m_Component:
   - component: {fileID: 329484738}
   - component: {fileID: 329484743}
-  - component: {fileID: 329484742}
   - component: {fileID: 329484741}
   - component: {fileID: 329484740}
   - component: {fileID: 329484739}
@@ -3227,18 +3057,6 @@ PolygonCollider2D:
       - {x: -0.305874, y: -0.5718552}
       - {x: -0.30570084, y: 0.38405812}
   m_UseDelaunayMesh: 0
---- !u!114 &329484742
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 329484737}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &329484743
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -3359,7 +3177,6 @@ GameObject:
   m_Component:
   - component: {fileID: 364340382}
   - component: {fileID: 364340387}
-  - component: {fileID: 364340386}
   - component: {fileID: 364340385}
   - component: {fileID: 364340384}
   - component: {fileID: 364340383}
@@ -3468,18 +3285,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &364340386
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 364340381}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &364340387
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -3554,7 +3359,6 @@ GameObject:
   m_Component:
   - component: {fileID: 365957907}
   - component: {fileID: 365957911}
-  - component: {fileID: 365957910}
   - component: {fileID: 365957909}
   - component: {fileID: 365957908}
   m_Layer: 6
@@ -3650,18 +3454,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &365957910
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 365957906}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &365957911
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -3736,7 +3528,6 @@ GameObject:
   m_Component:
   - component: {fileID: 376491763}
   - component: {fileID: 376491768}
-  - component: {fileID: 376491767}
   - component: {fileID: 376491766}
   - component: {fileID: 376491765}
   - component: {fileID: 376491764}
@@ -3845,18 +3636,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &376491767
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 376491762}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &376491768
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -4023,7 +3802,6 @@ GameObject:
   m_Component:
   - component: {fileID: 392336606}
   - component: {fileID: 392336611}
-  - component: {fileID: 392336610}
   - component: {fileID: 392336609}
   - component: {fileID: 392336608}
   - component: {fileID: 392336607}
@@ -4130,18 +3908,6 @@ PolygonCollider2D:
       - {x: -0.305874, y: -0.5718552}
       - {x: -0.30570084, y: 0.38405812}
   m_UseDelaunayMesh: 0
---- !u!114 &392336610
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 392336605}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &392336611
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -4216,7 +3982,6 @@ GameObject:
   m_Component:
   - component: {fileID: 429044097}
   - component: {fileID: 429044102}
-  - component: {fileID: 429044101}
   - component: {fileID: 429044100}
   - component: {fileID: 429044099}
   - component: {fileID: 429044098}
@@ -4323,18 +4088,6 @@ PolygonCollider2D:
       - {x: -0.305874, y: -0.5718552}
       - {x: -0.30570084, y: 0.38405812}
   m_UseDelaunayMesh: 0
---- !u!114 &429044101
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 429044096}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &429044102
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -4458,7 +4211,6 @@ GameObject:
   m_Component:
   - component: {fileID: 472162248}
   - component: {fileID: 472162253}
-  - component: {fileID: 472162252}
   - component: {fileID: 472162251}
   - component: {fileID: 472162250}
   - component: {fileID: 472162249}
@@ -4570,18 +4322,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &472162252
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 472162247}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &472162253
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -4702,7 +4442,6 @@ GameObject:
   m_Component:
   - component: {fileID: 531054984}
   - component: {fileID: 531054988}
-  - component: {fileID: 531054987}
   - component: {fileID: 531054986}
   - component: {fileID: 531054985}
   m_Layer: 6
@@ -4795,18 +4534,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &531054987
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 531054983}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &531054988
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -4881,7 +4608,6 @@ GameObject:
   m_Component:
   - component: {fileID: 605456951}
   - component: {fileID: 605456956}
-  - component: {fileID: 605456955}
   - component: {fileID: 605456954}
   - component: {fileID: 605456953}
   - component: {fileID: 605456952}
@@ -4988,18 +4714,6 @@ PolygonCollider2D:
       - {x: -0.6326338, y: -0.026690656}
       - {x: 0.0004638298, y: 0.61685723}
   m_UseDelaunayMesh: 0
---- !u!114 &605456955
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 605456950}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &605456956
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -5139,7 +4853,6 @@ GameObject:
   m_Component:
   - component: {fileID: 639776395}
   - component: {fileID: 639776399}
-  - component: {fileID: 639776398}
   - component: {fileID: 639776397}
   - component: {fileID: 639776396}
   m_Layer: 6
@@ -5230,18 +4943,6 @@ PolygonCollider2D:
       - {x: -0.6326338, y: -0.026690656}
       - {x: 0.0004638298, y: 0.61685723}
   m_UseDelaunayMesh: 0
---- !u!114 &639776398
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 639776394}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &639776399
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -5316,7 +5017,6 @@ GameObject:
   m_Component:
   - component: {fileID: 642588939}
   - component: {fileID: 642588943}
-  - component: {fileID: 642588942}
   - component: {fileID: 642588941}
   - component: {fileID: 642588940}
   m_Layer: 6
@@ -5409,18 +5109,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &642588942
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 642588938}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &642588943
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -5495,7 +5183,6 @@ GameObject:
   m_Component:
   - component: {fileID: 642647010}
   - component: {fileID: 642647014}
-  - component: {fileID: 642647013}
   - component: {fileID: 642647012}
   - component: {fileID: 642647011}
   m_Layer: 6
@@ -5586,18 +5273,6 @@ PolygonCollider2D:
       - {x: -0.66126364, y: -0.08290885}
       - {x: -0.0012382397, y: 0.5782079}
   m_UseDelaunayMesh: 0
---- !u!114 &642647013
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 642647009}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &642647014
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -5672,7 +5347,6 @@ GameObject:
   m_Component:
   - component: {fileID: 693175537}
   - component: {fileID: 693175542}
-  - component: {fileID: 693175541}
   - component: {fileID: 693175540}
   - component: {fileID: 693175539}
   - component: {fileID: 693175538}
@@ -5784,18 +5458,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &693175541
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 693175536}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &693175542
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -5962,7 +5624,6 @@ GameObject:
   m_Component:
   - component: {fileID: 764526903}
   - component: {fileID: 764526908}
-  - component: {fileID: 764526907}
   - component: {fileID: 764526906}
   - component: {fileID: 764526905}
   - component: {fileID: 764526904}
@@ -6071,18 +5732,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &764526907
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 764526902}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &764526908
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -6157,7 +5806,6 @@ GameObject:
   m_Component:
   - component: {fileID: 803275083}
   - component: {fileID: 803275088}
-  - component: {fileID: 803275087}
   - component: {fileID: 803275086}
   - component: {fileID: 803275085}
   - component: {fileID: 803275084}
@@ -6267,18 +5915,6 @@ PolygonCollider2D:
       - {x: -1.0385289, y: 0.58353114}
       - {x: -1.0303926, y: 0.6021928}
   m_UseDelaunayMesh: 0
---- !u!114 &803275087
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 803275082}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &803275088
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -6978,7 +6614,6 @@ GameObject:
   m_Component:
   - component: {fileID: 981945715}
   - component: {fileID: 981945719}
-  - component: {fileID: 981945718}
   - component: {fileID: 981945717}
   - component: {fileID: 981945716}
   m_Layer: 6
@@ -7071,18 +6706,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &981945718
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 981945714}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &981945719
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -7157,7 +6780,6 @@ GameObject:
   m_Component:
   - component: {fileID: 990677104}
   - component: {fileID: 990677108}
-  - component: {fileID: 990677107}
   - component: {fileID: 990677106}
   - component: {fileID: 990677105}
   m_Layer: 6
@@ -7253,18 +6875,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &990677107
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 990677103}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &990677108
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -7339,7 +6949,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1028436599}
   - component: {fileID: 1028436603}
-  - component: {fileID: 1028436602}
   - component: {fileID: 1028436601}
   - component: {fileID: 1028436600}
   m_Layer: 6
@@ -7430,18 +7039,6 @@ PolygonCollider2D:
       - {x: -0.305874, y: -0.5718552}
       - {x: -0.30570084, y: 0.38405812}
   m_UseDelaunayMesh: 0
---- !u!114 &1028436602
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1028436598}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1028436603
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -7516,7 +7113,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1039366670}
   - component: {fileID: 1039366675}
-  - component: {fileID: 1039366674}
   - component: {fileID: 1039366673}
   - component: {fileID: 1039366672}
   - component: {fileID: 1039366671}
@@ -7628,18 +7224,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &1039366674
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1039366669}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1039366675
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -7805,7 +7389,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1082185512}
   - component: {fileID: 1082185516}
-  - component: {fileID: 1082185515}
   - component: {fileID: 1082185514}
   - component: {fileID: 1082185513}
   m_Layer: 6
@@ -7898,18 +7481,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &1082185515
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1082185511}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1082185516
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -7984,7 +7555,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1105571949}
   - component: {fileID: 1105571953}
-  - component: {fileID: 1105571952}
   - component: {fileID: 1105571951}
   - component: {fileID: 1105571950}
   m_Layer: 6
@@ -8075,18 +7645,6 @@ PolygonCollider2D:
       - {x: -0.305874, y: -0.5718552}
       - {x: -0.30570084, y: 0.38405812}
   m_UseDelaunayMesh: 0
---- !u!114 &1105571952
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1105571948}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1105571953
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -8161,7 +7719,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1115246254}
   - component: {fileID: 1115246258}
-  - component: {fileID: 1115246257}
   - component: {fileID: 1115246256}
   - component: {fileID: 1115246255}
   m_Layer: 6
@@ -8255,18 +7812,6 @@ PolygonCollider2D:
       - {x: -1.0385289, y: 0.58353114}
       - {x: -1.0309329, y: 0.60168445}
   m_UseDelaunayMesh: 0
---- !u!114 &1115246257
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1115246253}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1115246258
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -8341,7 +7886,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1126424937}
   - component: {fileID: 1126424942}
-  - component: {fileID: 1126424941}
   - component: {fileID: 1126424940}
   - component: {fileID: 1126424939}
   - component: {fileID: 1126424938}
@@ -8448,18 +7992,6 @@ PolygonCollider2D:
       - {x: -0.305874, y: -0.5718552}
       - {x: -0.30570084, y: 0.38405812}
   m_UseDelaunayMesh: 0
---- !u!114 &1126424941
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1126424936}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1126424942
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -8672,7 +8204,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1171343852}
   - component: {fileID: 1171343857}
-  - component: {fileID: 1171343856}
   - component: {fileID: 1171343855}
   - component: {fileID: 1171343854}
   - component: {fileID: 1171343853}
@@ -8781,18 +8312,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &1171343856
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1171343851}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1171343857
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -8867,7 +8386,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1201701896}
   - component: {fileID: 1201701900}
-  - component: {fileID: 1201701899}
   - component: {fileID: 1201701898}
   - component: {fileID: 1201701897}
   m_Layer: 6
@@ -8960,18 +8478,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &1201701899
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1201701895}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1201701900
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -9046,7 +8552,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1226605923}
   - component: {fileID: 1226605928}
-  - component: {fileID: 1226605927}
   - component: {fileID: 1226605926}
   - component: {fileID: 1226605925}
   - component: {fileID: 1226605924}
@@ -9158,18 +8663,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &1226605927
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1226605922}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1226605928
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -9244,7 +8737,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1237581795}
   - component: {fileID: 1237581800}
-  - component: {fileID: 1237581799}
   - component: {fileID: 1237581798}
   - component: {fileID: 1237581797}
   - component: {fileID: 1237581796}
@@ -9353,18 +8845,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &1237581799
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1237581794}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1237581800
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -9485,7 +8965,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1301398403}
   - component: {fileID: 1301398407}
-  - component: {fileID: 1301398406}
   - component: {fileID: 1301398405}
   - component: {fileID: 1301398404}
   m_Layer: 6
@@ -9581,18 +9060,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &1301398406
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1301398402}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1301398407
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -9667,7 +9134,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1318124532}
   - component: {fileID: 1318124537}
-  - component: {fileID: 1318124536}
   - component: {fileID: 1318124535}
   - component: {fileID: 1318124534}
   - component: {fileID: 1318124533}
@@ -9779,18 +9245,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &1318124536
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1318124531}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1318124537
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -9911,7 +9365,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1370674525}
   - component: {fileID: 1370674529}
-  - component: {fileID: 1370674528}
   - component: {fileID: 1370674527}
   - component: {fileID: 1370674526}
   m_Layer: 6
@@ -10002,18 +9455,6 @@ PolygonCollider2D:
       - {x: -0.305874, y: -0.5718552}
       - {x: -0.30570084, y: 0.38405812}
   m_UseDelaunayMesh: 0
---- !u!114 &1370674528
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1370674524}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1370674529
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -10088,7 +9529,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1386514919}
   - component: {fileID: 1386514923}
-  - component: {fileID: 1386514922}
   - component: {fileID: 1386514921}
   - component: {fileID: 1386514920}
   m_Layer: 6
@@ -10184,18 +9624,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &1386514922
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1386514918}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1386514923
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -10362,7 +9790,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1439041790}
   - component: {fileID: 1439041795}
-  - component: {fileID: 1439041794}
   - component: {fileID: 1439041793}
   - component: {fileID: 1439041792}
   - component: {fileID: 1439041791}
@@ -10471,18 +9898,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &1439041794
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1439041789}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1439041795
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -10557,7 +9972,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1444831226}
   - component: {fileID: 1444831230}
-  - component: {fileID: 1444831229}
   - component: {fileID: 1444831228}
   - component: {fileID: 1444831227}
   m_Layer: 6
@@ -10653,18 +10067,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &1444831229
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1444831225}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1444831230
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -10785,7 +10187,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1462013300}
   - component: {fileID: 1462013304}
-  - component: {fileID: 1462013303}
   - component: {fileID: 1462013302}
   - component: {fileID: 1462013301}
   m_Layer: 6
@@ -10879,18 +10280,6 @@ PolygonCollider2D:
       - {x: -1.0385289, y: 0.58353114}
       - {x: -1.0303926, y: 0.6021928}
   m_UseDelaunayMesh: 0
---- !u!114 &1462013303
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1462013299}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1462013304
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -10965,7 +10354,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1476120030}
   - component: {fileID: 1476120035}
-  - component: {fileID: 1476120034}
   - component: {fileID: 1476120033}
   - component: {fileID: 1476120032}
   - component: {fileID: 1476120031}
@@ -11074,18 +10462,6 @@ PolygonCollider2D:
       - {x: -1.0339453, y: 0.024234474}
       - {x: -1.0315511, y: 0.6010635}
   m_UseDelaunayMesh: 0
---- !u!114 &1476120034
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1476120029}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1476120035
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -11160,7 +10536,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1527004971}
   - component: {fileID: 1527004975}
-  - component: {fileID: 1527004974}
   - component: {fileID: 1527004973}
   - component: {fileID: 1527004972}
   m_Layer: 6
@@ -11253,18 +10628,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &1527004974
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1527004970}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1527004975
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -11339,7 +10702,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1528290480}
   - component: {fileID: 1528290485}
-  - component: {fileID: 1528290484}
   - component: {fileID: 1528290483}
   - component: {fileID: 1528290482}
   - component: {fileID: 1528290481}
@@ -11449,18 +10811,6 @@ PolygonCollider2D:
       - {x: -1.0385289, y: 0.58353114}
       - {x: -1.0307245, y: 0.60188407}
   m_UseDelaunayMesh: 0
---- !u!114 &1528290484
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1528290479}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1528290485
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -11535,7 +10885,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1582672037}
   - component: {fileID: 1582672042}
-  - component: {fileID: 1582672041}
   - component: {fileID: 1582672040}
   - component: {fileID: 1582672039}
   - component: {fileID: 1582672038}
@@ -11647,18 +10996,6 @@ PolygonCollider2D:
       - {x: -0.3820364, y: 0.83754563}
       - {x: -0.36414242, y: 0.84534526}
   m_UseDelaunayMesh: 0
---- !u!114 &1582672041
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1582672036}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1582672042
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -11733,7 +11070,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1616768074}
   - component: {fileID: 1616768078}
-  - component: {fileID: 1616768077}
   - component: {fileID: 1616768076}
   - component: {fileID: 1616768075}
   m_Layer: 6
@@ -11824,18 +11160,6 @@ PolygonCollider2D:
       - {x: -0.6326338, y: -0.026690656}
       - {x: 0.0004638298, y: 0.61685723}
   m_UseDelaunayMesh: 0
---- !u!114 &1616768077
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1616768073}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1616768078
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -11910,7 +11234,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1648380799}
   - component: {fileID: 1648380804}
-  - component: {fileID: 1648380803}
   - component: {fileID: 1648380802}
   - component: {fileID: 1648380801}
   - component: {fileID: 1648380800}
@@ -12019,18 +11342,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &1648380803
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1648380798}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1648380804
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -12105,7 +11416,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1695418745}
   - component: {fileID: 1695418749}
-  - component: {fileID: 1695418748}
   - component: {fileID: 1695418747}
   - component: {fileID: 1695418746}
   m_Layer: 6
@@ -12198,18 +11508,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &1695418748
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1695418744}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1695418749
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -12284,7 +11582,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1709129638}
   - component: {fileID: 1709129643}
-  - component: {fileID: 1709129642}
   - component: {fileID: 1709129641}
   - component: {fileID: 1709129640}
   - component: {fileID: 1709129639}
@@ -12396,18 +11693,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &1709129642
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1709129637}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1709129643
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -12482,7 +11767,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1733744596}
   - component: {fileID: 1733744601}
-  - component: {fileID: 1733744600}
   - component: {fileID: 1733744599}
   - component: {fileID: 1733744598}
   - component: {fileID: 1733744597}
@@ -12589,18 +11873,6 @@ PolygonCollider2D:
       - {x: -0.66126364, y: -0.08290885}
       - {x: -0.0012382397, y: 0.5782079}
   m_UseDelaunayMesh: 0
---- !u!114 &1733744600
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1733744595}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1733744601
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -12675,7 +11947,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1744144689}
   - component: {fileID: 1744144693}
-  - component: {fileID: 1744144692}
   - component: {fileID: 1744144691}
   - component: {fileID: 1744144690}
   m_Layer: 6
@@ -12771,18 +12042,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &1744144692
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1744144688}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1744144693
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -12903,7 +12162,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1819607620}
   - component: {fileID: 1819607624}
-  - component: {fileID: 1819607623}
   - component: {fileID: 1819607622}
   - component: {fileID: 1819607621}
   m_Layer: 6
@@ -12994,18 +12252,6 @@ PolygonCollider2D:
       - {x: -0.305874, y: -0.5718552}
       - {x: -0.30570084, y: 0.38405812}
   m_UseDelaunayMesh: 0
---- !u!114 &1819607623
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1819607619}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1819607624
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -13172,7 +12418,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1863957855}
   - component: {fileID: 1863957860}
-  - component: {fileID: 1863957859}
   - component: {fileID: 1863957858}
   - component: {fileID: 1863957857}
   - component: {fileID: 1863957856}
@@ -13284,18 +12529,6 @@ PolygonCollider2D:
       - {x: -0.7368526, y: -0.2282475}
       - {x: -0.72904325, y: 0.10213164}
   m_UseDelaunayMesh: 0
---- !u!114 &1863957859
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1863957854}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1863957860
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -13508,7 +12741,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1944187386}
   - component: {fileID: 1944187390}
-  - component: {fileID: 1944187389}
   - component: {fileID: 1944187388}
   - component: {fileID: 1944187387}
   m_Layer: 6
@@ -13602,18 +12834,6 @@ PolygonCollider2D:
       - {x: -1.0385289, y: 0.58353114}
       - {x: -1.0309274, y: 0.60168964}
   m_UseDelaunayMesh: 0
---- !u!114 &1944187389
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1944187385}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1944187390
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -13688,7 +12908,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1958122875}
   - component: {fileID: 1958122880}
-  - component: {fileID: 1958122879}
   - component: {fileID: 1958122878}
   - component: {fileID: 1958122877}
   - component: {fileID: 1958122876}
@@ -13798,18 +13017,6 @@ PolygonCollider2D:
       - {x: -1.0385289, y: 0.58353114}
       - {x: -1.0311273, y: 0.6014937}
   m_UseDelaunayMesh: 0
---- !u!114 &1958122879
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1958122874}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1958122880
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -13884,7 +13091,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1963814490}
   - component: {fileID: 1963814494}
-  - component: {fileID: 1963814493}
   - component: {fileID: 1963814492}
   - component: {fileID: 1963814491}
   m_Layer: 6
@@ -13975,18 +13181,6 @@ PolygonCollider2D:
       - {x: -0.6326338, y: -0.026690656}
       - {x: 0.0004638298, y: 0.61685723}
   m_UseDelaunayMesh: 0
---- !u!114 &1963814493
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1963814489}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1963814494
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -14107,7 +13301,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1974927196}
   - component: {fileID: 1974927200}
-  - component: {fileID: 1974927199}
   - component: {fileID: 1974927198}
   - component: {fileID: 1974927197}
   m_Layer: 6
@@ -14203,18 +13396,6 @@ PolygonCollider2D:
       - {x: -0.3820364, y: 0.83754563}
       - {x: -0.36414242, y: 0.84534526}
   m_UseDelaunayMesh: 0
---- !u!114 &1974927199
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1974927195}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1974927200
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -14289,7 +13470,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1987843856}
   - component: {fileID: 1987843860}
-  - component: {fileID: 1987843859}
   - component: {fileID: 1987843858}
   - component: {fileID: 1987843857}
   m_Layer: 6
@@ -14383,18 +13563,6 @@ PolygonCollider2D:
       - {x: -1.0385289, y: 0.58353114}
       - {x: -1.0309869, y: 0.6016318}
   m_UseDelaunayMesh: 0
---- !u!114 &1987843859
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1987843855}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &1987843860
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -14607,7 +13775,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2071661909}
   - component: {fileID: 2071661914}
-  - component: {fileID: 2071661913}
   - component: {fileID: 2071661912}
   - component: {fileID: 2071661911}
   - component: {fileID: 2071661910}
@@ -14716,18 +13883,6 @@ PolygonCollider2D:
       - {x: -1.3689327, y: -0.91085345}
       - {x: -1.3655548, y: 0.8909402}
   m_UseDelaunayMesh: 0
---- !u!114 &2071661913
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2071661908}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &2071661914
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0
@@ -14848,7 +14003,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2094755287}
   - component: {fileID: 2094755292}
-  - component: {fileID: 2094755291}
   - component: {fileID: 2094755290}
   - component: {fileID: 2094755289}
   - component: {fileID: 2094755288}
@@ -14958,18 +14112,6 @@ PolygonCollider2D:
       - {x: -1.0385289, y: 0.58353114}
       - {x: -1.0309869, y: 0.6016318}
   m_UseDelaunayMesh: 0
---- !u!114 &2094755291
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2094755286}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90539df1cd5704abcb25fec9f3f5f84b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1971053207 &2094755292
 SpriteShapeRenderer:
   m_ObjectHideFlags: 0

@@ -60,7 +60,9 @@ namespace UI
         public Vector2Int portraitReferenceResolution = new(600, 600);
         public Vector2Int landscapeReferenceResolution = new(1024, 600);
 
-        public static UIManager Instance => _instance ??= FindAnyObjectByType<UIManager>();
+        public static UIManager Current { get; private set; }
+
+        public static UIManager Instance => !_instance ? _instance = FindAnyObjectByType<UIManager>() : _instance;
 
         public VisualElement RootElement { get; private set; }
 
@@ -77,6 +79,7 @@ namespace UI
             RootElement.style.position = Position.Absolute;
 
             _instance = this;
+            Current = this;
 
             ApplyResolution();
 
@@ -93,7 +96,7 @@ namespace UI
                     if (result.ImportedSkinCount > 0)
                     {
                         ThemeManager.Load();
-                        if (ThemeApplier.Instance != null)
+                        if (ThemeApplier.Instance)
                             ThemeApplier.Instance.LoadTheme();
                     }
 
@@ -161,7 +164,7 @@ namespace UI
 
         public void ShowPackageImportLoadingScreen()
         {
-            if (packageImportLoadingPrefab != null)
+            if (packageImportLoadingPrefab)
             {
                 packageImportLoadingManager = Instantiate(packageImportLoadingPrefab, transform);
             }

@@ -112,9 +112,14 @@ namespace Game.Notes
             }
         }
 
-        private bool SensorContained(Segment segment, string sensorId)
+        private static bool SensorContained(Segment segment, string sensorId)
         {
-            return segment.sensors.Any(x => x.sensor == sensorId);
+            var sensors = segment.sensors;
+            for (var i = 0; i < sensors.Length; i++)
+                if (sensors[i].sensor == sensorId)
+                    return true;
+
+            return false;
         }
 
         protected override int GenerateSlideArrowObjects()

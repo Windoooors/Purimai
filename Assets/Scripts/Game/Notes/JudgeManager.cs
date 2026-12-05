@@ -31,32 +31,35 @@ namespace Game.Notes
 
         private void OnTap(object sender, TouchEventArgs e)
         {
-            _tapJudgeActions.ForEach(x =>
+            var currentTime = ChartPlayer.Instance.TimeInMilliseconds;
+            for (var i = 0; i < _tapJudgeActions.Count; i++)
             {
-                if (x.Enabled && ChartPlayer.Instance.TimeInMilliseconds >= x.EnableTiming &&
-                    ChartPlayer.Instance.TimeInMilliseconds <= x.DisableTiming)
+                var x = _tapJudgeActions[i];
+                if (x.Enabled && currentTime >= x.EnableTiming && currentTime <= x.DisableTiming)
                     x.Callback(sender, e);
-            });
+            }
         }
 
         private void OnLeave(object sender, TouchEventArgs e)
         {
-            _leaveJudgeActions.ForEach(x =>
+            var currentTime = ChartPlayer.Instance.TimeInMilliseconds;
+            for (var i = 0; i < _leaveJudgeActions.Count; i++)
             {
-                if (x.Enabled && ChartPlayer.Instance.TimeInMilliseconds >= x.EnableTiming &&
-                    ChartPlayer.Instance.TimeInMilliseconds <= x.DisableTiming)
+                var x = _leaveJudgeActions[i];
+                if (x.Enabled && currentTime >= x.EnableTiming && currentTime <= x.DisableTiming)
                     x.Callback(sender, e);
-            });
+            }
         }
 
         private void OnHold(object sender, TouchEventArgs e)
         {
-            _holdJudgeActions.ForEach(x =>
+            var currentTime = ChartPlayer.Instance.TimeInMilliseconds;
+            for (var i = 0; i < _holdJudgeActions.Count; i++)
             {
-                if (x.Enabled && ChartPlayer.Instance.TimeInMilliseconds >= x.EnableTiming &&
-                    ChartPlayer.Instance.TimeInMilliseconds <= x.DisableTiming)
+                var x = _holdJudgeActions[i];
+                if (x.Enabled && currentTime >= x.EnableTiming && currentTime <= x.DisableTiming)
                     x.Callback(sender, e);
-            });
+            }
         }
 
         public void RegisterTap(int enableTiming, int disableTiming, Action<object, TouchEventArgs> callback,

@@ -20,6 +20,8 @@ namespace UI.LevelSelection
         private VisualElement _categoryPanel;
         private VisualElement _controlPanel;
         private CategoryData[] _data;
+        private UQueryState<TemplateContainer> _itemContainersQuery;
+        private bool _itemContainersQueryInitialized;
 
         private int _lastSelectedIndex;
 
@@ -28,7 +30,7 @@ namespace UI.LevelSelection
         private SnapScrollManipulator _snapManipulator;
 
         public static CategoryListManager Instance =>
-            _instance == null
+            !_instance
                 ? FindObjectsByType<CategoryListManager>(FindObjectsInactive.Include, FindObjectsSortMode.None)[^1]
                 : _instance;
 
@@ -46,7 +48,7 @@ namespace UI.LevelSelection
 
         private void Update()
         {
-            _categoryList?.Query<TemplateContainer>().ForEach(SetSingleItemStyle);
+            SetStyle();
         }
 
         private void OnDestroy()
@@ -68,16 +70,27 @@ namespace UI.LevelSelection
             _categoryPanel = _controlPanel.Q<VisualElement>("category-panel");
 
             _categoryList = _categoryPanel.Q<ListView>("category-list");
+            _itemContainersQuery = _categoryList.Query<TemplateContainer>().Build();
+            _itemContainersQueryInitialized = true;
 
             _scrollView = _categoryList.Q<ScrollView>();
 
             _categoryList.fixedItemHeight = 44;
 
-            _categoryList.makeItem = () => itemTemplate.Instantiate();
+            _categoryList.makeItem = () =>
+            {
+                var element = itemTemplate.Instantiate();
+                element.userData = new CategoryItemUserData
+                {
+                    NameLabel = element.Q<VisualElement>("category-item").Q<Label>("category-name-label")
+                };
+                return element;
+            };
             _categoryList.bindItem = (element, index) =>
             {
-                element.Q<VisualElement>("category-item").Q<Label>("category-name-label").text =
-                    _data[index].CategoryNameEntryString;
+                var userData = (CategoryItemUserData)element.userData;
+                userData.NameLabel.text = _data[index].CategoryNameEntryString;
+                userData.LastRelativeY = float.NaN;
 
                 SetSingleItemStyle(element);
                 element.style.display = DisplayStyle.Flex;
@@ -85,14 +98,16 @@ namespace UI.LevelSelection
 
             _categoryList.unbindItem = (element, _) =>
             {
-                element.Q<VisualElement>("category-item").Q<Label>("category-name-label").text = "";
+                if (element.userData is CategoryItemUserData userData)
+                {
+                    userData.NameLabel.text = "";
+                    userData.LastRelativeY = float.NaN;
+                }
+
                 element.style.display = DisplayStyle.None;
             };
 
-            _scrollView.verticalScroller.valueChanged += _ =>
-            {
-                _categoryList.Query<TemplateContainer>().ForEach(SetSingleItemStyle);
-            };
+            _scrollView.verticalScroller.valueChanged += _ => { SetStyle(); };
 
             _snapManipulator = new SnapScrollManipulator(44, 162);
 
@@ -152,11 +167,34 @@ namespace UI.LevelSelection
             _lastSelectedIndex = _categoryList.selectedIndex;
         }
 
+        private void SetStyle()
+        {
+            if (!_itemContainersQueryInitialized)
+                return;
+
+            foreach (var item in _itemContainersQuery)
+                SetSingleItemStyle(item);
+        }
+
         private void SetSingleItemStyle(VisualElement item)
         {
             var relativeY = item.layout.y - _scrollView.verticalScroller.value;
+            if (item.userData is CategoryItemUserData userData)
+            {
+                if (relativeY.Equals(userData.LastRelativeY))
+                    return;
+
+                userData.LastRelativeY = relativeY;
+            }
+
             var distance = Mathf.Abs(relativeY - 162);
             item.style.opacity = Mathf.Clamp01(1 - distance / 115);
+        }
+
+        private sealed class CategoryItemUserData
+        {
+            public float LastRelativeY = float.NaN;
+            public Label NameLabel;
         }
 
         public class ChangeCategoryEventArgs : EventArgs

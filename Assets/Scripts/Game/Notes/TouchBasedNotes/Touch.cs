@@ -38,7 +38,12 @@ namespace Game.Notes.TouchBasedNotes
 
         private float GetTouchGroupJudgedProportion()
         {
-            return touchGroup.Count(x => x.headJudged) / (float)touchGroup.Count;
+            var count = 0;
+            for (var i = 0; i < touchGroup.Count; i++)
+                if (touchGroup[i].headJudged)
+                    count++;
+
+            return count / (float)touchGroup.Count;
         }
 
         protected override void LateStart()
@@ -60,8 +65,8 @@ namespace Game.Notes.TouchBasedNotes
                 overlapIndicatingBorder.color = new Color(1, 1, 1, 1);
 
                 overlapIndicatingBorder.sprite = TouchBorderInformation.isEach
-                    ? NoteGenerator.Instance.touchOverlapBorderSprites[1]
-                    : NoteGenerator.Instance.touchOverlapBorderSprites[0];
+                    ? NoteGenerator.touchOverlapBorderSprites[1]
+                    : NoteGenerator.touchOverlapBorderSprites[0];
             }
 
             if (LargeTouchBorderInformation.isOverlapped)
@@ -69,8 +74,8 @@ namespace Game.Notes.TouchBasedNotes
                 overlapLargeIndicatingBorder.color = new Color(1, 1, 1, 1);
 
                 overlapLargeIndicatingBorder.sprite = LargeTouchBorderInformation.isEach
-                    ? NoteGenerator.Instance.touchOverlapBorderSprites[3]
-                    : NoteGenerator.Instance.touchOverlapBorderSprites[2];
+                    ? NoteGenerator.touchOverlapBorderSprites[3]
+                    : NoteGenerator.touchOverlapBorderSprites[2];
             }
         }
 
@@ -93,13 +98,14 @@ namespace Game.Notes.TouchBasedNotes
 
             if (headJudged)
             {
-                enabled = false;
+                DisableManualUpdate();
                 return;
             }
 
             if (!_touchTransform.Shown)
             {
-                NoteContentRoot.SetActive(false);
+                if (NoteContentRoot.activeSelf)
+                    NoteContentRoot.SetActive(false);
                 return;
             }
 
@@ -148,7 +154,7 @@ namespace Game.Notes.TouchBasedNotes
 
             if (currentPosition < startEmergingTiming - 100 ||
                 currentPosition > timing + ChartPlayer.Instance.touchJudgeSettings.lateGoodTiming + 200 ||
-                (indexInLane - 1 >= 0 && !NoteGenerator.Instance.TouchLanes[sensorId][indexInLane - 1].headJudged))
+                (indexInLane - 1 >= 0 && !NoteGenerator.TouchLanes[sensorId][indexInLane - 1].headJudged))
             {
                 result.Shown = false;
                 return;
@@ -201,9 +207,7 @@ namespace Game.Notes.TouchBasedNotes
             if (e.SensorId != sensorId)
                 return;
 
-            var noteGenerator = NoteGenerator.Instance;
-
-            if (indexInLane != 0 && !noteGenerator.TouchLanes[sensorId][indexInLane - 1].headJudged)
+            if (indexInLane != 0 && !NoteGenerator.TouchLanes[sensorId][indexInLane - 1].headJudged)
                 return;
 
             var deltaTiming = timing - ChartPlayer.Instance.TimeInMilliseconds + ChartPlayer.Instance.judgeDelay;
@@ -239,14 +243,15 @@ namespace Game.Notes.TouchBasedNotes
             {
                 _judgedByTouchGroup = true;
 
-                touchGroup.ForEach(x =>
+                for (var i = 0; i < touchGroup.Count; i++)
                 {
-                    if (x == this)
-                        return;
+                    var x = touchGroup[i];
+                    if (ReferenceEquals(x, this))
+                        continue;
 
                     x._judgedByTouchGroup = true;
-                    x.Judge(sender, new TouchEventArgs(x.sensorId));
-                });
+                    x.Judge(sender, TouchEventArgs.Get(x.sensorId));
+                }
             }
         }
 

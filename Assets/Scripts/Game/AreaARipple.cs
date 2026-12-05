@@ -7,6 +7,7 @@ namespace Game
 {
     public class AreaARipple : MonoBehaviour
     {
+        private static readonly string[] LaneSensorIds = { "A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8" };
         public static readonly List<AreaARipple> AreaARipples = new();
         public string sensorId;
 
@@ -30,6 +31,29 @@ namespace Game
             }
         }
 
+        private void OnDestroy()
+        {
+            SimulatedSensor.OnTap -= Show;
+        }
+
+        public static void CancelByLane(int lane)
+        {
+            if (lane < 1 || lane > LaneSensorIds.Length)
+                return;
+
+            CancelBySensorId(LaneSensorIds[lane - 1]);
+        }
+
+        public static void CancelBySensorId(string targetSensorId)
+        {
+            for (var i = 0; i < AreaARipples.Count; i++)
+                if (AreaARipples[i].sensorId == targetSensorId)
+                {
+                    AreaARipples[i].CancelAnimation();
+                    return;
+                }
+        }
+
         public void CancelAnimation()
         {
             _handler.Stop();
@@ -38,7 +62,7 @@ namespace Game
         private void Show(object sender, TouchEventArgs e)
         {
             if (e.SensorId == sensorId)
-                _handler.Show("ShowRipple");
+                _handler.Show(TapJudgeDisplayHandler.ShowRippleHash);
         }
     }
 }

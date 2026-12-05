@@ -86,7 +86,7 @@ namespace Game
 
         private int _slideOrder;
 
-        public static NoteGenerator Instance => _instance == null
+        public static NoteGenerator Instance => !_instance
             ? FindObjectsByType<NoteGenerator>(FindObjectsInactive.Include, FindObjectsSortMode.None)[^1]
             : _instance;
 
@@ -294,7 +294,7 @@ namespace Game
 
                 var sensor = TouchPoint.TouchPoints.FirstOrDefault(x => x.sensorName == touchHold.Sensor);
 
-                if (sensor != null)
+                if (sensor)
                     touchHoldInstance.transform.position = sensor.transform.position;
 
                 touchHoldInstance.SetOrder(order--);
@@ -345,7 +345,7 @@ namespace Game
 
                 var sensor = TouchPoint.TouchPoints.FirstOrDefault(x => x.sensorName == touch.Sensor);
 
-                if (sensor != null)
+                if (sensor)
                     touchObjectInstance.transform.position = sensor.transform.position;
 
                 touchObjectInstance.SetOrder(order);
@@ -635,7 +635,7 @@ namespace Game
                 individualSlideInstance.transform.position = Vector3.zero;
 
                 normalSlide.individualSlides.Add(individualSlideInstance);
-                individualSlideInstance?.transform.SetParent(normalSlide.transform);
+                individualSlideInstance.transform.SetParent(normalSlide.transform);
                 individualSlideInstance.parentNormalSlide = normalSlide;
             }
         }

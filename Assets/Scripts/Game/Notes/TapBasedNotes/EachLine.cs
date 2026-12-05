@@ -20,19 +20,21 @@ namespace Game.Notes.TapBasedNotes
             {
                 _haveShown = true;
 
-                NoteContentRoot.SetActive(true);
+                if (!NoteContentRoot.activeSelf)
+                    NoteContentRoot.SetActive(true);
             }
             else
             {
                 if (_haveShown)
-                    enabled = false;
+                    DisableManualUpdate();
 
-                NoteContentRoot.SetActive(false);
+                if (NoteContentRoot.activeSelf)
+                    NoteContentRoot.SetActive(false);
                 return;
             }
 
-            transform.localScale = (NoteGenerator.Instance.originCircleScale +
-                                    (1 - NoteGenerator.Instance.originCircleScale) *
+            transform.localScale = (NoteGenerator.originCircleScale +
+                                    (1 - NoteGenerator.originCircleScale) *
                                     _tapOrLineTransform.PositionInLane)
                                    * Vector3.one;
         }

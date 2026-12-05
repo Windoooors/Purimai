@@ -32,7 +32,7 @@ namespace EditorScript
         {
             base.OnInspectorGUI();
             var mono = target as MonoBehaviour;
-            if (mono == null) return;
+            if (!mono) return;
 
             var methods = mono.GetType()
                 .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static)
@@ -56,7 +56,7 @@ namespace EditorScript
                 foreach (var targetObj in targets)
                 {
                     var mono = targetObj as MonoBehaviour;
-                    if (mono == null) continue;
+                    if (!mono) continue;
 
                     var val = methodInfo.Invoke(mono, new object[] { });
                     if (val is IEnumerator coroutine)

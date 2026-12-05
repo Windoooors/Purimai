@@ -65,9 +65,12 @@ namespace Game
 
         private void Update()
         {
+            if (!_holdingSoundPlaying || _holdingSoundPausing)
+                return;
+
             var sound = _audioHandlers["touch_hold"];
 
-            if (_holdingSoundPlaying && !sound.IsPlaying && !_holdingSoundPausing)
+            if (!sound.IsPlaying)
                 ResetAndPlayTouchHoldSound();
         }
 

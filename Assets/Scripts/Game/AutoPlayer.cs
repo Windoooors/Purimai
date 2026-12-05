@@ -134,13 +134,13 @@ namespace Game
                 switch (key.ManipulateType)
                 {
                     case AutoPlayKeyFrame.Type.PressDown:
-                        SimulatedSensor.OnTap?.Invoke(this, new TouchEventArgs(key.SensorId));
+                        SimulatedSensor.OnTap?.Invoke(this, TouchEventArgs.Get(key.SensorId));
                         break;
                     case AutoPlayKeyFrame.Type.PressUp:
-                        SimulatedSensor.OnLeave?.Invoke(this, new TouchEventArgs(key.SensorId));
+                        SimulatedSensor.OnLeave?.Invoke(this, TouchEventArgs.Get(key.SensorId));
                         break;
                     case AutoPlayKeyFrame.Type.Hold:
-                        SimulatedSensor.OnHold?.Invoke(this, new TouchEventArgs(key.SensorId));
+                        SimulatedSensor.OnHold?.Invoke(this, TouchEventArgs.Get(key.SensorId));
                         break;
                     case AutoPlayKeyFrame.Type.HoldStart:
                         _holdingSensor.Add(key.SensorId);
@@ -155,7 +155,7 @@ namespace Game
                 if (_keyIndex >= _keyFrames.Length) break;
             }
 
-            foreach (var sensorId in _holdingSensor) SimulatedSensor.OnHold?.Invoke(this, new TouchEventArgs(sensorId));
+            foreach (var sensorId in _holdingSensor) SimulatedSensor.OnHold?.Invoke(this, TouchEventArgs.Get(sensorId));
         }
 
         private IEnumerator AddKeyFrames()

@@ -6,6 +6,8 @@ namespace Game.Notes.TapBasedNotes
 {
     public class Tap : TapBasedNote
     {
+        private static readonly int IntensityPropertyId = Shader.PropertyToID("_Intensity");
+
         public bool isStarHead;
         public bool isNoSpinningStarHead;
         public bool isBreak;
@@ -19,6 +21,7 @@ namespace Game.Notes.TapBasedNotes
         public Transform exTransform;
 
         private MaterialPropertyBlock _breakTapMaterialPropertyBlock;
+        private NoteEffectPhasingManager _phasingManager;
 
         private JudgeManager.JudgeAction _judgeAction;
 
@@ -33,13 +36,14 @@ namespace Game.Notes.TapBasedNotes
 
             if (headJudged)
             {
-                enabled = false;
+                DisableManualUpdate();
                 return;
             }
 
             if (!_tapOrLineTransform.Shown)
             {
-                NoteContentRoot.SetActive(false);
+                if (NoteContentRoot.activeSelf)
+                    NoteContentRoot.SetActive(false);
                 return;
             }
 
@@ -88,8 +92,8 @@ namespace Game.Notes.TapBasedNotes
                 exSpriteRenderer.color = new Color(exSpriteRenderer.color.r, exSpriteRenderer.color.g,
                     exSpriteRenderer.color.b, color.a);
 
-            lineTransform.localScale = (NoteGenerator.Instance.originCircleScale +
-                                        (1 - NoteGenerator.Instance.originCircleScale) *
+            lineTransform.localScale = (NoteGenerator.originCircleScale +
+                                        (1 - NoteGenerator.originCircleScale) *
                                         _tapOrLineTransform.PositionInLane)
                                        * Vector3.one;
 
@@ -106,11 +110,14 @@ namespace Game.Notes.TapBasedNotes
         protected override void LateStart()
         {
             if (isBreak)
+            {
                 _breakTapMaterialPropertyBlock = new MaterialPropertyBlock();
+                _phasingManager = NoteEffectPhasingManager.Instance;
+            }
 
             transform.position = Vector3.zero;
             tapTransform.localScale = Vector3.zero;
-            tapTransform.position *= NoteGenerator.Instance.originCircleScale;
+            tapTransform.position *= NoteGenerator.originCircleScale;
             tapSpriteRenderer.color = new Color(1, 1, 1, 0);
 
             if (isBreak)
@@ -138,24 +145,18 @@ namespace Game.Notes.TapBasedNotes
 
         private void UpdateBreakGlowingEffect()
         {
-            _breakTapMaterialPropertyBlock.SetFloat(Shader.PropertyToID("_Intensity"),
-                NoteEffectPhasingManager.Instance.TapBreakGlowingPhase);
+            _breakTapMaterialPropertyBlock.SetFloat(IntensityPropertyId,
+                _phasingManager.TapBreakGlowingPhase);
 
             tapSpriteRenderer.SetPropertyBlock(_breakTapMaterialPropertyBlock);
         }
 
         private void Judge(object sender, TouchEventArgs e)
         {
-            var parsed = int.TryParse(e.SensorId.Replace("A", ""), out var touchedLane);
-            if (!parsed)
+            if (!TryParseAreaALane(e.SensorId, out var touchedLane) || touchedLane != lane)
                 return;
 
-            if (touchedLane != lane)
-                return;
-
-            var noteGenerator = NoteGenerator.Instance;
-
-            if (indexInLane != 0 && !noteGenerator.LaneList[lane - 1][indexInLane - 1].headJudged)
+            if (indexInLane != 0 && !NoteGenerator.LaneList[lane - 1][indexInLane - 1].headJudged)
                 return;
 
             var deltaTiming = timing - ChartPlayer.Instance.TimeInMilliseconds + ChartPlayer.Instance.judgeDelay;

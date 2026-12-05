@@ -22,8 +22,10 @@ namespace UI.LevelSelection
 
         private bool _resourceLoaded;
 
+        public static LevelLoader Current { get; private set; }
+
         public static LevelLoader Instance =>
-            _instance == null
+            !_instance
                 ? FindObjectsByType<LevelLoader>(FindObjectsInactive.Include, FindObjectsSortMode.None)[^1]
                 : _instance;
 
@@ -32,6 +34,7 @@ namespace UI.LevelSelection
         private void Awake()
         {
             _instance = this;
+            Current = this;
 
             Initialize();
         }
