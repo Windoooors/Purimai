@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Platform;
 
 namespace UI.Settings
 {
@@ -14,6 +15,17 @@ namespace UI.Settings
 
         public static SettingsCategory[] Settings =
         {
+            new()
+            {
+                Identifier = "general",
+                Items = new List<SettingsItem>
+                {
+                    new(LanguageService.SettingIdentifier, 0, new[] { "auto", "en", "zh_hans" }, true, false)
+                    {
+                        OnValueChanged = _ => LanguageService.ApplyFromSettings(true)
+                    }
+                }
+            },
             new()
             {
                 Identifier = "song_list",
@@ -233,6 +245,26 @@ namespace UI.Settings
                     }, false, true, false)
                 }
             }
+#if UNITY_OPENHARMONY
+            ,
+            new()
+            {
+                Identifier = "privacy",
+                Items = new List<SettingsItem>
+                {
+                    new("privacy_statement", new ButtonValueSet
+                    {
+                        OnClick = PrivacyService.OpenPrivacyStatement,
+                        ButtonTextLocalizationEntry = "settings.open"
+                    }),
+                    new("revoke_privacy_consent", new ButtonValueSet
+                    {
+                        OnClick = PrivacyService.ConfirmAndRevokeConsent,
+                        ButtonTextLocalizationEntry = "settings.revoke"
+                    })
+                }
+            }
+#endif
         };
     }
 
@@ -242,11 +274,13 @@ namespace UI.Settings
 
     public class TitleItem : ItemBase
     {
+        public readonly string LocalizationKey;
         public readonly string Title;
 
-        public TitleItem(string title)
+        public TitleItem(string title, string localizationKey = null)
         {
             Title = title;
+            LocalizationKey = localizationKey;
         }
     }
 
@@ -258,6 +292,7 @@ namespace UI.Settings
 
         public readonly bool ShowInSettingsUi = true;
         public readonly ValueSet ValueSet;
+        public Action<int> OnValueChanged;
 
         public SettingsItem(string identifier, int defaultValue, string[] availableValues,
             bool managedValueLocalization = true, bool numberBased = true, bool showInSettingsUi = true)

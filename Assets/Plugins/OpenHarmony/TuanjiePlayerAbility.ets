@@ -1,7 +1,18 @@
 import window from '@ohos.window';
-import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
+import promptAction from '@ohos.promptAction';
+import { AbilityConstant, common, OpenLinkOptions, UIAbility, Want } from '@kit.AbilityKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo, fileUri } from '@kit.CoreFileKit';
-import { SetToGlobalThis, Tuanjie, TuanjiePlayer, TuanjieLog } from 'tuanjieLib';
+import { i18n } from '@kit.LocalizationKit';
+import { privacyManager } from '@kit.StoreKit';
+import {
+  REGISTER_GLOBAL_CALL_OBJECT,
+  UNREGISTER_GLOBAL_CALL_OBJECT,
+  SetToGlobalThis,
+  Tuanjie,
+  TuanjiePlayer,
+  TuanjieLog
+} from 'tuanjieLib';
 //import { launchAcceleration } from '@kit.GraphicsAccelerateKit';
 
 interface PendingImportRecord {
@@ -11,23 +22,196 @@ interface PendingImportRecord {
   wantType: string;
 }
 
+const PRIVACY_BRIDGE_NAME: string = 'PrivacyBridge';
+const LOCALIZATION_BRIDGE_NAME: string = 'LocalizationBridge';
+
+class LocalizationBridge {
+  private context: common.UIAbilityContext;
+
+  constructor(context: common.UIAbilityContext) {
+    this.context = context;
+  }
+
+  getSystemLanguage(): string {
+    try {
+      const lang: string = i18n.System.getSystemLanguage();
+      if (lang && lang.length > 0) {
+        return lang;
+      }
+    } catch (err) {
+      const error = err as BusinessError;
+      TuanjieLog.warn(`[Localization] getSystemLanguage failed (${error.code}): ${error.message}`);
+    }
+
+    const configLang: string = this.context.config?.language ?? '';
+    if (configLang.length > 0) {
+      return configLang;
+    }
+
+    return '';
+  }
+}
+
+class PrivacyBridge {
+  private context: common.UIAbilityContext;
+  private windowStage: window.WindowStage | null = null;
+
+  constructor(context: common.UIAbilityContext) {
+    this.context = context;
+  }
+
+  setWindowStage(windowStage: window.WindowStage | null): void {
+    this.windowStage = windowStage;
+  }
+
+  getPrivacyStatementUrl(fallbackUrl: string): string {
+    if (!canIUse('SystemCapability.AppGalleryService.PrivacyManager')) {
+      return fallbackUrl;
+    }
+
+    try {
+      const info: privacyManager.AppPrivacyMgmtInfo = privacyManager.getAppPrivacyMgmtInfo();
+      const links: privacyManager.AppPrivacyLink[] = info.privacyInfo;
+      for (let i = 0; i < links.length; i++) {
+        if (links[i].type === privacyManager.AppPrivacyLinkType.PRIVACY_STATEMENT_LINK && links[i].url.length > 0) {
+          return links[i].url;
+        }
+      }
+    } catch (err) {
+      const error = err as BusinessError;
+      TuanjieLog.warn(`[Privacy] getAppPrivacyMgmtInfo fallback (${error.code}): ${error.message}`);
+    }
+
+    return fallbackUrl;
+  }
+
+  openPrivacyStatement(fallbackUrl: string): void {
+    const targetUrl = this.getPrivacyStatementUrl(fallbackUrl);
+    if (targetUrl.length === 0) {
+      return;
+    }
+
+    const options: OpenLinkOptions = { appLinkingOnly: false };
+    this.context.openLink(targetUrl, options).catch(() => {
+      const browserWant: Want = {
+        action: 'ohos.want.action.viewData',
+        entities: ['entity.system.browsable'],
+        uri: targetUrl
+      };
+      this.context.startAbility(browserWant).catch((err: BusinessError) => {
+        TuanjieLog.error(`[Privacy] Failed to open privacy statement (${err.code}): ${err.message}`);
+      });
+    });
+  }
+
+  isPrivacyAgreed(): boolean {
+    if (!canIUse('SystemCapability.AppGalleryService.PrivacyManager')) {
+      return true;
+    }
+
+    try {
+      const results: privacyManager.AppPrivacyResult[] = privacyManager.getAppPrivacyResult();
+      for (let i = 0; i < results.length; i++) {
+        if (results[i].result !== privacyManager.AppPrivacyResultType.FULL_MODE_AGREED) {
+          return false;
+        }
+      }
+      return results.length > 0;
+    } catch (err) {
+      const error = err as BusinessError;
+      TuanjieLog.warn(`[Privacy] getAppPrivacyResult failed (${error.code}): ${error.message}`);
+      return true;
+    }
+  }
+
+  requestPrivacyConsent(): void {
+    if (!canIUse('SystemCapability.AppGalleryService.PrivacyManager')) {
+      return;
+    }
+
+    try {
+      privacyManager.requestAppPrivacyConsent(this.context).catch((err: BusinessError) => {
+        TuanjieLog.error(`[Privacy] requestAppPrivacyConsent failed (${err.code}): ${err.message}`);
+      });
+    } catch (err) {
+      const error = err as BusinessError;
+      TuanjieLog.error(`[Privacy] requestAppPrivacyConsent exception (${error.code}): ${error.message}`);
+    }
+  }
+
+  confirmAndRevokeConsent(title: string, message: string, cancelText: string, confirmText: string): void {
+    if (this.windowStage === null) {
+      this.revokeConsentAndExit();
+      return;
+    }
+
+    try {
+      const uiContext = this.windowStage.getMainWindowSync().getUIContext();
+      const dialogOptions: promptAction.ShowDialogOptions = {
+        title: title,
+        message: message,
+        buttons: [
+          { text: cancelText, color: '#666666' },
+          { text: confirmText, color: '#E84026' }
+        ]
+      };
+      uiContext.getPromptAction().showDialog(dialogOptions).then((res: promptAction.ShowDialogSuccessResponse) => {
+        if (res.index === 1) {
+          this.revokeConsentAndExit();
+        }
+      }).catch((err: BusinessError) => {
+        TuanjieLog.error(`[Privacy] showDialog failed (${err.code}): ${err.message}`);
+      });
+    } catch (err) {
+      const error = err as BusinessError;
+      TuanjieLog.error(`[Privacy] Failed to present dialog (${error.code}): ${error.message}`);
+    }
+  }
+
+  private revokeConsentAndExit(): void {
+    if (canIUse('SystemCapability.AppGalleryService.PrivacyManager')) {
+      try {
+        privacyManager.disableService();
+      } catch (err) {
+        const error = err as BusinessError;
+        TuanjieLog.error(`[Privacy] disableService failed (${error.code}): ${error.message}`);
+      }
+    }
+
+    this.context.terminateSelf().catch((err: BusinessError) => {
+      TuanjieLog.error(`[Privacy] terminateSelf failed (${err.code}): ${err.message}`);
+    });
+  }
+}
+
 export default class TuanjiePlayerAbility extends UIAbility {
   private defaultPageUri: string = 'pages/Index';
   private tuanjiePlayer: TuanjiePlayer = TuanjiePlayer.getInstance();
+  private privacyBridge: PrivacyBridge | null = null;
+  private localizationBridge: LocalizationBridge | null = null;
   private importSeq: number = 0;
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     this.setConfig();
     this.registerHmsAbility();
+    this.privacyBridge = new PrivacyBridge(this.context);
+    REGISTER_GLOBAL_CALL_OBJECT(PRIVACY_BRIDGE_NAME, this.privacyBridge);
+    this.localizationBridge = new LocalizationBridge(this.context);
+    REGISTER_GLOBAL_CALL_OBJECT(LOCALIZATION_BRIDGE_NAME, this.localizationBridge);
     this.tuanjiePlayer.onCreate(this.context, want, launchParam);
     this.handleIncomingWant(want);
   }
 
   onDestroy(): void {
+    UNREGISTER_GLOBAL_CALL_OBJECT(LOCALIZATION_BRIDGE_NAME);
+    this.localizationBridge = null;
+    UNREGISTER_GLOBAL_CALL_OBJECT(PRIVACY_BRIDGE_NAME);
+    this.privacyBridge = null;
     this.tuanjiePlayer.onDestroy();
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
+    this.privacyBridge?.setWindowStage(windowStage);
     windowStage.loadContent(this.defaultPageUri, (err: ESObject, data: ESObject) => {
       if (err.code) {
         TuanjieLog.error('Failed to load the content. Cause: %{public}s', JSON.stringify(err) ?? '');
@@ -43,6 +227,7 @@ export default class TuanjiePlayerAbility extends UIAbility {
   }
 
   onWindowStageDestroy(): void {
+    this.privacyBridge?.setWindowStage(null);
     this.tuanjiePlayer.onWindowStageDestroy();
   }
 

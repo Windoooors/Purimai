@@ -9,7 +9,7 @@ PlayerSettings:
   hmiUseInternalProfiler: 0
   AndroidFilterTouchesWhenObscured: 0
   AndroidEnableSustainedPerformanceMode: 0
-  defaultScreenOrientation: 3
+  defaultScreenOrientation: 4
   targetDevice: 2
   useOnDemandResources: 0
   accelerometerFrequency: 60
@@ -63,8 +63,8 @@ PlayerSettings:
   iosShowActivityIndicatorOnLoading: -1
   androidShowActivityIndicatorOnLoading: -1
   iosUseCustomAppBackgroundBehavior: 0
-  allowedAutorotateToPortrait: 1
-  allowedAutorotateToPortraitUpsideDown: 1
+  allowedAutorotateToPortrait: 0
+  allowedAutorotateToPortraitUpsideDown: 0
   allowedAutorotateToLandscapeRight: 1
   allowedAutorotateToLandscapeLeft: 1
   useOSAutorotation: 1
@@ -1349,12 +1349,12 @@ PlayerSettings:
   openHarmonySplashScreen: {fileID: 0}
   openHarmonySplashScreenScale: 0
   OpenHarmonyTargetArchitectures: 2
-  openHarmonyClientID: 
-  openHarmonyAppID: 
+  openHarmonyClientID: 6917623201201783843
+  openHarmonyAppID: 6917623201201783843
   openHarmonyDeviceTypes: 7
   openHarmonyAppIconTypes: 1
   openHarmonySupportWindowModes: 1
-  OpenHarmonyBundleVersionCode: 2
+  OpenHarmonyBundleVersionCode: 5
   forceOpenHarmonyInternetPermission: 0
   forceOpenHarmonySDCardPermission: 0
   openHarmonyUseLowAccuracyLocation: 0
@@ -1368,8 +1368,8 @@ PlayerSettings:
   OpenHarmonyCertificate: /Users/setchin/.dev_eco/purimai.cer
   OpenHarmonyCompatibleSdkVersionName: 5.0.2(14)
   OpenHarmonyUseCustomKeystore: 1
-  OpenHarmonyUseCustomModuleJsonFive: 0
-  OpenHarmonyUseCustomTuanjiePlayerAbility: 0
+  OpenHarmonyUseCustomModuleJsonFive: 1
+  OpenHarmonyUseCustomTuanjiePlayerAbility: 1
   apiCompatibilityLevel: 6
   weixinMiniGameMemorySize: 32
   weixinMiniGameExceptionSupport: 1

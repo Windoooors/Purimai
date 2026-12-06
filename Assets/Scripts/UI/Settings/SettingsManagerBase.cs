@@ -22,7 +22,19 @@ namespace UI.Settings
         {
             listView.fixedItemHeight = itemHeight;
 
-            listView.makeItem += () => itemTreeAsset.Instantiate();
+            listView.makeItem += () =>
+            {
+                var itemElement = itemTreeAsset.Instantiate();
+                itemElement.RegisterCallback<DetachFromPanelEvent>(_ =>
+                {
+                    if (itemElement.userData is ItemUserData detachedUserData)
+                    {
+                        detachedUserData.LocalizedString?.Clear();
+                        detachedUserData.DescriptionLocalizedString?.Clear();
+                    }
+                });
+                return itemElement;
+            };
 
             listView.pickingMode = PickingMode.Ignore;
 
@@ -73,8 +85,10 @@ namespace UI.Settings
                     };
 
                     itemTitleLocalizedString.RefreshString();
+                    itemDescriptionLocalizedString.RefreshString();
 
                     userData.LocalizedString = itemTitleLocalizedString;
+                    userData.DescriptionLocalizedString = itemDescriptionLocalizedString;
 
                     VisualElement valuePanel = null;
 
@@ -129,17 +143,33 @@ namespace UI.Settings
                 else if (itemBaseData is TitleItem titleItem)
                 {
                     var title = elementRoot.Q<Label>("item-title");
-                    title.text = titleItem.Title;
                     title.RemoveFromClassList("title-label");
                     title.AddToClassList("category-title-label");
 
                     elementRoot.Q<Label>("item-description").text = "";
+
+                    if (!string.IsNullOrEmpty(titleItem.LocalizationKey))
+                    {
+                        var categoryTitleLocalizedString =
+                            new LocalizedString(LocalizationTableName, titleItem.LocalizationKey);
+                        categoryTitleLocalizedString.StringChanged += value => { title.text = value; };
+                        categoryTitleLocalizedString.RefreshString();
+                        userData.LocalizedString = categoryTitleLocalizedString;
+                    }
+                    else
+                    {
+                        title.text = titleItem.Title;
+                    }
+
+                    element.userData = userData;
                 }
             };
 
             listView.unbindItem += (element, i) =>
             {
-                var userData = (ItemUserData)element.userData;
+                var userData = element.userData as ItemUserData;
+                if (userData == null)
+                    return;
 
                 var itemBaseData = items[i];
 
@@ -168,7 +198,12 @@ namespace UI.Settings
 
                     var elementRoot = element.Q<VisualElement>("settings-item");
                     elementRoot.Remove(userData.ValuePanel);
-                    userData.LocalizedString.Clear();
+                    userData.LocalizedString?.Clear();
+                    userData.DescriptionLocalizedString?.Clear();
+                }
+                else if (itemBaseData is TitleItem)
+                {
+                    userData.LocalizedString?.Clear();
                 }
             };
 
@@ -177,6 +212,7 @@ namespace UI.Settings
 
         private class ItemUserData
         {
+            public LocalizedString DescriptionLocalizedString;
             public LocalizedString LocalizedString;
 
             public Manipulator ValueManipulator;

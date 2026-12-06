@@ -17,6 +17,14 @@
       {
         "name": "partialUpdateStrictCheck",
         "value": "warn"
+      },
+      {
+        "name": "client_id",
+        "value": "6917623201201783843"
+      },
+      {
+        "name": "app_id",
+        "value": "6917623201201783843"
       }
     ],
     "deliveryWithInstall": true,

@@ -1,5 +1,5 @@
 %YAML 1.1
-%TAG !u! tag:unity3d.com,2011:
+%TAG !u! tag:yousandi.cn,2023:
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -316,6 +316,58 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 98878729508347904
     m_Localized: "\u70DF\u82B1\u6548\u679C\u97F3\u91CF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581155155566592
+    m_Localized: "\u9690\u79C1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581238450249728
+    m_Localized: "\u9690\u79C1\u58F0\u660E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581291575304192
+    m_Localized: "\u64A4\u56DE\u9690\u79C1\u540C\u610F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581363016884224
+    m_Localized: "\u64A4\u56DE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581402942464000
+    m_Localized: "\u64A4\u56DE\u9690\u79C1\u540C\u610F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581480113463296
+    m_Localized: "\u64A4\u56DE\u540C\u610F\u540E\u5C06\u9000\u51FA\u5E94\u7528\uFF0C\u4E0B\u6B21\u542F\u52A8\u65F6\u9700\u91CD\u65B0\u9605\u8BFB\u5E76\u540C\u610F\u9690\u79C1\u58F0\u660E\u3002\u662F\u5426\u7EE7\u7EED\uFF1F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581558131712000
+    m_Localized: "\u53D6\u6D88"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581604554268672
+    m_Localized: "\u64A4\u56DE\u5E76\u9000\u51FA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582100048384000
+    m_Localized: "\u901A\u7528"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582150514249728
+    m_Localized: "\u8BED\u8A00"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582201118527488
+    m_Localized: "\u8DDF\u968F\u7CFB\u7EDF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582251450175488
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582301916041216
+    m_Localized: "\u7B80\u4F53\u4E2D\u6587"
     m_Metadata:
       m_Items: []
   references:

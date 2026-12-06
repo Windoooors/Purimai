@@ -1,5 +1,5 @@
 %YAML 1.1
-%TAG !u! tag:unity3d.com,2011:
+%TAG !u! tag:yousandi.cn,2023:
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -309,6 +309,58 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 98878729508347904
     m_Key: settings.volume.touch_fireworks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581155155566592
+    m_Key: settings.privacy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581238450249728
+    m_Key: settings.privacy_statement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581291575304192
+    m_Key: settings.revoke_privacy_consent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581363016884224
+    m_Key: settings.revoke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581402942464000
+    m_Key: settings.revoke_privacy_consent.confirm_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581480113463296
+    m_Key: settings.revoke_privacy_consent.confirm_message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581558131712000
+    m_Key: settings.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581604554268672
+    m_Key: settings.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582100048384000
+    m_Key: settings.general
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582150514249728
+    m_Key: settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582201118527488
+    m_Key: settings.language.auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582251450175488
+    m_Key: settings.language.en
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582301916041216
+    m_Key: settings.language.zh_hans
     m_Metadata:
       m_Items: []
   m_Metadata:

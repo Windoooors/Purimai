@@ -1,5 +1,5 @@
 %YAML 1.1
-%TAG !u! tag:unity3d.com,2011:
+%TAG !u! tag:yousandi.cn,2023:
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -152,6 +152,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58920993219928064
     m_Localized: "Touch \u97F3\u7B26\u6D41\u901F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101622765004513280
+    m_Localized: "\u67E5\u770B\u5E94\u7528\u9690\u79C1\u58F0\u660E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101622818821627904
+    m_Localized: "\u64A4\u56DE\u540C\u610F\u8BB0\u5F55\u5E76\u9000\u51FA\u5E94\u7528"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101623100012044288
+    m_Localized: "\u754C\u9762\u663E\u793A\u8BED\u8A00"
     m_Metadata:
       m_Items: []
   references:

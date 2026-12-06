@@ -14,6 +14,7 @@ namespace UI.Settings.Managers
         public static Action OnSettingsChanged;
 
         public VisualTreeAsset settingsTreeAsset;
+        private LocalizedString _functionTitleLocalizedString;
         private ListView _listView;
         private VisualElement _root;
 
@@ -33,6 +34,7 @@ namespace UI.Settings.Managers
 
         private void OnDestroy()
         {
+            _functionTitleLocalizedString?.Clear();
             UIManager.Instance.RootElement?.Remove(_settingsTree);
         }
 
@@ -51,9 +53,9 @@ namespace UI.Settings.Managers
             _root.Add(_settingsTree);
 
             var titleLabel = _settingsTree.Q<Label>("function-title-label");
-            var functionTitleLocalizedString = new LocalizedString("UI.Settings", "settings.title");
-
-            titleLabel.text = functionTitleLocalizedString.GetLocalizedString();
+            _functionTitleLocalizedString = new LocalizedString("UI.Settings", "settings.title");
+            _functionTitleLocalizedString.StringChanged += value => { titleLabel.text = value; };
+            _functionTitleLocalizedString.RefreshString();
 
             _listView = _settingsTree.Q("transparent-panel").Q<ListView>();
 
@@ -72,12 +74,7 @@ namespace UI.Settings.Managers
 
             foreach (var category in SettingsItems.Settings)
             {
-                var titleLocalizedString =
-                    new LocalizedString(LocalizationTableName, $"settings.{category.Identifier}");
-
-                var titleString = titleLocalizedString.GetLocalizedString();
-
-                itemList.Add(new TitleItem(titleString));
+                itemList.Add(new TitleItem(string.Empty, $"settings.{category.Identifier}"));
 
                 itemList.AddRange(category.Items);
             }

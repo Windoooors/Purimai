@@ -55,12 +55,22 @@ namespace UI.Settings
                 else if (_currentValue < successiveIntegerValueSet.ValueLowerLimit)
                     _currentValue = successiveIntegerValueSet.ValueLowerLimit;
             }
+            else if (_settingsItem.ValueSet is SeparatedValueSet separatedValueSet &&
+                     separatedValueSet.AvailableValues.Length > 0)
+            {
+                if (_currentValue >= separatedValueSet.AvailableValues.Length)
+                    _currentValue = separatedValueSet.AvailableValues.Length - 1;
+                else if (_currentValue < 0)
+                    _currentValue = 0;
+            }
 
             UpdateValueDisplay();
         }
 
         private void Add()
         {
+            var previousValue = _currentValue;
+
             switch (_settingsItem.ValueSet)
             {
                 case SeparatedValueSet separatedValueSet:
@@ -75,10 +85,15 @@ namespace UI.Settings
 
             SettingsPool.SetValue(_identifier, _currentValue);
             UpdateValueDisplay();
+
+            if (_currentValue != previousValue)
+                _settingsItem.OnValueChanged?.Invoke(_currentValue);
         }
 
         private void Sub()
         {
+            var previousValue = _currentValue;
+
             switch (_settingsItem.ValueSet)
             {
                 case SeparatedValueSet:
@@ -93,6 +108,9 @@ namespace UI.Settings
 
             SettingsPool.SetValue(_identifier, _currentValue);
             UpdateValueDisplay();
+
+            if (_currentValue != previousValue)
+                _settingsItem.OnValueChanged?.Invoke(_currentValue);
         }
 
         private void OnFrameUpdate()
@@ -199,6 +217,13 @@ namespace UI.Settings
             });
 
             _currentValue = SettingsPool.GetValue(_identifier);
+            if (_settingsItem.ValueSet is SeparatedValueSet separatedSet && separatedSet.AvailableValues.Length > 0)
+            {
+                if (_currentValue >= separatedSet.AvailableValues.Length)
+                    _currentValue = separatedSet.AvailableValues.Length - 1;
+                else if (_currentValue < 0)
+                    _currentValue = 0;
+            }
 
             UpdateValueDisplay();
 

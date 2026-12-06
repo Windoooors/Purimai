@@ -20,18 +20,30 @@ namespace UI.Settings
         {
             _button = target.Q<Button>("button");
 
-            _buttonTitleLocalizer = new LocalizedString(_tableName,
-                ((ButtonValueSet)_settingsItem.ValueSet).ButtonTextLocalizationEntry);
+            var valueSet = (ButtonValueSet)_settingsItem.ValueSet;
+            _buttonTitleLocalizer = new LocalizedString(_tableName, valueSet.ButtonTextLocalizationEntry);
 
-            _buttonTitleLocalizer.StringChanged += s => _button.text = s;
+            _buttonTitleLocalizer.StringChanged += OnTitleChanged;
             _buttonTitleLocalizer.RefreshString();
 
-            _button.clicked += ((ButtonValueSet)_settingsItem.ValueSet).OnClick;
+            _button.clicked += valueSet.OnClick;
         }
 
         protected override void UnregisterCallbacksFromTarget()
         {
-            _button.Clear();
+            var valueSet = (ButtonValueSet)_settingsItem.ValueSet;
+            _button.clicked -= valueSet.OnClick;
+
+            if (_buttonTitleLocalizer != null)
+            {
+                _buttonTitleLocalizer.StringChanged -= OnTitleChanged;
+                _buttonTitleLocalizer.Clear();
+            }
+        }
+
+        private void OnTitleChanged(string value)
+        {
+            _button.text = value;
         }
     }
 }

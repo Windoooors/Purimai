@@ -1,5 +1,5 @@
 %YAML 1.1
-%TAG !u! tag:unity3d.com,2011:
+%TAG !u! tag:yousandi.cn,2023:
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -318,6 +318,59 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 98878729508347904
     m_Localized: Firework SFX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581155155566592
+    m_Localized: Privacy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581238450249728
+    m_Localized: Privacy Statement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581291575304192
+    m_Localized: Revoke Privacy Consent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581363016884224
+    m_Localized: Revoke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581402942464000
+    m_Localized: Revoke Privacy Consent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581480113463296
+    m_Localized: Withdrawing consent will exit the application. You will need to
+      review and accept the privacy statement again on next launch. Continue?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581558131712000
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141581604554268672
+    m_Localized: Revoke & Exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582100048384000
+    m_Localized: General
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582150514249728
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582201118527488
+    m_Localized: Auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582251450175488
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141582301916041216
+    m_Localized: "\u7B80\u4F53\u4E2D\u6587"
     m_Metadata:
       m_Items: []
   references:
