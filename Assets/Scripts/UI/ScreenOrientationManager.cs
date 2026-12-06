@@ -2,6 +2,7 @@
 using System.Collections;
 #endif
 using System;
+using System.Collections;
 using UnityEngine;
 using Logger = Logging.Logger;
 
@@ -30,11 +31,19 @@ namespace UI
             if (Screen.orientation != _lastScreenOrientation)
             {
                 ScreenChanged?.Invoke();
+                StartCoroutine(WaitAndEmit());
                 if (_lastScreenOrientation is ScreenOrientation.LandscapeLeft or ScreenOrientation.LandscapeRight)
                     _lastLandscapeOrientation = _lastScreenOrientation;
             }
 
             _lastScreenOrientation = Screen.orientation;
+            return;
+
+            IEnumerator WaitAndEmit()
+            {
+                yield return new WaitForSeconds(1f);
+                ScreenChanged?.Invoke();
+            }
         }
 
         public void EnablePortrait()
