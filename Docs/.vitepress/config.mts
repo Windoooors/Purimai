@@ -3,6 +3,11 @@ import { zhThemeConfig } from './zh'
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
+  cleanUrls: true,
+  sitemap: {
+    hostname: 'https://purimai.setchin.com'
+  },
+
   lang: 'zh-CN',
   head: [['link', { rel: 'icon', href: '/assets/icons/icon.png' }]],
   title: 'Purimai',

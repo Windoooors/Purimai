@@ -7,7 +7,7 @@
 1. 前置要求：
     - 一台与设备处于同一局域网的电脑
     - 互联网连接
-2. 跟着 [AltStore](https://faq.altstore.io/) 在电脑上安装 AltServer，并在设备上设置好 AltStore
+2. 跟着 [AltStore Docs](https://faq.altstore.io/) 在电脑上安装 AltServer，并在设备上设置好 AltStore
 3. 从 [GitHub](https://github.com/Windoooors/Purimai/releases) 下载 Purimai 的 ipa 文件至设备 
 4. 在 AltStore 中打开并安装这个 ipa 文件
 ## Android
