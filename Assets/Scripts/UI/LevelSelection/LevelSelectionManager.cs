@@ -304,6 +304,12 @@ namespace UI.LevelSelection
 
             _settingsButton = root.Q<VisualElement>("control-panel").Q<Button>("settings-button");
             _settingsButton.clicked += UIManager.Instance.ShowSettingsPanel;
+            
+            var helpButton = root.Q<VisualElement>("control-panel").Q<Button>("help-button");
+            helpButton.clicked += () =>
+            {
+                Application.OpenURL("https://purimai.setchin.com");
+            };
 
             _refreshButton = root.Q<VisualElement>("control-panel").Q<Button>("refresh-button");
             _refreshButton.clicked += async () =>

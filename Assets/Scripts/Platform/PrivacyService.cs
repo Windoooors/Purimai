@@ -1,4 +1,5 @@
 using UI.Settings;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Localization;
 
@@ -8,11 +9,6 @@ namespace Platform
     {
         private const string FallbackPrivacyStatementUrl =
             "https://agreement-drcn.hispace.dbankcloud.cn/index.html?lang=zh&agreementId=2099011526416407296";
-
-#if UNITY_OPENHARMONY
-        private const string BridgeObjectName = "PrivacyBridge";
-        private const string SettingsTableName = "UI.Settings";
-#endif
 
         public static string GetPrivacyStatementUrl()
         {
@@ -74,7 +70,7 @@ namespace Platform
                 cancelText,
                 confirmText);
 #elif UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
+            EditorApplication.isPlaying = false;
 #endif
         }
 
@@ -83,6 +79,11 @@ namespace Platform
         {
             return new LocalizedString(SettingsTableName, entryKey).GetLocalizedString();
         }
+#endif
+
+#if UNITY_OPENHARMONY
+        private const string BridgeObjectName = "PrivacyBridge";
+        private const string SettingsTableName = "UI.Settings";
 #endif
     }
 }

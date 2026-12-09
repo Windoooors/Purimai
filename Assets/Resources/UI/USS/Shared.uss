@@ -48,3 +48,10 @@
     bottom: 0;
     right: 0;
 }
+
+.help-button {
+    transition-property: scale opacity left;
+    transition-duration: 0.2s 0.2s 0.5s;
+    transition-timing-function: ease ease ease-out-cubic;
+    transition-delay: 0s 0s 0s;
+}

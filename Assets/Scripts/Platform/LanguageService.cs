@@ -239,9 +239,7 @@ namespace Platform
                 var locale = locales[i];
                 if (locale != null &&
                     string.Equals(locale.Identifier.Code, code, StringComparison.OrdinalIgnoreCase))
-                {
                     return locale;
-                }
             }
 
             return null;
@@ -279,13 +277,11 @@ namespace Platform
             else
             {
                 for (var i = 0; i < selectors.Count; i++)
-                {
                     if (selectors[i] is SettingsLocaleSelector)
                     {
                         insertIndex = i + 1;
                         break;
                     }
-                }
             }
 
             if (!hasOpenHarmonySelector)

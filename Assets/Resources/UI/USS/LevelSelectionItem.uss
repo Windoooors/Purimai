@@ -90,6 +90,7 @@
 
 .confirm-entry .unity-collection-view__item {
     opacity: 0.2;
+    scale: 1 1;
 }
 
 .enable-transition .watermark {
@@ -109,10 +110,12 @@
 
 .confirm-entry .unity-collection-view__item:hover {
     background-color: rgba(255, 255, 255, 0);
+    scale: 1 1;
 }
 
 .confirm-entry .unity-collection-view__item--selected:hover {
     background-color: rgba(255, 255, 255, 0);
+    scale: 1 1;
 }
 
 .warning-label {

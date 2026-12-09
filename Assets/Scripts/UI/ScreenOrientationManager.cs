@@ -1,6 +1,4 @@
-#if UNITY_ANDROID || UNITY_OPENHARMONY
 using System.Collections;
-#endif
 using System;
 using UnityEngine;
 using Logger = Logging.Logger;

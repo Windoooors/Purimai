@@ -143,3 +143,8 @@ apdisk
 
 # Packages
 /Packages/System*
+
+# Docs
+/Docs/.vitepress/dist/
+/Docs/node_modules/
+/Docs/.vitepress/cache/
