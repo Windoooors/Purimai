@@ -22,18 +22,29 @@ namespace Game
 
         public static AudioHandlerBase Create(string filePath)
         {
+#if UNITY_OPENHARMONY
             return new UnityAudioHandler(filePath);
+#else
+            return new BassAudioHandler(filePath);
+#endif
         }
 
         public static AudioHandlerBase Create(byte[] data)
         {
+#if UNITY_OPENHARMONY
             return new UnityAudioHandler(data);
+#else
+            return new BassAudioHandler(data);
+#endif
         }
 
         public static void FreeGlobal()
         {
+#if UNITY_OPENHARMONY
             UnityAudioHandler.FreeGlobal();
-            //GlobalAudioMixer.Free();
+#else
+            GlobalAudioMixer.Free();
+#endif
         }
 
         public abstract void Play();

@@ -1,5 +1,7 @@
 ---
 layout: page
+title: 开发团队
+description: 了解 Purimai 舞萌模拟器的开发团队成员以及内置歌曲与谱面设计的特别鸣谢名单。
 ---
 
 <script setup>

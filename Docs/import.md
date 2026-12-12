@@ -1,3 +1,7 @@
+---
+description: Purimai 谱面与主题皮肤导入指南：详细介绍如何导入 .adx 与 .zip 格式舞萌谱面、.puriskin 主题皮肤、迁移转换 MajdataPlay 皮肤以及压缩包批量导入。
+---
+
 # 谱面和主题的导入
 Purimai 支持单独和批量地导入谱面和主题
 ## 谱面导入

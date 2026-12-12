@@ -11,6 +11,12 @@ export const zhThemeConfig: DefaultTheme.Config = {
   lastUpdated: {
     text: '最后更新于'
   },
+  notFound: {
+    title: '页面未找到',
+    quote: '抱歉，您访问的页面不存在或已被移动。',
+    linkLabel: '返回首页',
+    linkText: '返回首页'
+  },
   darkModeSwitchLabel: '主题',
   lightModeSwitchTitle: '切换到浅色模式',
   darkModeSwitchTitle: '切换到深色模式',

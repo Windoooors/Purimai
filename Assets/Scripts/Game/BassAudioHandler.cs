@@ -1,4 +1,4 @@
-/*
+#if !UNITY_OPENHARMONY
 using System;
 using ManagedBass;
 using ManagedBass.Mix;
@@ -8,6 +8,9 @@ namespace Game
 {
     public static class GlobalAudioMixer
     {
+        public const int SampleRate = 44100;
+        public const int Channels = 2;
+
         public static int MixerHandle { get; private set; }
 
         public static void Init()
@@ -17,11 +20,11 @@ namespace Game
             Bass.Configure(Configuration.UpdatePeriod, 5);
             Bass.Configure(Configuration.DeviceBufferLength, 8);
 
-            if (!Bass.Init(-1, 44100, DeviceInitFlags.Latency))
+            if (!Bass.Init(-1, SampleRate, DeviceInitFlags.Latency))
                 if (Bass.LastError != Errors.Already)
                     throw new Exception("BASS Init Failed");
 
-            MixerHandle = BassMix.CreateMixerStream(44100, 2, BassFlags.Default);
+            MixerHandle = BassMix.CreateMixerStream(SampleRate, Channels, BassFlags.Default);
             Bass.ChannelSetAttribute(MixerHandle, ChannelAttribute.Buffer, 0);
 
             Bass.ChannelPlay(MixerHandle);
@@ -55,17 +58,21 @@ namespace Game
         }
     }
 
-    public class BassHandler : AudioHandlerBase
+    public class BassAudioHandler : AudioHandlerBase
     {
         private const BassFlags MixerPauseFlag = BassFlags.MixerChanPause;
+        private const BassFlags MixerChannelFlags = BassFlags.Default | BassFlags.MixerChanNoRampin;
+
+        private long _delayAnchorPosition;
+        private bool _hasPendingDelay;
         private int _sourceStream;
 
-        public BassHandler(string filePath)
+        public BassAudioHandler(string filePath)
         {
             InitFromFile(filePath);
         }
 
-        public BassHandler(byte[] data)
+        public BassAudioHandler(byte[] data)
         {
             var tempFilePath = WriteTempAudioFile(data);
             InitFromFile(tempFilePath);
@@ -77,9 +84,18 @@ namespace Game
             {
                 if (IsDisposed || _sourceStream == 0) return false;
                 var inMixer = BassMix.ChannelGetMixer(_sourceStream) != 0;
-                var isPaused = ChannelHasFlag(_sourceStream, MixerPauseFlag);
+                if (!inMixer || ChannelHasFlag(_sourceStream, MixerPauseFlag))
+                    return false;
 
-                return inMixer && !isPaused && Bass.ChannelIsActive(_sourceStream) == PlaybackState.Playing;
+                if (_hasPendingDelay)
+                {
+                    if (Bass.ChannelGetPosition(_sourceStream) == _delayAnchorPosition)
+                        return false;
+
+                    _hasPendingDelay = false;
+                }
+
+                return Bass.ChannelIsActive(_sourceStream) == PlaybackState.Playing;
             }
         }
 
@@ -111,13 +127,65 @@ namespace Game
         {
             CheckDisposed();
 
+            if (_hasPendingDelay)
+            {
+                ReattachToMixer(false);
+                return;
+            }
+
             if (ChannelHasFlag(_sourceStream, MixerPauseFlag))
                 BassMix.ChannelRemoveFlag(_sourceStream, MixerPauseFlag);
+        }
+
+        public override void PlayDelayed(double delaySeconds)
+        {
+            CheckDisposed();
+
+            if (delaySeconds <= 0)
+            {
+                Play();
+                return;
+            }
+
+            var mixer = GlobalAudioMixer.MixerHandle;
+            var mixerInfo = Bass.ChannelGetInfo(mixer);
+            var sampleRate = mixerInfo.Frequency > 0 ? mixerInfo.Frequency : GlobalAudioMixer.SampleRate;
+            var channels = mixerInfo.Channels > 0 ? mixerInfo.Channels : GlobalAudioMixer.Channels;
+            var frameBytes = channels * ((mixerInfo.Flags & BassFlags.Float) != 0 ? sizeof(float) : sizeof(short));
+            var delayFrames = (long)Math.Round(delaySeconds * sampleRate);
+            var delayBytes = delayFrames * frameBytes;
+
+            if (delayBytes <= 0)
+            {
+                Play();
+                return;
+            }
+
+            _delayAnchorPosition = Bass.ChannelGetPosition(_sourceStream);
+            _hasPendingDelay = true;
+
+            Bass.ChannelLock(mixer, true);
+            try
+            {
+                BassMix.MixerRemoveChannel(_sourceStream);
+                BassMix.MixerAddChannel(mixer, _sourceStream, MixerChannelFlags, delayBytes, 0);
+            }
+            finally
+            {
+                Bass.ChannelLock(mixer, false);
+            }
         }
 
         public override void PlayOneShot()
         {
             CheckDisposed();
+
+            if (_hasPendingDelay)
+            {
+                Bass.ChannelSetPosition(_sourceStream, 0);
+                ReattachToMixer(false);
+                return;
+            }
 
             BassMix.ChannelSetPosition(_sourceStream, 0);
             Play();
@@ -126,6 +194,13 @@ namespace Game
         public override void Pause()
         {
             CheckDisposed();
+
+            if (_hasPendingDelay)
+            {
+                ReattachToMixer(true);
+                return;
+            }
+
             BassMix.ChannelAddFlag(_sourceStream, MixerPauseFlag);
         }
 
@@ -145,11 +220,15 @@ namespace Game
         public override void SetPosition(double seconds)
         {
             CheckDisposed();
-            Bass.ChannelSetPosition(_sourceStream, Bass.ChannelSeconds2Bytes(_sourceStream, seconds));
+            var bytePosition = Bass.ChannelSeconds2Bytes(_sourceStream, seconds);
+            Bass.ChannelSetPosition(_sourceStream, bytePosition);
+            if (_hasPendingDelay)
+                _delayAnchorPosition = Bass.ChannelGetPosition(_sourceStream);
         }
 
         protected override void DisposeCore(bool disposing)
         {
+            _hasPendingDelay = false;
             if (_sourceStream == 0) return;
 
             BassMix.MixerRemoveChannel(_sourceStream);
@@ -167,8 +246,27 @@ namespace Game
                 throw new Exception($"Loading Failed: {Bass.LastError}");
 
             BassMix.MixerAddChannel(GlobalAudioMixer.MixerHandle, _sourceStream,
-                BassFlags.Default | BassFlags.MixerChanNoRampin);
-            Pause();
+                MixerChannelFlags | MixerPauseFlag);
+        }
+
+        private void ReattachToMixer(bool paused)
+        {
+            _hasPendingDelay = false;
+            var mixer = GlobalAudioMixer.MixerHandle;
+            if (mixer == 0 || _sourceStream == 0)
+                return;
+
+            var flags = paused ? MixerChannelFlags | MixerPauseFlag : MixerChannelFlags;
+            Bass.ChannelLock(mixer, true);
+            try
+            {
+                BassMix.MixerRemoveChannel(_sourceStream);
+                BassMix.MixerAddChannel(mixer, _sourceStream, flags);
+            }
+            finally
+            {
+                Bass.ChannelLock(mixer, false);
+            }
         }
 
         private static bool ChannelHasFlag(int handle, BassFlags flag)
@@ -178,5 +276,4 @@ namespace Game
         }
     }
 }
-*/
-
+#endif

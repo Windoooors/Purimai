@@ -1,3 +1,7 @@
+---
+description: Purimai 官方下载与安装教程：涵盖 iOS（AltStore 自签安装 ipa）、Android（下载安装 apk）以及 HarmonyOS NEXT（华为应用市场 AppGallery）平台的安装步骤。
+---
+
 # 安装 Purimai
 
 ## iOS

@@ -17,7 +17,11 @@ namespace Game
 
         public static CueSoundPlayerBase Create()
         {
+#if UNITY_OPENHARMONY
             return new UnityAudioCueSoundPlayer();
+#else
+            return new BassCueSoundPlayer();
+#endif
         }
 
         public abstract void Initialize(int[] timeTableInMilliSeconds);

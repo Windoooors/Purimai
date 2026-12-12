@@ -17,17 +17,6 @@ namespace UI.Settings
         {
             new()
             {
-                Identifier = "general",
-                Items = new List<SettingsItem>
-                {
-                    new(LanguageService.SettingIdentifier, 0, new[] { "auto", "en", "zh_hans" }, true, false)
-                    {
-                        OnValueChanged = _ => LanguageService.ApplyFromSettings(true)
-                    }
-                }
-            },
-            new()
-            {
                 Identifier = "song_list",
                 Items = new List<SettingsItem>
                 {
@@ -188,6 +177,7 @@ namespace UI.Settings
                     })
                 }
             },
+#if UNITY_OPENHARMONY
             new()
             {
                 Identifier = "volume",
@@ -245,6 +235,65 @@ namespace UI.Settings
                     }, false, true, false)
                 }
             }
+#else
+            new()
+            {
+                Identifier = "volume",
+                Items = new List<SettingsItem>
+                {
+                    new("volume.song", 10, new[]
+                    {
+                        "0", "0.1", "0.2", "0.3", "0.4",
+                        "0.5", "0.6", "0.7", "0.8", "0.9", "1"
+                    }, false),
+                    new("volume.break", 0, new[]
+                    {
+                        "0", "0.1", "0.2", "0.3", "0.4",
+                        "0.5", "0.6", "0.7", "0.8", "0.9", "1"
+                    }, false),
+                    new("volume.tap", 0, new[]
+                    {
+                        "0", "0.1", "0.2", "0.3", "0.4",
+                        "0.5", "0.6", "0.7", "0.8", "0.9", "1"
+                    }, false),
+                    new("volume.ex", 0, new[]
+                    {
+                        "0", "0.1", "0.2", "0.3", "0.4",
+                        "0.5", "0.6", "0.7", "0.8", "0.9", "1"
+                    }, false),
+                    new("volume.slide", 0, new[]
+                    {
+                        "0", "0.1", "0.2", "0.3", "0.4",
+                        "0.5", "0.6", "0.7", "0.8", "0.9", "1"
+                    }, false),
+                    new("volume.cue_sound", 10, new[]
+                    {
+                        "0", "0.1", "0.2", "0.3", "0.4",
+                        "0.5", "0.6", "0.7", "0.8", "0.9", "1"
+                    }, false),
+                    new("volume.break_slide_launch", 0, new[]
+                    {
+                        "0", "0.1", "0.2", "0.3", "0.4",
+                        "0.5", "0.6", "0.7", "0.8", "0.9", "1"
+                    }, false),
+                    new("volume.break_slide_judge", 0, new[]
+                    {
+                        "0", "0.1", "0.2", "0.3", "0.4",
+                        "0.5", "0.6", "0.7", "0.8", "0.9", "1"
+                    }, false),
+                    new("volume.touch", 0, new[]
+                    {
+                        "0", "0.1", "0.2", "0.3", "0.4",
+                        "0.5", "0.6", "0.7", "0.8", "0.9", "1"
+                    }, false),
+                    new("volume.touch_fireworks", 0, new[]
+                    {
+                        "0", "0.1", "0.2", "0.3", "0.4",
+                        "0.5", "0.6", "0.7", "0.8", "0.9", "1"
+                    }, false)
+                }
+            }
+#endif
 #if UNITY_OPENHARMONY
             ,
             new()
