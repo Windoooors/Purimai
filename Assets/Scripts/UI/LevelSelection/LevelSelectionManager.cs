@@ -68,6 +68,8 @@ namespace UI.LevelSelection
         public AudioHandlerBase AudioHandler { get; set; }
 
         public VisualElement LevelSelectionTree { get; set; }
+        
+        public int ItemCount => _rawData.Length;
 
         public static LevelSelectionManager Instance => _instance ??= FindAnyObjectByType<LevelSelectionManager>();
 
@@ -333,7 +335,13 @@ namespace UI.LevelSelection
             };
 
             _modsButton = root.Q<VisualElement>("control-panel").Q<Button>("mods-button");
-            _modsButton.clicked += UIManager.Instance.ShowModsPanel;
+            _modsButton.clicked += () =>
+            {
+                UIManager.Instance.ShowModsPanel();
+                UIManager.Instance.modsManager.OnPanelClose += _scoreContentPanel.CheckDisplay;
+            };
+            
+            _scoreContentPanel.CheckDisplay();
 
             _snapManipulator = new SnapScrollManipulator(ItemHeight, 741);
             _scrollView.AddManipulator(_snapManipulator);

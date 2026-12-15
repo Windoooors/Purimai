@@ -1,15 +1,15 @@
 ---
 layout: home
-title: Purimai - 更接近旧框手感的舞萌模拟器
+title: Purimai - 风格更旧框的 3simai 查看器
 titleTemplate: false
-description: Purimai 是一款更接近旧框手感的跨平台舞萌（maimai）模拟器，支持 iOS、Android 与 HarmonyOS NEXT，兼容 MajdataPlay 皮肤快速迁移与自定义谱面导入。
+description: Purimai 是一款风格更接近旧框的跨平台 3simai 预览器，支持 iOS、Android 与 HarmonyOS NEXT，兼容 MajdataPlay 皮肤快速迁移与自定义谱面导入。
 
 hero:
   name: "Purimai"
-  text: "更接近旧框手感的舞萌模拟器"
+  text: "风格更旧框的 3simai 查看器"
   image:
     src: /assets/icons/foreground.webp
-    alt: Purimai 舞萌模拟器图标
+    alt: Purimai 图标
     width: 320
     height: 320
   actions:
@@ -22,7 +22,7 @@ hero:
 
 features:
   - title: 主题系统
-    details: 可从 MajdataPlay 皮肤快速迁移。轻松自定义游戏体验
+    details: 可从 MajdataPlay 皮肤快速迁移。轻松自定义观看体验
     link: /import#主题导入
   - title: 多平台支持
     details: 甚至是纯血鸿蒙

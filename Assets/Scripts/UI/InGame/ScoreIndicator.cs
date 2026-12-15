@@ -10,11 +10,12 @@ namespace UI.InGame
         private static ScoreIndicator _instance;
         public TextMeshProUGUI scoreText;
         public TextMeshProUGUI titleText;
-
+        
         private AchievementType _achievementType;
 
         private int _settingsIndex;
-
+        private bool _autoPlay;
+        
         public static ScoreIndicator Instance =>
             _instance ??= FindAnyObjectByType<ScoreIndicator>(FindObjectsInactive.Include);
 
@@ -29,20 +30,33 @@ namespace UI.InGame
         private void OnEnable()
         {
             _settingsIndex = SettingsPool.GetValue("score_indicator_content");
+            _autoPlay = SettingsPool.GetValue("auto_play") == 1;
         }
 
         public void UpdateText()
         {
-            titleText.text = _settingsIndex switch
+            if (_autoPlay)
             {
-                0 => "",
-                1 => "COMBO",
-                2 => "ACHIEVEMENT",
-                3 => "ACHIEVEMENT",
-                4 => "SCORE",
-                5 => "SCORE",
-                _ => ""
-            };
+                titleText.text = _settingsIndex switch
+                {
+                    0 => "",
+                    _ => "AUTOPLAY"
+                };
+            }
+            else
+            {
+                titleText.text = _settingsIndex switch
+                {
+                    0 => "",
+                    1 => "COMBO",
+                    2 => "ACHIEVEMENT",
+                    3 => "ACHIEVEMENT",
+                    4 => "SCORE",
+                    5 => "SCORE",
+                    _ => ""
+                };
+            }
+
             scoreText.text = _settingsIndex switch
             {
                 0 => "",

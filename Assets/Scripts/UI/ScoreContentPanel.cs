@@ -152,6 +152,17 @@ namespace UI
                 _currentChart.DifficultyIndex);
         }
 
+        public void CheckDisplay()
+        {
+            if (SettingsPool.GetValue("auto_play") == 1)
+            {
+                _scoreBackground.style.display = DisplayStyle.None;
+                return;
+            }
+
+            _scoreBackground.style.display = DisplayStyle.Flex;
+        }
+
         public void SetScoreData(ChartRankData data, int difficultyIndex)
         {
             _groupByRule = SettingsPool.GetValue("group_rule") switch

@@ -149,3 +149,6 @@ apdisk
 /Docs/node_modules/
 /Docs/.vitepress/cache/
 /Docs/assets/avatars/
+
+# Simulated Devices
+/Assets/Devices/

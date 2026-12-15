@@ -30,7 +30,7 @@ export default defineConfig({
     ['link', { rel: 'icon', type: 'image/png', href: '/assets/icons/icon.png' }]
   ],
   title: 'Purimai',
-  description: 'Purimai 是一款更接近旧框手感的跨平台舞萌（maimai）模拟器，支持 iOS、Android 与 HarmonyOS NEXT，兼容 MajdataPlay 皮肤与自定义谱面导入。',
+  description: 'Purimai 是一款风格更接近旧框的跨平台 3simai 预览器，支持 iOS、Android 与 HarmonyOS NEXT，兼容 MajdataPlay 皮肤快速迁移与自定义谱面导入。',
 
   transformHead({ page, title, description }) {
     const extraHead: HeadConfig[] = []
@@ -53,7 +53,7 @@ export default defineConfig({
       ['meta', { property: 'og:description', content: description }],
       ['meta', { property: 'og:url', content: canonicalUrl }],
       ['meta', { property: 'og:image', content: ogImage }],
-      ['meta', { property: 'og:image:alt', content: 'Purimai 舞萌模拟器图标' }],
+      ['meta', { property: 'og:image:alt', content: 'Purimai 图标' }],
       ['meta', { name: 'twitter:card', content: 'summary' }],
       ['meta', { name: 'twitter:title', content: title }],
       ['meta', { name: 'twitter:description', content: description }],

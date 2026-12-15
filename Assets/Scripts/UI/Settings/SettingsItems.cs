@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Platform;
+using UI.LevelSelection;
 
 namespace UI.Settings
 {
@@ -192,22 +193,22 @@ namespace UI.Settings
                     {
                         "0", "0.1", "0.2", "0.3", "0.4",
                         "0.5", "0.6", "0.7", "0.8", "0.9", "1"
-                    }, false, true, false),
+                    }, false, true, ()=>false),
                     new("volume.tap", 0, new[]
                     {
                         "0", "0.1", "0.2", "0.3", "0.4",
                         "0.5", "0.6", "0.7", "0.8", "0.9", "1"
-                    }, false, true, false),
+                    }, false, true, ()=>false),
                     new("volume.ex", 0, new[]
                     {
                         "0", "0.1", "0.2", "0.3", "0.4",
                         "0.5", "0.6", "0.7", "0.8", "0.9", "1"
-                    }, false, true, false),
+                    }, false, true, ()=>false),
                     new("volume.slide", 0, new[]
                     {
                         "0", "0.1", "0.2", "0.3", "0.4",
                         "0.5", "0.6", "0.7", "0.8", "0.9", "1"
-                    }, false, true, false),
+                    }, false, true, ()=>false),
                     new("volume.cue_sound", 10, new[]
                     {
                         "0", "0.1", "0.2", "0.3", "0.4",
@@ -217,22 +218,22 @@ namespace UI.Settings
                     {
                         "0", "0.1", "0.2", "0.3", "0.4",
                         "0.5", "0.6", "0.7", "0.8", "0.9", "1"
-                    }, false, true, false),
+                    }, false, true, ()=>false),
                     new("volume.break_slide_judge", 0, new[]
                     {
                         "0", "0.1", "0.2", "0.3", "0.4",
                         "0.5", "0.6", "0.7", "0.8", "0.9", "1"
-                    }, false, true, false),
+                    }, false, true, ()=>false),
                     new("volume.touch", 0, new[]
                     {
                         "0", "0.1", "0.2", "0.3", "0.4",
                         "0.5", "0.6", "0.7", "0.8", "0.9", "1"
-                    }, false, true, false),
+                    }, false, true, ()=>false),
                     new("volume.touch_fireworks", 0, new[]
                     {
                         "0", "0.1", "0.2", "0.3", "0.4",
                         "0.5", "0.6", "0.7", "0.8", "0.9", "1"
-                    }, false, true, false)
+                    }, false, true, ()=>false)
                 }
             }
 #else
@@ -339,12 +340,12 @@ namespace UI.Settings
 
         public readonly bool ManagedValueLocalization;
 
-        public readonly bool ShowInSettingsUi = true;
+        public readonly Func<bool> ShowInSettingsUi = () => true;
         public readonly ValueSet ValueSet;
         public Action<int> OnValueChanged;
 
         public SettingsItem(string identifier, int defaultValue, string[] availableValues,
-            bool managedValueLocalization = true, bool numberBased = true, bool showInSettingsUi = true)
+            bool managedValueLocalization = true, bool numberBased = true, Func<bool> showInSettingsUi = null)
         {
             Identifier = identifier;
             ValueSet = new SeparatedValueSet
@@ -354,16 +355,17 @@ namespace UI.Settings
                 IsNumberBased = numberBased
             };
             ManagedValueLocalization = managedValueLocalization;
-            ShowInSettingsUi = showInSettingsUi;
+            if (showInSettingsUi != null)
+                ShowInSettingsUi = showInSettingsUi;
         }
 
-        public SettingsItem(string identifier, ValueSet valueSet, bool managedValueLocalization = true,
-            bool showInSettingsUi = true)
+        public SettingsItem(string identifier, ValueSet valueSet, bool managedValueLocalization = true, Func<bool> showInSettingsUi = null)
         {
             Identifier = identifier;
             ValueSet = valueSet;
             ManagedValueLocalization = managedValueLocalization;
-            ShowInSettingsUi = showInSettingsUi;
+            if (showInSettingsUi != null)
+                ShowInSettingsUi = showInSettingsUi;
         }
     }
 

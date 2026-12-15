@@ -48,7 +48,7 @@ namespace UI.Settings
 
             var itemList = items.ToList();
 
-            itemList.RemoveAll(x => x is SettingsItem { ShowInSettingsUi: false });
+            itemList.RemoveAll(x => x is SettingsItem settingsItem && !settingsItem.ShowInSettingsUi());
 
             items = itemList.ToArray();
 

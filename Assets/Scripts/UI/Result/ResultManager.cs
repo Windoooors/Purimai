@@ -109,6 +109,12 @@ namespace UI.Result
             SetTotalScorePanelData();
             SetScoreContentPanelData();
             UpdateRankData();
+            
+            if (SettingsPool.GetValue("auto_play") == 1)
+            {
+                GoToMenu();
+                return;
+            }
 
             Invoke(nameof(PlayInAnimation), 0.1f);
 
@@ -127,7 +133,11 @@ namespace UI.Result
 
             var menuButton = _resultPanel.Q<Button>("get-back-button");
 
-            menuButton.clicked += () =>
+            menuButton.clicked += GoToMenu;
+
+            return;
+
+            void GoToMenu()
             {
                 _resultPanel.AddToClassList("out-animation");
                 _resultRoot.AddToClassList("dont-fade-out");
@@ -137,9 +147,7 @@ namespace UI.Result
                 SimulatedSensor.Clear();
 
                 StartCoroutine(LoadEmptyScene());
-            };
-
-            return;
+            }
 
             IEnumerator Retry()
             {

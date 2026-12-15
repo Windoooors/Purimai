@@ -33,6 +33,18 @@ namespace UI.Settings
                         BoolValueSet boolValueSet => boolValueSet.DefaultValue ? 1 : 0,
                         _ => 0
                     };
+            
+            foreach (var settingsItem in SettingsItems.ModItems)
+                if (identifier == settingsItem.Identifier)
+                    value = settingsItem.ValueSet switch
+                    {
+                        SuccessiveIntegerValueSet successiveValueSet
+                            => successiveValueSet.DefaultValue,
+
+                        SeparatedValueSet separatedValueSet => separatedValueSet.DefaultValueIndex,
+                        BoolValueSet boolValueSet => boolValueSet.DefaultValue ? 1 : 0,
+                        _ => 0
+                    };
 
             foreach (var storageItem in StorageItems)
                 if (storageItem.Identifier == identifier)
