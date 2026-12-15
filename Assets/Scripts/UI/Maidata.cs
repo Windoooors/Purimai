@@ -1,31 +1,20 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Game;
+using MajSimai;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
 using UI.Settings;
+using Logger = Logging.Logger;
 
 namespace UI
 {
     public class Maidata
     {
-        private static readonly Regex TitleRegex = new("&title=(.*)");
-        private static readonly Regex ArtistRegex = new("&artist=(.*)");
-        private static readonly Regex MainDesignerRegex = new("&des=(.*)");
-        private static readonly Regex GenreRegex = new("&genre=(.*)");
-        private static readonly Regex FirstNoteTimeRegex = new(@"&first=((\-?)\d+.\d+|(\-?)\d+)");
-        private static readonly Regex BpmRegex = new(@"&wholebpm=(\d+.\d+|\d+)");
-
-        private static readonly Regex UtageDifficultyRegex =
-            new(@"([0-9]+\+?\?|[\u4E00-\u9FFF]\s?[0-9]+\+?\??|utage\s?[0-9]+\+?\??)");
-
-        private static readonly Regex UtageTitleRegex =
-            new(@"^\[.*?\]");
-
         public static readonly HashSet<char> UsedCharacters = new();
 
         public readonly string Artist;
@@ -36,6 +25,7 @@ namespace UI
         public readonly string Genre;
         public readonly bool IsUtage;
         public readonly string MaidataDirectoryName;
+        public readonly string MaidataPath;
         public readonly string PvPath;
         public readonly string Title;
 
@@ -58,31 +48,32 @@ namespace UI
 
         public Maidata(string maidataPath, string songPath, string pvPath, string songCoverPath)
         {
+            MaidataPath = maidataPath;
             DirectoryPath = Path.GetDirectoryName(maidataPath);
             MaidataDirectoryName = Path.GetFileNameWithoutExtension(DirectoryPath);
             _songPath = songPath;
             PvPath = pvPath;
             _songCoverPath = songCoverPath;
 
-            var maidataString = File.ReadAllText(maidataPath);
-            maidataString = new Regex(@"\|\|.*").Replace(maidataString, "");
+            using var stream = File.OpenRead(maidataPath);
+            var metadata = SimaiParser.ParseMetadata(stream, SimaiParserOptions.Lenient);
 
-            var titleMatch = TitleRegex.Match(maidataString);
-            var artistMatch = ArtistRegex.Match(maidataString);
-            var mainDesignerMatch = MainDesignerRegex.Match(maidataString);
-            var genreMatch = GenreRegex.Match(maidataString);
-            var firstNoteTimeMatch = FirstNoteTimeRegex.Match(maidataString);
-            var bpmMatch = BpmRegex.Match(maidataString);
+            Title = !string.IsNullOrWhiteSpace(metadata.Title) ? metadata.Title.Trim() : "Unknown";
+            Artist = !string.IsNullOrWhiteSpace(metadata.Artist) ? metadata.Artist.Trim() : "Unknown";
+            var mainChartDesigner = !string.IsNullOrWhiteSpace(metadata.FinalDesigner)
+                ? metadata.FinalDesigner.Trim()
+                : "Unknown";
+            Genre = TryGetCommandValue(metadata.Commands, "genre", out var genreValue) &&
+                    !string.IsNullOrWhiteSpace(genreValue)
+                ? genreValue.Trim()
+                : "Unknown";
 
-            Title = (titleMatch.Success ? titleMatch.Groups[1].Value : "Unknown").Trim();
-            Artist = (artistMatch.Success ? artistMatch.Groups[1].Value : "Unknown").Trim();
-            ;
-            var mainChartDesigner = (mainDesignerMatch.Success ? mainDesignerMatch.Groups[1].Value : "Unknown").Trim();
-            ;
-            Genre = (genreMatch.Success ? genreMatch.Groups[1].Value : "Unknown").Trim();
-            ;
-            Bpm = bpmMatch.Success ? float.Parse(bpmMatch.Groups[1].Value) : -1;
-            FirstNoteTime = firstNoteTimeMatch.Success ? float.Parse(firstNoteTimeMatch.Groups[1].Value) : 0;
+            var parsedWholeBpm = 0f;
+            var hasWholeBpm = TryGetCommandValue(metadata.Commands, "wholebpm", out var wholeBpmValue) &&
+                              float.TryParse(wholeBpmValue, NumberStyles.Float, CultureInfo.InvariantCulture,
+                                  out parsedWholeBpm);
+            Bpm = hasWholeBpm ? parsedWholeBpm : -1f;
+            FirstNoteTime = metadata.Offset;
 
             AddUsedCharacters(Title);
             AddUsedCharacters(Artist);
@@ -90,36 +81,31 @@ namespace UI
             AddUsedCharacters(Genre);
 
             var chartList = new List<Chart>();
+            var fumens = metadata.Fumens;
+            var designers = metadata.Designers;
+            var levels = metadata.Levels;
 
-            var levelIndexArray = GetAllInoteIndexes(maidataString);
-
-            if (levelIndexArray.Length == 0)
+            for (var i = 0; i < fumens.Length; i++)
             {
-                Charts = Array.Empty<Chart>();
-                return;
-            }
+                if (!HasChartContent(fumens[i]))
+                    continue;
 
-            foreach (var i in levelIndexArray)
-            {
-                var found = TryGetChartString(maidataString, i, out var chartString);
-
-                if (!found) continue;
-
-                if (!TryGetDesigner(maidataString, i, out var designer))
-                    designer = mainChartDesigner;
-
-                if (!TryGetLevel(maidataString, i, out var level))
-                    level = "NaN";
+                var difficultyIndex = i + 1;
+                var designer = !string.IsNullOrWhiteSpace(designers[i])
+                    ? designers[i].Trim()
+                    : mainChartDesigner;
+                var level = !string.IsNullOrWhiteSpace(levels[i])
+                    ? levels[i].Trim()
+                    : "NaN";
 
                 var chart = new Chart
                 {
-                    ChartString = chartString,
                     Designer = designer,
                     DifficultyString = level,
-                    DifficultyIndex = i
+                    DifficultyIndex = difficultyIndex
                 };
 
-                if (UtageDifficultyRegex.IsMatch(level.ToLower()) || UtageTitleRegex.IsMatch(Title))
+                if (i >= 6)
                     IsUtage = true;
 
                 AddUsedCharacters(level);
@@ -134,85 +120,181 @@ namespace UI
                 return;
             }
 
-            Charts = chartList.Where(x => x.ChartString.Trim() != "").Select(x => x).ToArray();
+            Charts = chartList.ToArray();
 
-            if (Bpm.CompareTo(-1) == 0 && Charts.Length > 0)
+            if (!hasWholeBpm)
             {
-                var splitResult = Charts[^1].ChartString.TrimStart().Split(")");
-                if (splitResult.Length < 1 || splitResult[0].Length < 2)
+                var foundBpm = 0f;
+                for (var i = Charts.Length - 1; i >= 0; i--)
                 {
-                    Bpm = 0;
-                    return;
+                    var chartIndex = Charts[i].DifficultyIndex - 1;
+                    if (TryReadInitialBpm(fumens[chartIndex], out var initialBpm))
+                    {
+                        foundBpm = initialBpm;
+                        break;
+                    }
                 }
 
-                Bpm = float.TryParse(Charts[^1].ChartString.TrimStart().Split(")")[0].Substring(1),
-                    out var defaultBpm)
-                    ? defaultBpm
-                    : 0;
+                Bpm = foundBpm;
             }
         }
 
-        private static int[] GetAllInoteIndexes(string maidataString)
+        public SimaiChart ParseChart(int difficultyIndex)
         {
-            if (string.IsNullOrEmpty(maidataString)) return new int[0];
+            if (string.IsNullOrEmpty(MaidataPath) || !File.Exists(MaidataPath))
+                return SimaiChart.Empty;
 
-            var indexList = new List<int>();
-            var searchPos = 0;
-            var tagStart = "&inote_";
+            using var stream = File.OpenRead(MaidataPath);
+            var metadata = SimaiParser.ParseMetadata(stream, SimaiParserOptions.Lenient);
 
-            while (true)
+            var chartIndex = difficultyIndex - 1;
+            if ((uint)chartIndex >= (uint)metadata.Fumens.Length)
+                return SimaiChart.Empty;
+
+            var fumen = metadata.Fumens[chartIndex];
+            if (!HasChartContent(fumen))
+                return SimaiChart.Empty;
+
+            var chartInfo = Charts.FirstOrDefault(x => x.DifficultyIndex == difficultyIndex);
+            var level = chartInfo?.DifficultyString ?? metadata.Levels[chartIndex] ?? string.Empty;
+            var designer = chartInfo?.Designer ?? metadata.Designers[chartIndex] ?? string.Empty;
+
+            try
             {
-                var foundPos = maidataString.IndexOf(tagStart, searchPos, StringComparison.InvariantCulture);
-                if (foundPos == -1) break;
-
-                var numStart = foundPos + tagStart.Length;
-                var equalPos = maidataString.IndexOf('=', numStart);
-
-                if (equalPos != -1)
-                {
-                    var numStr = maidataString.Substring(numStart, equalPos - numStart);
-                    if (int.TryParse(numStr, out var i)) indexList.Add(i);
-
-                    searchPos = equalPos + 1;
-                }
-                else
-                {
-                    searchPos = numStart;
-                }
+                return SimaiParser.ParseChart(level, designer, fumen, SimaiParserOptions.Lenient);
             }
-
-            return indexList.ToArray();
+            catch (Exception ex)
+            {
+                Logger.LogError($"Failed to parse chart {difficultyIndex} of '{MaidataPath}': {ex.Message}");
+                return SimaiChart.Empty;
+            }
         }
 
-        private bool TryGetLevel(string input, int index, out string level)
-        {
-            return TryGetField(input, $"&lv_{index}=", out level);
-        }
-
-        private bool TryGetDesigner(string input, int index, out string designer)
-        {
-            return TryGetField(input, $"&des_{index}=", out designer);
-        }
-
-        private bool TryGetField(string input, string prefix, out string value)
+        private static bool TryGetCommandValue(ReadOnlySpan<SimaiCommand> commands, string prefix, out string value)
         {
             value = string.Empty;
-            if (string.IsNullOrEmpty(input)) return false;
 
-            var startIndex = input.IndexOf(prefix, StringComparison.Ordinal);
-            if (startIndex == -1) return false;
+            for (var i = 0; i < commands.Length; i++)
+            {
+                var command = commands[i];
+                if (!string.Equals(command.Prefix, prefix, StringComparison.OrdinalIgnoreCase))
+                    continue;
 
-            var valueStart = startIndex + prefix.Length;
+                if (string.IsNullOrWhiteSpace(command.Value))
+                    continue;
 
-            var lineEndIndex = input.IndexOfAny(new[] { '\r', '\n' }, valueStart);
+                value = command.Value;
+                return true;
+            }
 
-            value = lineEndIndex == -1
-                ? input.Substring(valueStart)
-                : input.Substring(valueStart, lineEndIndex - valueStart);
+            return false;
+        }
 
-            value = value.Trim();
+        private static bool HasChartContent(string fumen)
+        {
+            if (string.IsNullOrWhiteSpace(fumen))
+                return false;
 
-            return true;
+            var span = fumen.AsSpan();
+            var i = 0;
+
+            while (i < span.Length)
+            {
+                var c = span[i];
+                if (char.IsWhiteSpace(c))
+                {
+                    i++;
+                    continue;
+                }
+
+                if (c == '|' && i + 1 < span.Length && span[i + 1] == '|')
+                {
+                    var lineEnd = span.Slice(i + 2).IndexOf('\n');
+                    if (lineEnd == -1)
+                        return false;
+
+                    i += lineEnd + 3;
+                    continue;
+                }
+
+                if (c == 'E')
+                {
+                    var next = i + 1;
+                    while (next < span.Length && char.IsWhiteSpace(span[next]))
+                        next++;
+
+                    if (next >= span.Length || span[next] < '0' || span[next] > '9')
+                        return false;
+                }
+
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool TryReadInitialBpm(string fumen, out float bpm)
+        {
+            bpm = 0f;
+            if (string.IsNullOrWhiteSpace(fumen))
+                return false;
+
+            var span = fumen.AsSpan();
+            var i = 0;
+
+            while (i < span.Length)
+            {
+                var c = span[i];
+                if (char.IsWhiteSpace(c))
+                {
+                    i++;
+                    continue;
+                }
+
+                if (c == '|' && i + 1 < span.Length && span[i + 1] == '|')
+                {
+                    var lineEnd = span.Slice(i + 2).IndexOf('\n');
+                    if (lineEnd == -1)
+                        return false;
+
+                    i += lineEnd + 3;
+                    continue;
+                }
+
+                if (c == '(')
+                {
+                    var closeIndex = span.Slice(i + 1).IndexOf(')');
+                    if (closeIndex == -1)
+                        return false;
+
+                    var bpmSpan = span.Slice(i + 1, closeIndex).Trim();
+                    return float.TryParse(bpmSpan, NumberStyles.Float, CultureInfo.InvariantCulture, out bpm);
+                }
+
+                if (c == '{')
+                {
+                    var closeIndex = span.Slice(i + 1).IndexOf('}');
+                    if (closeIndex == -1)
+                        return false;
+
+                    i += closeIndex + 2;
+                    continue;
+                }
+
+                if (c == '<')
+                {
+                    var closeIndex = span.Slice(i + 1).IndexOf('>');
+                    if (closeIndex == -1)
+                        return false;
+
+                    i += closeIndex + 2;
+                    continue;
+                }
+
+                break;
+            }
+
+            return false;
         }
 
         public void UnloadSongCover()
@@ -267,51 +349,6 @@ namespace UI
         private static void AddUsedCharacters(string usedCharacters)
         {
             foreach (var character in usedCharacters) UsedCharacters.Add(character);
-        }
-
-        private static bool TryGetChartString(string maidataString, int i, out string chartString)
-        {
-            chartString = null;
-            if (string.IsNullOrEmpty(maidataString)) return false;
-
-            var startTag = $"&inote_{i}=";
-            var startIndex = maidataString.IndexOf(startTag, StringComparison.InvariantCulture);
-            if (startIndex == -1) return false;
-
-            var contentStart = startIndex + startTag.Length;
-
-            var nextTagPos = maidataString.IndexOf("&", contentStart, StringComparison.InvariantCulture);
-
-            if (nextTagPos == -1) nextTagPos = maidataString.Length;
-
-            var finalEndIndex = nextTagPos;
-            var eSearchPos = contentStart;
-            while (true)
-            {
-                var ePos = maidataString.IndexOf('E', eSearchPos);
-
-                if (ePos == -1 || ePos >= nextTagPos) break;
-
-                if (IsOnlyWhitespace(maidataString, ePos + 1, nextTagPos))
-                {
-                    finalEndIndex = ePos;
-                    break;
-                }
-
-                eSearchPos = ePos + 1;
-            }
-
-            chartString = maidataString.Substring(contentStart, finalEndIndex - contentStart);
-            return true;
-
-            static bool IsOnlyWhitespace(string s, int start, int end)
-            {
-                for (var idx = start; idx < end; idx++)
-                    if (!char.IsWhiteSpace(s[idx]))
-                        return false;
-
-                return true;
-            }
         }
 
         public void LoadSongCover()
@@ -402,7 +439,6 @@ namespace UI
 
         public class Chart
         {
-            public string ChartString;
             public string Designer;
             public int DifficultyIndex;
             public string DifficultyString;

@@ -320,6 +320,8 @@ namespace UI.LevelSelection
 
                 await Task.Delay(300);
 
+                _data = null;
+
                 await ChartMetadataLoadingScreenManager.Instance.Load(() =>
                 {
                     if (MaidataManager.MaidataList.Count == 0)

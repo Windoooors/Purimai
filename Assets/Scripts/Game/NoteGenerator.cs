@@ -6,6 +6,7 @@ using Game.Notes;
 using Game.Notes.NormalIndividualSlides;
 using Game.Notes.TapBasedNotes;
 using Game.Notes.TouchBasedNotes;
+using MajSimai;
 using UI.Settings;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -102,9 +103,9 @@ namespace Game
             _instance = this;
         }
 
-        public void GenerateNotes(string chartString, float firstNoteTime, bool largeTouches)
+        public void GenerateNotes(SimaiChart simaiChart, float firstNoteTime, bool largeTouches)
         {
-            var noteDataObjects = ChartLoader.Instance.Parse(chartString, firstNoteTime);
+            var noteDataObjects = ChartLoader.ParseChart(simaiChart, firstNoteTime);
 
             MirrorNotes(noteDataObjects);
 

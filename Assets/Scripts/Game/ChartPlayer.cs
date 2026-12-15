@@ -446,9 +446,10 @@ namespace Game
             levelDifficultyIndex = difficultyIndex;
 
             var chart = maidata.Charts.ToList().Find(x => x.DifficultyIndex == difficultyIndex);
+            var simaiChart = maidata.ParseChart(chart?.DifficultyIndex ?? difficultyIndex);
 
             _noteGenerator = NoteGenerator.Instance;
-            _noteGenerator.GenerateNotes(chart.ChartString, maidata.FirstNoteTime,
+            _noteGenerator.GenerateNotes(simaiChart, maidata.FirstNoteTime,
                 difficultyIndex is 0 or 1 or 2);
 
             _cueSoundPlayer?.Dispose();
