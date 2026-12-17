@@ -7,17 +7,17 @@ This project is still under construction.
 ### Supported Platforms
 - Android
 - iOS
+- OpenHarmony
 
-#### Gettings Started
-1. Launch the game.
-2. Put 3simai chart folders into /sdcard/Android/data/com.Setchin.Purimai/files/Charts on Android or Purimai/Charts on iOS.
-3. Launch the game again and enjoy.
-
-### Unity Version
-- Unity 6000.5.7f1
+### Editor Version
+- Unity 6000.5.7f1 (for iOS and Android)
+- Tuanjie 1.11.2 (for OpenHarmony)
 
 ### Restoration and Building
 - To be defined...
+
+### Docs
+[Purimai Docs](https://purimai.setchin.com)
 
 ### Libraries and Packages in Use
 - [LitMotion](https://github.com/annulusgames/LitMotion)
