@@ -30,8 +30,7 @@ namespace UI
 
         public FontAsset mainFontAsset;
 
-        [FormerlySerializedAs("panelRenderer")]
-        public UIDocument uiDocument;
+        public PanelRenderer panelRenderer;
 
         public LevelSelectionManager levelSelectionPrefab;
         public SettingsManager settingsPrefab;
@@ -65,57 +64,73 @@ namespace UI
         public static UIManager Instance => !_instance ? _instance = FindAnyObjectByType<UIManager>() : _instance;
 
         public VisualElement RootElement { get; private set; }
-
-        private async void Awake()
+        
+        private void OnEnable()
         {
-            ScreenOrientationManager.Instance.DisablePortrait();
+            panelRenderer.RegisterUIReloadCallback(OnUIReload);
+        }
+        private void OnDisable()
+        {
+            panelRenderer.UnregisterUIReloadCallback(OnUIReload);
+        }
 
-            RootElement = uiDocument.rootVisualElement;
-
-            RootElement.style.top = 0;
-            RootElement.style.left = 0;
-            RootElement.style.right = 0;
-            RootElement.style.bottom = 0;
-            RootElement.style.position = Position.Absolute;
-
-            _instance = this;
-            Current = this;
-
-            ApplyResolution();
-
-            SettingsManager.OnSettingsChanged += ApplyResolution;
-
-            if (ImportReceiver.HasPendingImports())
+        private async void OnUIReload(PanelRenderer renderer, VisualElement rootElement)
+        {
+            try
             {
-                ShowPackageImportLoadingScreen();
+                ScreenOrientationManager.Instance.DisablePortrait();
+
+                RootElement = rootElement;
+
+                RootElement.style.top = 0;
+                RootElement.style.left = 0;
+                RootElement.style.right = 0;
+                RootElement.style.bottom = 0;
+                RootElement.style.position = Position.Absolute;
+
+                _instance = this;
+                Current = this;
+
+                ApplyResolution();
+
+                SettingsManager.OnSettingsChanged += ApplyResolution;
+
+                if (ImportReceiver.HasPendingImports())
+                {
+                    ShowPackageImportLoadingScreen();
+
+                    await Task.Delay(300);
+
+                    await packageImportLoadingManager.Load(result =>
+                    {
+                        if (result.ImportedSkinCount > 0)
+                        {
+                            ThemeManager.Load();
+                            if (ThemeApplier.Instance)
+                                ThemeApplier.Instance.LoadTheme();
+                        }
+
+                        return Task.CompletedTask;
+                    });
+                }
+
+                ShowChartMetaLoadingScreen();
 
                 await Task.Delay(300);
 
-                await packageImportLoadingManager.Load(result =>
+                await chartMetadataLoadingManager.Load(() =>
                 {
-                    if (result.ImportedSkinCount > 0)
-                    {
-                        ThemeManager.Load();
-                        if (ThemeApplier.Instance)
-                            ThemeApplier.Instance.LoadTheme();
-                    }
+                    ShowTitle();
 
-                    return Task.CompletedTask;
+                    ScreenOrientationManager.Instance.ScreenChanged += ChangeLayoutConsideringOrientation;
+
+                    PlayerPrefs.SetFloat("CalibrationDeltaTimeThreshold", 0.020f);
                 });
             }
-
-            ShowChartMetaLoadingScreen();
-
-            await Task.Delay(300);
-
-            await chartMetadataLoadingManager.Load(() =>
+            catch (Exception e)
             {
-                ShowTitle();
-
-                ScreenOrientationManager.Instance.ScreenChanged += ChangeLayoutConsideringOrientation;
-
-                PlayerPrefs.SetFloat("CalibrationDeltaTimeThreshold", 0.020f);
-            });
+                Debug.LogException(e);
+            }
         }
 
         private void Start()
@@ -251,13 +266,13 @@ namespace UI
             {
                 case ScreenOrientation.Portrait:
                 case ScreenOrientation.PortraitUpsideDown:
-                    uiDocument.panelSettings.match = 0;
-                    uiDocument.panelSettings.referenceResolution = portraitReferenceResolution;
+                    panelRenderer.panelSettings.match = 0;
+                    panelRenderer.panelSettings.referenceResolution = portraitReferenceResolution;
                     break;
                 case ScreenOrientation.LandscapeLeft:
                 case ScreenOrientation.LandscapeRight:
-                    uiDocument.panelSettings.match = 1;
-                    uiDocument.panelSettings.referenceResolution = landscapeReferenceResolution;
+                    panelRenderer.panelSettings.match = 1;
+                    panelRenderer.panelSettings.referenceResolution = landscapeReferenceResolution;
                     break;
             }
 

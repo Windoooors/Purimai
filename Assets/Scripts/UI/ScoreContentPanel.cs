@@ -10,7 +10,7 @@ using UnityEngine.UIElements;
 namespace UI
 {
     [UxmlElement]
-    public class ScoreContentPanel : VisualElement
+    public partial class ScoreContentPanel : VisualElement
     {
         private readonly string[] _difficultyNames =
         {
