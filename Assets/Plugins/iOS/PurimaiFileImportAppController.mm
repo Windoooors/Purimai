@@ -11,7 +11,7 @@
 
 #include "UnityAppController.h"
 #include "UI/UnityScene.h"
-#include "Tuanjie/UnityInterface.h"
+#include "Unity/UnityInterface.h"
 
 extern bool _unityAppReady;
 

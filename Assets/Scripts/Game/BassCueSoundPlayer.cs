@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using AOT;
 using ManagedBass;
 using ManagedBass.Mix;
 using UI.Settings;
@@ -11,16 +12,35 @@ namespace Game
 {
     public class BassCueSoundPlayer : CueSoundPlayerBase
     {
+        private static readonly FileCloseProcedure StaticCloseProc = CloseProc;
+        private static readonly FileLengthProcedure StaticLengthProc = LengthProc;
+        private static readonly FileReadProcedure StaticReadProc = ReadProc;
+        private static readonly FileSeekProcedure StaticSeekProc = SeekProc;
+
+        private static readonly FileProcedures SharedFileProcedures = new()
+        {
+            Close = StaticCloseProc,
+            Length = StaticLengthProc,
+            Read = StaticReadProc,
+            Seek = StaticSeekProc
+        };
+
         private bool _hasPaused;
         private bool _isPlaying;
         private long _pausedSongFrame;
-        private VirtualWavFileProcedures _procedures;
         private CueTrackRenderer _renderer;
         private long _resumeStartSongFrame;
         private long _silentPreRollFrames;
+        private GCHandle _stateHandle;
         private int _stream;
+        private VirtualStreamState _streamState;
         private float _volume;
         private VirtualCueWav _wav;
+
+        ~BassCueSoundPlayer()
+        {
+            Dispose();
+        }
 
         public override void Initialize(int[] timeTableInMilliSeconds)
         {
@@ -56,14 +76,15 @@ namespace Game
 
             _renderer = renderer;
             _wav = new VirtualCueWav(renderer);
-            _procedures = new VirtualWavFileProcedures(_wav);
+            _streamState = new VirtualStreamState(_wav);
+            _stateHandle = GCHandle.Alloc(_streamState, GCHandleType.Normal);
         }
 
         public override void Play(int delayInMilliSeconds)
         {
             CheckDisposed();
 
-            if (_renderer == null || _wav == null || _procedures == null || _volume <= 0f)
+            if (_renderer == null || _wav == null || _streamState == null || !_stateHandle.IsAllocated || _volume <= 0f)
                 return;
 
             if (_isPlaying)
@@ -102,9 +123,10 @@ namespace Game
             _silentPreRollFrames = silentPreRollFrames;
             _resumeStartSongFrame = resumeStartSongFrame;
             _wav.Configure(silentPreRollFrames, resumeStartSongFrame, minOnsetSongFrame);
-            _procedures.Reset();
+            _streamState.Reset();
 
-            _stream = Bass.CreateStream(StreamSystem.NoBuffer, BassFlags.Decode, _procedures, IntPtr.Zero);
+            _stream = Bass.CreateStream(StreamSystem.NoBuffer, BassFlags.Decode, SharedFileProcedures,
+                GCHandle.ToIntPtr(_stateHandle));
             if (_stream == 0)
                 throw new InvalidOperationException($"Failed to create virtual cue stream: {Bass.LastError}");
 
@@ -170,7 +192,11 @@ namespace Game
         {
             _isPlaying = false;
             FreeStream();
-            _procedures = null;
+
+            if (_stateHandle.IsAllocated)
+                _stateHandle.Free();
+
+            _streamState = null;
             _wav = null;
             _renderer = null;
         }
@@ -513,66 +539,121 @@ namespace Game
             }
         }
 
-        private sealed class VirtualWavFileProcedures : FileProcedures
+        [MonoPInvokeCallback(typeof(FileCloseProcedure))]
+        private static void CloseProc(IntPtr user)
+        {
+        }
+
+        [MonoPInvokeCallback(typeof(FileLengthProcedure))]
+        private static long LengthProc(IntPtr user)
+        {
+            try
+            {
+                return TryGetState(user, out var state) ? state.Length : 0;
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+
+        [MonoPInvokeCallback(typeof(FileReadProcedure))]
+        private static int ReadProc(IntPtr buffer, int length, IntPtr user)
+        {
+            try
+            {
+                return TryGetState(user, out var state) ? state.Read(buffer, length) : 0;
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+
+        [MonoPInvokeCallback(typeof(FileSeekProcedure))]
+        private static bool SeekProc(long offset, IntPtr user)
+        {
+            try
+            {
+                return TryGetState(user, out var state) && state.Seek(offset);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool TryGetState(IntPtr user, out VirtualStreamState state)
+        {
+            if (user == IntPtr.Zero)
+            {
+                state = null;
+                return false;
+            }
+
+            state = GCHandle.FromIntPtr(user).Target as VirtualStreamState;
+            return state != null;
+        }
+
+        private sealed class VirtualStreamState
         {
             private const int InitialBufferBytes = 16384;
 
+            private readonly object _sync = new();
             private readonly VirtualCueWav _wav;
             private byte[] _buffer = new byte[InitialBufferBytes];
             private long _position;
 
-            public VirtualWavFileProcedures(VirtualCueWav wav)
+            public VirtualStreamState(VirtualCueWav wav)
             {
                 _wav = wav;
-                Close = CloseProc;
-                Length = LengthProc;
-                Read = ReadProc;
-                Seek = SeekProc;
             }
+
+            public long Length => _wav.Length;
 
             public void Reset()
             {
-                _position = 0;
+                lock (_sync)
+                {
+                    _position = 0;
+                }
             }
 
-            private static void CloseProc(IntPtr user)
+            public int Read(IntPtr buffer, int length)
             {
-            }
-
-            private long LengthProc(IntPtr user)
-            {
-                return _wav.Length;
-            }
-
-            private int ReadProc(IntPtr buffer, int length, IntPtr user)
-            {
-                if (length <= 0)
+                if (buffer == IntPtr.Zero || length <= 0)
                     return 0;
 
-                var remaining = _wav.Length - _position;
-                if (remaining <= 0)
-                    return 0;
+                lock (_sync)
+                {
+                    var remaining = _wav.Length - _position;
+                    if (remaining <= 0)
+                        return 0;
 
-                var count = (int)Math.Min(length, remaining);
-                if (_buffer.Length < count)
-                    _buffer = new byte[count];
+                    var count = (int)Math.Min(length, remaining);
+                    if (_buffer.Length < count)
+                        _buffer = new byte[count];
 
-                var read = _wav.Read(_position, _buffer.AsSpan(0, count));
-                if (read <= 0)
-                    return 0;
+                    var read = _wav.Read(_position, _buffer.AsSpan(0, count));
+                    if (read <= 0)
+                        return 0;
 
-                Marshal.Copy(_buffer, 0, buffer, read);
-                _position += read;
-                return read;
+                    Marshal.Copy(_buffer, 0, buffer, read);
+                    _position += read;
+                    return read;
+                }
             }
 
-            private bool SeekProc(long offset, IntPtr user)
+            public bool Seek(long offset)
             {
-                if (offset < 0 || offset > _wav.Length)
-                    return false;
+                lock (_sync)
+                {
+                    if (offset < 0 || offset > _wav.Length)
+                        return false;
 
-                _position = offset;
-                return true;
+                    _position = offset;
+                    return true;
+                }
             }
         }
     }

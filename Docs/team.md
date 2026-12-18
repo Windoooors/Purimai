@@ -26,7 +26,7 @@ const members = [
 
 const external_members = [
   {
-    avatar: '/assets/avatars/xiaowu.jpeg',
+    avatar: 'https://i2.hdslb.com/bfs/face/8249ec73c63e2afa8386fc2af0914a21e070dbb3.jpg',
     name: '小乌蔚锭',
     title: '内置歌曲谱面设计',
     links: [
@@ -34,7 +34,7 @@ const external_members = [
     ]
   },
   {
-    avatar: '/assets/avatars/qiange.jpeg',
+    avatar: 'https://i2.hdslb.com/bfs/face/fcb59981ca8074ac10b4fdb6b88b496e9769aa55.jpg',
     name: 'Chikanya（敲萌的千歌酱）',
     title: '提供歌曲《雨氷》',
     links: [

@@ -104,31 +104,22 @@ InitTestScene*.unity*
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
 
 # Shit from macOS
-DS_Store
-AppleDouble
-LSOverride
-
-Icon
-
-_
-
-DocumentRevisions-V100
-fseventsd
-Spotlight-V100
-TemporaryItems
-Trashes
-VolumeIcon.icns
-com.apple.timemachine.donotpresent
-
-AppleDB
-AppleDesktop
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
 Network Trash Folder
 Temporary Items
-apdisk
-
-# TextMesh Pro
-/[Aa]ssets/[Tt]ext[Mm]esh Pro/
-/[Aa]ssets/[Tt]ext[Mm]esh Pro.meta
+.apdisk
 
 # FMOD
 /[Aa]ssets/[Pp]lugins/FMOD
@@ -138,9 +129,6 @@ apdisk
 /[Aa]ssets/[Pp]ackages/
 /[Aa]ssets/[Pp]ackages.meta
 
-# Native Audio
-/Packages/Asset Store/Native Audio/
-
 # Packages
 /Packages/System*
 
@@ -148,8 +136,10 @@ apdisk
 /Docs/.vitepress/dist/
 /Docs/node_modules/
 /Docs/.vitepress/cache/
-/Docs/assets/avatars/
 
 # Simulated Devices
 /Assets/Devices/
 /Assets/Devices.meta
+
+# NuGet Cache
+/.nuget

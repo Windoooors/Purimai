@@ -28,6 +28,7 @@ defineProps<{
           width="96"
           height="96"
           loading="lazy"
+          referrerpolicy="no-referrer"
         />
       </figure>
       <div class="data">

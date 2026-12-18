@@ -501,7 +501,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -627,8 +627,9 @@ PolygonCollider2D:
   m_Points:
     m_Paths:
     - - {x: -1.0309329, y: 0.60168445}
-      - {x: 0.87804097, y: 2.4526877}
-      - {x: 2.2557569, y: -1.1240337}
+      - {x: 1.9320341, y: 3.5064025}
+      - {x: 2.9065626, y: 1.2896935}
+      - {x: 3.982293, y: -1.1948018}
       - {x: -0.25836408, y: -1.1965067}
       - {x: -0.7382485, y: -0.7203258}
       - {x: -1.0339453, y: 0.024234474}
@@ -948,8 +949,8 @@ PolygonCollider2D:
   m_Points:
     m_Paths:
     - - {x: -1.0318391, y: 0.6007589}
-      - {x: 0.6593632, y: 2.4198112}
-      - {x: 2.3578522, y: -1.1641539}
+      - {x: 1.7390039, y: 3.440639}
+      - {x: 3.6819394, y: -1.0440564}
       - {x: -0.25877452, y: -1.1965153}
       - {x: -0.7382485, y: -0.7203258}
       - {x: -1.0339453, y: 0.024234474}
@@ -1119,6 +1120,7 @@ PolygonCollider2D:
       - {x: 2.2160141, y: -1.0839382}
       - {x: -0.25794768, y: -1.1964912}
       - {x: -0.7382485, y: -0.7203258}
+      - {x: -0.9564701, y: -0.1708467}
       - {x: -1.0339453, y: 0.024234474}
       - {x: -1.0385289, y: 0.58353114}
       - {x: -1.0307245, y: 0.60188407}
@@ -1173,7 +1175,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -1837,7 +1839,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -2005,7 +2007,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -2131,8 +2133,8 @@ PolygonCollider2D:
   m_Points:
     m_Paths:
     - - {x: -1.0309274, y: 0.60168964}
-      - {x: 0.79672635, y: 2.3727846}
-      - {x: 2.2773588, y: -1.2243553}
+      - {x: 1.7329977, y: 3.4059987}
+      - {x: 3.7177763, y: -1.1960479}
       - {x: -0.2593585, y: -1.1965158}
       - {x: -0.7382485, y: -0.7203258}
       - {x: -1.0339453, y: 0.024234474}
@@ -2356,7 +2358,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -2571,7 +2573,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -2850,7 +2852,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -3493,7 +3495,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -4574,7 +4576,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -4984,7 +4986,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -5151,7 +5153,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -5316,7 +5318,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -5901,8 +5903,8 @@ PolygonCollider2D:
   m_Points:
     m_Paths:
     - - {x: -1.0303926, y: 0.6021928}
-      - {x: 0.80300224, y: 2.2773023}
-      - {x: 2.3569558, y: -1.107426}
+      - {x: 1.8622725, y: 3.3581786}
+      - {x: 3.8661387, y: -1.0874097}
       - {x: -0.2582331, y: -1.1965027}
       - {x: -0.7382485, y: -0.7203258}
       - {x: -1.0339453, y: 0.024234474}
@@ -6781,7 +6783,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -6951,7 +6953,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -7116,7 +7118,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -7559,7 +7561,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -7724,7 +7726,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -7892,7 +7894,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -8558,7 +8560,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -9142,7 +9144,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -9538,7 +9540,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -9708,7 +9710,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -10151,7 +10153,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -10364,7 +10366,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -10490,8 +10492,8 @@ PolygonCollider2D:
   m_Points:
     m_Paths:
     - - {x: -1.0315511, y: 0.6010635}
-      - {x: 0.7171857, y: 2.4198716}
-      - {x: 2.2709002, y: -1.079046}
+      - {x: 1.954651, y: 3.697177}
+      - {x: 4.026429, y: -1.0817223}
       - {x: -0.25792417, y: -1.19649}
       - {x: -0.7382485, y: -0.7203258}
       - {x: -1.0339453, y: 0.024234474}
@@ -10714,7 +10716,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -10840,8 +10842,8 @@ PolygonCollider2D:
   m_Points:
     m_Paths:
     - - {x: -1.0307245, y: 0.60188407}
-      - {x: 0.8172777, y: 2.3528533}
-      - {x: 2.2160141, y: -1.0839382}
+      - {x: 1.7679527, y: 3.2303772}
+      - {x: 3.7140486, y: -1.1405525}
       - {x: -0.25794768, y: -1.1964912}
       - {x: -0.7382485, y: -0.7203258}
       - {x: -1.0339453, y: 0.024234474}
@@ -11249,7 +11251,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -11599,7 +11601,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -12136,7 +12138,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -12346,7 +12348,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -12925,7 +12927,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -13051,8 +13053,8 @@ PolygonCollider2D:
   m_Points:
     m_Paths:
     - - {x: -1.0311273, y: 0.6014937}
-      - {x: 0.79585034, y: 2.4120398}
-      - {x: 2.3583798, y: -1.1842233}
+      - {x: 2.014365, y: 3.637666}
+      - {x: 3.8913076, y: -1.1281942}
       - {x: -0.2589667, y: -1.1965168}
       - {x: -0.7382485, y: -0.7203258}
       - {x: -1.0339453, y: 0.024234474}
@@ -13274,7 +13276,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -13489,7 +13491,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -13657,7 +13659,7 @@ SpriteShapeRenderer:
   m_SortingLayer: 13
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0.20392157}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_ShapeTexture: {fileID: 2800000, guid: b281b91a70a624a0da1c43adc1c30c7b, type: 3}
   m_Sprites:
   - {fileID: 21300000, guid: 0ae2b74b1edd14bb18dd7b65ae916a54, type: 3}
@@ -14146,8 +14148,8 @@ PolygonCollider2D:
   m_Points:
     m_Paths:
     - - {x: -1.0309869, y: 0.6016318}
-      - {x: 0.8035789, y: 2.3912718}
-      - {x: 2.2990975, y: -1.1641647}
+      - {x: 1.9195771, y: 3.3925762}
+      - {x: 3.562074, y: -1.1441483}
       - {x: -0.2587679, y: -1.1965151}
       - {x: -0.7382485, y: -0.7203258}
       - {x: -1.0339453, y: 0.024234474}

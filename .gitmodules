@@ -7,3 +7,6 @@
 [submodule "Assets/StreamingAssets"]
 	path = Assets/StreamingAssets
 	url = https://github.com/Windoooors/Purimai-StreamingAssets.git
+[submodule "Assets/TextMesh Pro"]
+	path = Assets/TextMesh Pro
+	url = https://github.com/Windoooors/Purimai-TextMeshPro.git

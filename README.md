@@ -31,3 +31,9 @@ This project is still under construction.
 
 ### Similar Projects
 - [MajdataPlay](https://github.com/LingFeng-bbben/MajdataPlay)
+
+### License
+This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see [LICENSE](./LICENSE) for details.
+
+#### Additional Permission under GPL-3.0 Section 7 (BASS Audio Library)
+As an additional permission under Section 7 of the GNU General Public License v3.0, the copyright holders of Purimai grant you permission to link, combine, and distribute this program with the **BASS** and **BASSmix** audio libraries (Copyright (c) Un4seen Developments Ltd., https://www.un4seen.com/), and to distribute the resulting linked work under the terms of the GPL-3.0 for Purimai's source/object code together with Un4seen Developments' applicable BASS license terms for the BASS binaries. Note that BASS itself is proprietary software free for non-commercial use only; any commercial use requires a separate license from Un4seen Developments.
