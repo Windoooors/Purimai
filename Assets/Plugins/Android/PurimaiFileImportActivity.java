@@ -1,5 +1,6 @@
 package org.setchin.purimai.fileimport;
 
+import android.app.Activity;
 import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -338,5 +339,61 @@ public class PurimaiFileImportActivity extends UnityPlayerActivity {
                 tempFile.delete();
             }
         }
+    }
+
+    public static void shareFile(final Activity activity, final String filePath, final String chooserTitle) {
+        if (activity == null || filePath == null || filePath.isEmpty()) {
+            return;
+        }
+
+        activity.runOnUiThread(() -> {
+            try {
+                File source = new File(filePath);
+                if (!source.isFile()) {
+                    Log.e(TAG, "Share source file does not exist: " + filePath);
+                    return;
+                }
+
+                File exportDir = new File(activity.getCacheDir(), PurimaiLogShareProvider.EXPORT_DIR_NAME);
+                if (!exportDir.exists() && !exportDir.mkdirs()) {
+                    Log.e(TAG, "Failed to create share cache directory: " + exportDir.getAbsolutePath());
+                    return;
+                }
+
+                File sharedFile = new File(exportDir, source.getName());
+                if (!source.getCanonicalPath().equals(sharedFile.getCanonicalPath())) {
+                    File[] oldFiles = exportDir.listFiles();
+                    if (oldFiles != null) {
+                        for (File oldFile : oldFiles) {
+                            //noinspection ResultOfMethodCallIgnored
+                            oldFile.delete();
+                        }
+                    }
+
+                    try (InputStream in = new FileInputStream(source);
+                         FileOutputStream out = new FileOutputStream(sharedFile, false)) {
+                        byte[] buffer = new byte[64 * 1024];
+                        int read;
+                        while ((read = in.read(buffer)) > 0) {
+                            out.write(buffer, 0, read);
+                        }
+                        out.flush();
+                    }
+                }
+
+                Uri contentUri = PurimaiLogShareProvider.buildUri(activity, sharedFile.getName());
+                Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                sendIntent.setType(PurimaiLogShareProvider.ZIP_MIME_TYPE);
+                sendIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+                sendIntent.setClipData(ClipData.newRawUri(sharedFile.getName(), contentUri));
+                sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+                Intent chooser = Intent.createChooser(sendIntent, chooserTitle != null ? chooserTitle : sharedFile.getName());
+                chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                activity.startActivity(chooser);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to launch Android share sheet for: " + filePath, e);
+            }
+        });
     }
 }

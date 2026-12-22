@@ -1,0 +1,341 @@
+# Purimai Mobile CI (Android .apk & iOS unsigned .ipa)
+#
+# Required Repository Secret (Settings -> Secrets and variables -> Actions):
+#   UNITY_LICENSE                 Raw XML contents of your local Personal license file:
+#                                   macOS:   /Library/Application Support/Unity/Unity_lic.ulf
+#                                   Windows: C:\ProgramData\Unity\Unity_lic.ulf
+#                                   Linux:   ~/.local/share/unity3d/Unity/Unity_lic.ulf
+#                                 (Alternatively, set UNITY_LICENSE_FILE_BASE64 or UNITY_LICENSE_SERIAL.)
+#
+# Optional Repository Secrets:
+#   EXAMPLE_CHART_PAT             GitHub Personal Access Token (Fine-grained PAT with Read-only
+#                                 Contents access to Windoooors/Purimai-ExampleChart) to bundle
+#                                 Assets/StreamingAssets/example_chart into the build.
+#   ANDROID_KEYSTORE_BASE64       Base64-encoded .keystore / .jks file for signed Android releases.
+#   ANDROID_KEYSTORE_PASS         Keystore password (used when ANDROID_KEYSTORE_BASE64 is set).
+#   ANDROID_KEY_ALIAS             Key alias name (used when ANDROID_KEYSTORE_BASE64 is set).
+#   ANDROID_KEY_ALIAS_PASS        Key alias password (used when ANDROID_KEYSTORE_BASE64 is set).
+
+name: Build Mobile
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      build_android:
+        description: 'Build Android (.apk)'
+        required: false
+        default: true
+        type: boolean
+      build_ios:
+        description: 'Build iOS (unsigned .ipa)'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UNITY_EDITOR_VERSION: '6000.5.7f1'
+  UNITY_FORMAT: 'github'
+  UNITY_NON_INTERACTIVE: '1'
+  TZ: 'Asia/Shanghai'
+
+jobs:
+  build-android:
+    name: Build Android (.apk)
+    if: github.event_name != 'workflow_dispatch' || inputs.build_android
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository & public submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Checkout private example_chart
+        env:
+          EXAMPLE_CHART_PAT: ${{ secrets.EXAMPLE_CHART_PAT }}
+        run: |
+          if [ -z "$EXAMPLE_CHART_PAT" ]; then
+            echo "::notice::EXAMPLE_CHART_PAT secret not set; building without built-in example_chart."
+            exit 0
+          fi
+          rm -rf Assets/StreamingAssets/example_chart
+          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$EXAMPLE_CHART_PAT" | base64 | tr -d '\n')"
+          git -c "http.https://github.com/.extraheader=$AUTH_HEADER" \
+            clone --depth 1 https://github.com/Windoooors/Purimai-ExampleChart.git Assets/StreamingAssets/example_chart
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore NuGetForUnity packages
+        run: |
+          dotnet tool install --global NuGetForUnity.Cli
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          nugetforunity restore .
+
+      - name: Install Unity CLI
+        uses: Unity-Technologies/setup-unity-cli@v1
+
+      - name: Restore Unity download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.config/unityhub/downloads
+          key: unity-downloads-${{ runner.os }}-${{ env.UNITY_EDITOR_VERSION }}-android
+
+      - name: Compute Library cache key
+        id: cache-key
+        run: echo "key=$(unity cache key --target Android --format human)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore project Library folder
+        uses: actions/cache@v4
+        with:
+          path: ./Library
+          key: unity-library-${{ runner.os }}-${{ steps.cache-key.outputs.key }}-${{ hashFiles('Assets/packages.config') }}
+          restore-keys: |
+            unity-library-${{ runner.os }}-${{ steps.cache-key.outputs.key }}-
+            unity-library-${{ runner.os }}-
+
+      - name: Install Ubuntu runtime libraries for Unity Editor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            libgl1 libglu1-mesa libgtk-3-0t64 libnss3 \
+            libasound2t64 libgbm1 libdrm2 libxtst6 \
+            libxrandr2 libxcursor1 libxcomposite1 libxdamage1 \
+            libxfixes3 libxi6 libxrender1 libxext6 \
+            libsm6 libice6 libxkbcommon0 libpango-1.0-0 \
+            libpangocairo-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 libatk1.0-0t64 \
+            libatk-bridge2.0-0t64 libcups2t64 libdbus-1-3 libnotify4 \
+            libsecret-1-0
+
+      - name: Install Unity Editor & Android modules
+        run: unity install "$UNITY_EDITOR_VERSION" --yes --accept-eula --module android --child-modules
+
+      - name: Activate Unity license
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_LICENSE_FILE_BASE64: ${{ secrets.UNITY_LICENSE_FILE_BASE64 }}
+          UNITY_LICENSE_SERIAL: ${{ secrets.UNITY_LICENSE_SERIAL }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then
+            printf '%s' "$UNITY_LICENSE" > unity.ulf
+            unity license activate --file unity.ulf
+            rm -f unity.ulf
+          elif [ -n "$UNITY_LICENSE_FILE_BASE64" ]; then
+            printf '%s' "$UNITY_LICENSE_FILE_BASE64" | base64 --decode > unity.ulf
+            unity license activate --file unity.ulf
+            rm -f unity.ulf
+          elif [ -n "$UNITY_LICENSE_SERIAL" ]; then
+            echo "::add-mask::$UNITY_LICENSE_SERIAL"
+            unity license activate
+          else
+            echo "::error::Missing Unity license secret. Set UNITY_LICENSE (contents of Unity_lic.ulf) in Repository Secrets."
+            exit 1
+          fi
+
+      - name: Build Android APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          UNITY_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          UNITY_ANDROID_KEY_ALIAS_PASSWORD: ${{ secrets.ANDROID_KEY_ALIAS_PASS }}
+        run: |
+          mkdir -p build/Android
+          SIGN_ARGS=()
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEY_ALIAS" ]; then
+            SIGN_ARGS=(
+              --android-keystore-base64 "$ANDROID_KEYSTORE_BASE64"
+              --android-key-alias "$ANDROID_KEY_ALIAS"
+            )
+          fi
+          unity build \
+            --profile "Assets/Settings/Build Profiles/Android™ Profile.asset" \
+            --android-export-type apk \
+            --output ./build/Android/Purimai.apk \
+            --log-file ./Logs/build-android.log \
+            --allow-dirty-build \
+            "${SIGN_ARGS[@]}"
+
+      - name: Upload Android APK artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Purimai-Android
+          path: build/Android/*.apk
+          if-no-files-found: error
+
+      - name: Upload Android build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Purimai-Android-BuildLog
+          path: Logs/build-android.log
+          if-no-files-found: ignore
+
+      - name: Return serial license seat
+        if: always() && env.HAS_SERIAL != ''
+        env:
+          HAS_SERIAL: ${{ secrets.UNITY_LICENSE_SERIAL }}
+        run: unity license return --yes
+
+  build-ios:
+    name: Build iOS (unsigned .ipa)
+    if: github.event_name != 'workflow_dispatch' || inputs.build_ios
+    runs-on: macos-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout repository & public submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Checkout private example_chart
+        env:
+          EXAMPLE_CHART_PAT: ${{ secrets.EXAMPLE_CHART_PAT }}
+        run: |
+          if [ -z "$EXAMPLE_CHART_PAT" ]; then
+            echo "::notice::EXAMPLE_CHART_PAT secret not set; building without built-in example_chart."
+            exit 0
+          fi
+          rm -rf Assets/StreamingAssets/example_chart
+          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$EXAMPLE_CHART_PAT" | base64 | tr -d '\n')"
+          git -c "http.https://github.com/.extraheader=$AUTH_HEADER" \
+            clone --depth 1 https://github.com/Windoooors/Purimai-ExampleChart.git Assets/StreamingAssets/example_chart
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore NuGetForUnity packages
+        run: |
+          dotnet tool install --global NuGetForUnity.Cli
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          nugetforunity restore .
+
+      - name: Install Unity CLI
+        uses: Unity-Technologies/setup-unity-cli@v1
+
+      - name: Restore Unity download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.config/unityhub/downloads
+          key: unity-downloads-${{ runner.os }}-${{ env.UNITY_EDITOR_VERSION }}-ios
+
+      - name: Compute Library cache key
+        id: cache-key
+        run: echo "key=$(unity cache key --target iOS --format human)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore project Library folder
+        uses: actions/cache@v4
+        with:
+          path: ./Library
+          key: unity-library-${{ runner.os }}-${{ steps.cache-key.outputs.key }}-${{ hashFiles('Assets/packages.config') }}
+          restore-keys: |
+            unity-library-${{ runner.os }}-${{ steps.cache-key.outputs.key }}-
+            unity-library-${{ runner.os }}-
+
+      - name: Install Unity Editor & iOS module
+        run: unity install "$UNITY_EDITOR_VERSION" --yes --accept-eula --module ios
+
+      - name: Activate Unity license
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_LICENSE_FILE_BASE64: ${{ secrets.UNITY_LICENSE_FILE_BASE64 }}
+          UNITY_LICENSE_SERIAL: ${{ secrets.UNITY_LICENSE_SERIAL }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then
+            printf '%s' "$UNITY_LICENSE" > unity.ulf
+            unity license activate --file unity.ulf
+            rm -f unity.ulf
+          elif [ -n "$UNITY_LICENSE_FILE_BASE64" ]; then
+            printf '%s' "$UNITY_LICENSE_FILE_BASE64" | base64 --decode > unity.ulf
+            unity license activate --file unity.ulf
+            rm -f unity.ulf
+          elif [ -n "$UNITY_LICENSE_SERIAL" ]; then
+            echo "::add-mask::$UNITY_LICENSE_SERIAL"
+            unity license activate
+          else
+            echo "::error::Missing Unity license secret. Set UNITY_LICENSE (contents of Unity_lic.ulf) in Repository Secrets."
+            exit 1
+          fi
+
+      - name: Export iOS Xcode project
+        run: |
+          mkdir -p build/iOS
+          unity build \
+            --profile "Assets/Settings/Build Profiles/iOS Profile.asset" \
+            --output ./build/iOS/XcodeProject \
+            --log-file ./Logs/build-ios.log \
+            --allow-dirty-build
+
+      - name: Compile Xcode project & package unsigned .ipa
+        run: |
+          XCODE_DIR="build/iOS/XcodeProject"
+          if [ -f "$XCODE_DIR/Podfile" ]; then
+            pod install --project-directory="$XCODE_DIR"
+            TARGET_ARGS=(-workspace "$XCODE_DIR/Unity-iPhone.xcworkspace")
+          else
+            TARGET_ARGS=(-project "$XCODE_DIR/Unity-iPhone.xcodeproj")
+          fi
+
+          xcodebuild \
+            "${TARGET_ARGS[@]}" \
+            -scheme Unity-iPhone \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/iOS/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            build
+
+          APP_PATH=$(find build/iOS/DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "::error::Failed to locate built .app bundle in DerivedData."
+            exit 1
+          fi
+
+          mkdir -p build/iOS/ipa_stage/Payload
+          cp -R "$APP_PATH" build/iOS/ipa_stage/Payload/
+          (
+            cd build/iOS/ipa_stage
+            zip -qry ../Purimai-iOS.ipa Payload
+          )
+          rm -rf build/iOS/ipa_stage
+
+      - name: Upload iOS IPA artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Purimai-iOS
+          path: build/iOS/Purimai-iOS.ipa
+          if-no-files-found: error
+
+      - name: Upload iOS build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Purimai-iOS-BuildLog
+          path: Logs/build-ios.log
+          if-no-files-found: ignore
+
+      - name: Return serial license seat
+        if: always() && env.HAS_SERIAL != ''
+        env:
+          HAS_SERIAL: ${{ secrets.UNITY_LICENSE_SERIAL }}
+        run: unity license return --yes

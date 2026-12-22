@@ -3,7 +3,9 @@ import promptAction from '@ohos.promptAction';
 import { AbilityConstant, common, OpenLinkOptions, UIAbility, Want } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo, fileUri } from '@kit.CoreFileKit';
+import { uniformTypeDescriptor } from '@kit.ArkData';
 import { i18n } from '@kit.LocalizationKit';
+import { systemShare } from '@kit.ShareKit';
 import { privacyManager } from '@kit.StoreKit';
 import {
   REGISTER_GLOBAL_CALL_OBJECT,
@@ -24,6 +26,41 @@ interface PendingImportRecord {
 
 const PRIVACY_BRIDGE_NAME: string = 'PrivacyBridge';
 const LOCALIZATION_BRIDGE_NAME: string = 'LocalizationBridge';
+const SHARE_BRIDGE_NAME: string = 'ShareBridge';
+
+class ShareBridge {
+  private context: common.UIAbilityContext;
+
+  constructor(context: common.UIAbilityContext) {
+    this.context = context;
+  }
+
+  shareFile(filePath: string, title: string): void {
+    if (!filePath || filePath.length === 0) {
+      return;
+    }
+
+    try {
+      const uri = fileUri.getUriFromPath(filePath);
+      const sharedData = new systemShare.SharedData({
+        utd: uniformTypeDescriptor.UniformDataType.ZIP_ARCHIVE,
+        uri: uri,
+        title: title && title.length > 0 ? title : 'Purimai Logs'
+      });
+
+      const controller = new systemShare.ShareController(sharedData);
+      controller.show(this.context, {
+        selectionMode: systemShare.SelectionMode.SINGLE,
+        previewMode: systemShare.SharePreviewMode.DETAIL
+      }).catch((err: BusinessError) => {
+        TuanjieLog.error(`[Share] ShareController.show failed (${err.code}): ${err.message}`);
+      });
+    } catch (err) {
+      const error = err as BusinessError;
+      TuanjieLog.error(`[Share] shareFile failed (${error.code}): ${error.message}`);
+    }
+  }
+}
 
 class LocalizationBridge {
   private context: common.UIAbilityContext;
@@ -189,6 +226,7 @@ export default class TuanjiePlayerAbility extends UIAbility {
   private tuanjiePlayer: TuanjiePlayer = TuanjiePlayer.getInstance();
   private privacyBridge: PrivacyBridge | null = null;
   private localizationBridge: LocalizationBridge | null = null;
+  private shareBridge: ShareBridge | null = null;
   private importSeq: number = 0;
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
@@ -198,11 +236,15 @@ export default class TuanjiePlayerAbility extends UIAbility {
     REGISTER_GLOBAL_CALL_OBJECT(PRIVACY_BRIDGE_NAME, this.privacyBridge);
     this.localizationBridge = new LocalizationBridge(this.context);
     REGISTER_GLOBAL_CALL_OBJECT(LOCALIZATION_BRIDGE_NAME, this.localizationBridge);
+    this.shareBridge = new ShareBridge(this.context);
+    REGISTER_GLOBAL_CALL_OBJECT(SHARE_BRIDGE_NAME, this.shareBridge);
     this.tuanjiePlayer.onCreate(this.context, want, launchParam);
     this.handleIncomingWant(want);
   }
 
   onDestroy(): void {
+    UNREGISTER_GLOBAL_CALL_OBJECT(SHARE_BRIDGE_NAME);
+    this.shareBridge = null;
     UNREGISTER_GLOBAL_CALL_OBJECT(LOCALIZATION_BRIDGE_NAME);
     this.localizationBridge = null;
     UNREGISTER_GLOBAL_CALL_OBJECT(PRIVACY_BRIDGE_NAME);

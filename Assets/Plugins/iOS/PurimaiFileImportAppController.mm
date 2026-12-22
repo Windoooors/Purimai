@@ -383,4 +383,43 @@ IMPL_APP_CONTROLLER_SUBCLASS(PurimaiFileImportAppController)
 
 @end
 
+extern "C" void Purimai_ShareFile(const char* filePathUtf8)
+{
+    if (filePathUtf8 == nullptr)
+        return;
+
+    NSString* filePath = [NSString stringWithUTF8String:filePathUtf8];
+    if (filePath == nil || filePath.length == 0)
+        return;
+
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (![[NSFileManager defaultManager] fileExistsAtPath:filePath])
+            return;
+
+        NSURL* fileUrl = [NSURL fileURLWithPath:filePath];
+        UIViewController* presenter = UnityGetGLViewController();
+        while (presenter.presentedViewController != nil)
+            presenter = presenter.presentedViewController;
+
+        if (presenter == nil)
+            return;
+
+        UIActivityViewController* activityVC =
+            [[UIActivityViewController alloc] initWithActivityItems:@[fileUrl] applicationActivities:nil];
+
+        UIPopoverPresentationController* popover = activityVC.popoverPresentationController;
+        if (popover != nil)
+        {
+            popover.sourceView = presenter.view;
+            popover.sourceRect = CGRectMake(CGRectGetMidX(presenter.view.bounds),
+                                            CGRectGetMidY(presenter.view.bounds),
+                                            1.0,
+                                            1.0);
+            popover.permittedArrowDirections = 0;
+        }
+
+        [presenter presentViewController:activityVC animated:YES completion:nil];
+    });
+}
+
 #endif

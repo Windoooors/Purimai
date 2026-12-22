@@ -159,6 +159,10 @@ MonoBehaviour:
     m_Key: settings.language
     m_Metadata:
       m_Items: []
+  - m_Id: 101625001000000000
+    m_Key: settings.export_logs
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

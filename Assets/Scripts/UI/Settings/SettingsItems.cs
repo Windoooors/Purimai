@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Logging;
 
 namespace UI.Settings
 {
@@ -300,6 +301,19 @@ namespace UI.Settings
                 }
             }
 #endif
+            ,
+            new()
+            {
+                Identifier = "advanced",
+                Items = new List<SettingsItem>
+                {
+                    new("export_logs", new ButtonValueSet
+                    {
+                        OnClick = LogExporter.ExportLogs,
+                        ButtonTextLocalizationEntry = "settings.export"
+                    })
+                }
+            }
 #if UNITY_OPENHARMONY
             ,
             new()

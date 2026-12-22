@@ -13,6 +13,7 @@ namespace Editor
     {
         private const string AndroidNs = "http://schemas.android.com/apk/res/android";
         private const string ImportActivityClassName = "org.setchin.purimai.fileimport.PurimaiFileImportActivity";
+        private const string LogShareProviderClassName = "org.setchin.purimai.fileimport.PurimaiLogShareProvider";
         private const string DefaultUnityActivityName = "com.unity3d.player.UnityPlayerActivity";
 
         private static readonly string[] SupportedExtensions =
@@ -77,6 +78,8 @@ namespace Editor
             activityElem.AppendChild(CreateExtensionViewFilter(doc, includeWildcardMime: true, supportsPathSuffix));
             activityElem.AppendChild(CreateExtensionViewFilter(doc, includeWildcardMime: false, supportsPathSuffix));
             activityElem.AppendChild(CreateShareStreamFilter(doc));
+
+            EnsureLogShareProvider(doc);
 
             var settings = new XmlWriterSettings
             {
@@ -269,6 +272,33 @@ namespace Editor
             var elem = doc.CreateElement("data");
             SetAndroidAttribute(doc, elem, attrName, value);
             parent.AppendChild(elem);
+        }
+
+        private static void EnsureLogShareProvider(XmlDocument doc)
+        {
+            if (doc.GetElementsByTagName("application").Item(0) is not XmlElement appElem)
+                return;
+
+            var toRemove = new System.Collections.Generic.List<XmlNode>();
+            foreach (XmlNode child in appElem.ChildNodes)
+            {
+                if (child is XmlElement elem &&
+                    elem.Name == "provider" &&
+                    string.Equals(elem.GetAttribute("name", AndroidNs), LogShareProviderClassName, StringComparison.Ordinal))
+                {
+                    toRemove.Add(child);
+                }
+            }
+
+            foreach (var node in toRemove)
+                appElem.RemoveChild(node);
+
+            var provider = doc.CreateElement("provider");
+            SetAndroidAttribute(doc, provider, "name", LogShareProviderClassName);
+            SetAndroidAttribute(doc, provider, "authorities", "${applicationId}.logshare");
+            SetAndroidAttribute(doc, provider, "exported", "false");
+            SetAndroidAttribute(doc, provider, "grantUriPermissions", "true");
+            appElem.AppendChild(provider);
         }
 
         private static void SetAndroidAttribute(XmlDocument doc, XmlElement elem, string localName, string value)

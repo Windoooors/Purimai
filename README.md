@@ -28,6 +28,8 @@ This project is still under construction.
 - [ImageSharp](https://github.com/SixLabors/ImageSharp)
 - [NaturalStringComparer](https://github.com/GihanSoft/NaturalStringComparer)
 - [TinyPinyin.Net](https://github.com/hueifeng/TinyPinyin.Net)
+- [MajSimai](https://github.com/TeamMajdata/MajSimai)
+- [Serilog](https://github.com/serilog/serilog)
 
 ### Similar Projects
 - [MajdataPlay](https://github.com/LingFeng-bbben/MajdataPlay)

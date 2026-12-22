@@ -378,6 +378,14 @@ MonoBehaviour:
     m_Localized: B. 50ms
     m_Metadata:
       m_Items: []
+  - m_Id: 147050001000000000
+    m_Localized: "\u5BFC\u51FA\u65E5\u5FD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 147050002000000000
+    m_Localized: "\u5BFC\u51FA"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

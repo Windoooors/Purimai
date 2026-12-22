@@ -371,6 +371,14 @@ MonoBehaviour:
     m_Key: settings.fast_late_display_level.non_perfect_break
     m_Metadata:
       m_Items: []
+  - m_Id: 147050001000000000
+    m_Key: settings.export_logs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 147050002000000000
+    m_Key: settings.export
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
