@@ -1,10 +1,8 @@
-# Purimai Mobile CI (Android .apk & iOS unsigned .ipa on a single macOS runner)
+# Purimai Mobile CI (Android split .apk & iOS unsigned .ipa on a self-hosted macOS runner)
 #
-# Required Repository Secret (Settings -> Secrets and variables -> Actions):
-#   UNITY_LICENSE                 Raw XML contents of Unity_lic.ulf
-#                                 (Alternatively, set UNITY_LICENSE_FILE_BASE64 or UNITY_LICENSE_SERIAL.)
+# Security: Triggered ONLY by `v*` tag pushes and manual `workflow_dispatch` (never pull_request).
 #
-# Optional Repository Secrets:
+# Optional Repository Secrets (Settings -> Secrets and variables -> Actions):
 #   EXAMPLE_CHART_PAT             GitHub Personal Access Token (Fine-grained PAT with Read-only
 #                                 Contents access to Windoooors/Purimai-ExampleChart) to bundle
 #                                 Assets/StreamingAssets/example_chart into the build.
@@ -47,12 +45,18 @@ env:
 
 jobs:
   build-mobile:
-    name: Build Mobile (macOS)
+    name: Build Mobile (Self-hosted macOS)
     if: github.event_name != 'workflow_dispatch' || inputs.build_android || inputs.build_ios
-    runs-on: macos-latest
-    timeout-minutes: 150
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 90
 
     steps:
+      - name: Ensure Homebrew & dotnet tools are on PATH
+        run: |
+          echo "/opt/homebrew/bin" >> "$GITHUB_PATH"
+          echo "/usr/local/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
       - name: Resolve build targets
         id: targets
         run: |
@@ -68,6 +72,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
+          clean: false
+
+      - name: Clean previous build outputs while keeping Library cache
+        run: |
+          rm -rf build Logs/build-android.log Logs/build-ios.log
+          git clean -ffd -e Library/ -e Assets/Packages/ -e Assets/StreamingAssets/example_chart/
 
       - name: Checkout private example_chart
         env:
@@ -88,60 +98,26 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Restore NuGetForUnity packages
+        env:
+          DOTNET_ROLL_FORWARD: 'Major'
         run: |
-          dotnet tool install --global NuGetForUnity.Cli
-          export PATH="$PATH:$HOME/.dotnet/tools"
+          if ! command -v nugetforunity >/dev/null 2>&1; then
+            dotnet tool install --global NuGetForUnity.Cli
+          fi
           nugetforunity restore .
 
-      - name: Install Unity CLI
-        uses: Unity-Technologies/setup-unity-cli@v1
-
-      - name: Compute Library cache key
-        id: cache-key
-        run: echo "key=$(unity cache key --target iOS --format human)" >> "$GITHUB_OUTPUT"
-
-      - name: Restore project Library folder
-        uses: actions/cache@v4
-        with:
-          path: ./Library
-          key: unity-library-macos-${{ steps.cache-key.outputs.key }}-${{ hashFiles('Assets/packages.config') }}
-          restore-keys: |
-            unity-library-macos-${{ steps.cache-key.outputs.key }}-
-            unity-library-macos-
-
-      - name: Install Unity Editor & selected platform modules
+      - name: Verify local Unity CLI & Editor installation
         run: |
-          MODULE_ARGS=()
-          if [ "${{ steps.targets.outputs.android }}" = "true" ]; then
-            MODULE_ARGS+=(--module android --child-modules)
-          fi
-          if [ "${{ steps.targets.outputs.ios }}" = "true" ]; then
-            MODULE_ARGS+=(--module ios)
-          fi
-          unity install "$UNITY_EDITOR_VERSION" --yes --accept-eula "${MODULE_ARGS[@]}"
-
-      - name: Activate Unity license
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_LICENSE_FILE_BASE64: ${{ secrets.UNITY_LICENSE_FILE_BASE64 }}
-          UNITY_LICENSE_SERIAL: ${{ secrets.UNITY_LICENSE_SERIAL }}
-        run: |
-          LICENSE_DIR="/Library/Application Support/Unity"
-          if [ -n "$UNITY_LICENSE" ]; then
-            sudo mkdir -p "$LICENSE_DIR"
-            printf '%s' "$UNITY_LICENSE" | sudo tee "$LICENSE_DIR/Unity_lic.ulf" > /dev/null
-            sudo chmod 644 "$LICENSE_DIR/Unity_lic.ulf"
-          elif [ -n "$UNITY_LICENSE_FILE_BASE64" ]; then
-            sudo mkdir -p "$LICENSE_DIR"
-            printf '%s' "$UNITY_LICENSE_FILE_BASE64" | base64 --decode | sudo tee "$LICENSE_DIR/Unity_lic.ulf" > /dev/null
-            sudo chmod 644 "$LICENSE_DIR/Unity_lic.ulf"
-          elif [ -n "$UNITY_LICENSE_SERIAL" ]; then
-            echo "::add-mask::$UNITY_LICENSE_SERIAL"
-            unity license activate
-          else
-            echo "::error::Missing Unity license secret. Set UNITY_LICENSE (contents of Unity_lic.ulf) in Repository Secrets."
+          if ! command -v unity >/dev/null 2>&1; then
+            echo "::error::Unity CLI ('unity') not found on PATH. Install it via Homebrew or https://unity.com/install.sh."
             exit 1
           fi
+          EDITOR_ROOT=$(unity editors path "$UNITY_EDITOR_VERSION" --no-banner --format human | tail -n 1)
+          if [ -z "$EDITOR_ROOT" ] || [ ! -d "$EDITOR_ROOT" ]; then
+            echo "::error::Unity Editor $UNITY_EDITOR_VERSION is not installed on this self-hosted runner."
+            exit 1
+          fi
+          echo "Using local Unity Editor at: $EDITOR_ROOT"
 
       - name: Build Android APK
         if: steps.targets.outputs.android == 'true'
@@ -319,9 +295,3 @@ jobs:
             Logs/build-android.log
             Logs/build-ios.log
           if-no-files-found: ignore
-
-      - name: Return serial license seat
-        if: always() && env.HAS_SERIAL != ''
-        env:
-          HAS_SERIAL: ${{ secrets.UNITY_LICENSE_SERIAL }}
-        run: unity license return --yes
