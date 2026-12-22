@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -8,7 +9,6 @@ using UnityEngine;
 using UnityEditor.Build.Profile;
 #endif
 #if UNITY_IOS
-using System.IO;
 using UnityEditor.Callbacks;
 using UnityEditor.iOS.Xcode;
 #endif
@@ -58,15 +58,23 @@ namespace Editor
 
         public void OnPreprocessBuild(BuildReport report)
         {
-            var hasCiRunNumber = TryGetCiRunNumber(out var ciRunNumber);
-            if (!hasCiRunNumber && !IsEnabled)
-                return;
+            try
+            {
+                var hasCiRunNumber = TryGetCiRunNumber(out var ciRunNumber);
+                if (!hasCiRunNumber && !IsEnabled)
+                    return;
 
-            var tagVersionUpdated = TrySyncBundleVersionFromGitTag();
-            var buildNumberUpdated = IncrementForTarget(report.summary.platform, hasCiRunNumber ? ciRunNumber : null);
+                var tagVersionUpdated = TrySyncBundleVersionFromGitTag();
+                var buildNumberUpdated = IncrementForTarget(report.summary.platform, hasCiRunNumber ? ciRunNumber : null);
 
-            if (tagVersionUpdated && !buildNumberUpdated)
-                SavePlayerSettings();
+                if (tagVersionUpdated && !buildNumberUpdated)
+                    SavePlayerSettings();
+            }
+            finally
+            {
+                if (report.summary.platform == BuildTarget.Android)
+                    TryConfigureAndroidKeystoreFromEnv();
+            }
         }
 
         public static bool IncrementForTarget(BuildTarget target, int? ciRunNumber = null)
@@ -201,6 +209,27 @@ namespace Editor
             PlayerSettings.bundleVersion = version;
             Debug.Log($"[AutoIncrementBuildNumber] Synced bundleVersion from Git tag '{refName}': {previous} -> {version}");
             return true;
+        }
+
+        private static void TryConfigureAndroidKeystoreFromEnv()
+        {
+            var keystorePath = (Environment.GetEnvironmentVariable("PURIMAI_ANDROID_KEYSTORE_PATH") ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(keystorePath) || !File.Exists(keystorePath))
+                return;
+
+            var keystorePass = Environment.GetEnvironmentVariable("PURIMAI_ANDROID_KEYSTORE_PASS") ?? string.Empty;
+            var keyAlias = (Environment.GetEnvironmentVariable("PURIMAI_ANDROID_KEY_ALIAS") ?? string.Empty).Trim();
+            var keyAliasPass = Environment.GetEnvironmentVariable("PURIMAI_ANDROID_KEY_ALIAS_PASS") ?? string.Empty;
+
+            if (string.IsNullOrEmpty(keyAlias))
+                return;
+
+            PlayerSettings.Android.useCustomKeystore = true;
+            PlayerSettings.Android.keystoreName = keystorePath;
+            PlayerSettings.Android.keystorePass = keystorePass;
+            PlayerSettings.Android.keyaliasName = keyAlias;
+            PlayerSettings.Android.keyaliasPass = keyAliasPass;
+            Debug.Log($"[AutoIncrementBuildNumber] Configured Android release keystore (alias: {keyAlias}).");
         }
 
         private static void SavePlayerSettings()

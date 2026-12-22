@@ -1,10 +1,7 @@
-# Purimai Mobile CI (Android .apk & iOS unsigned .ipa)
+# Purimai Mobile CI (Android .apk & iOS unsigned .ipa on a single macOS runner)
 #
 # Required Repository Secret (Settings -> Secrets and variables -> Actions):
-#   UNITY_LICENSE                 Raw XML contents of your local Personal license file:
-#                                   macOS:   /Library/Application Support/Unity/Unity_lic.ulf
-#                                   Windows: C:\ProgramData\Unity\Unity_lic.ulf
-#                                   Linux:   ~/.local/share/unity3d/Unity/Unity_lic.ulf
+#   UNITY_LICENSE                 Raw XML contents of Unity_lic.ulf
 #                                 (Alternatively, set UNITY_LICENSE_FILE_BASE64 or UNITY_LICENSE_SERIAL.)
 #
 # Optional Repository Secrets:
@@ -36,7 +33,7 @@ on:
         type: boolean
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-mobile-${{ github.ref }}
@@ -49,154 +46,24 @@ env:
   TZ: 'Asia/Shanghai'
 
 jobs:
-  build-android:
-    name: Build Android (.apk)
-    if: github.event_name != 'workflow_dispatch' || inputs.build_android
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-
-    steps:
-      - name: Checkout repository & public submodules
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Checkout private example_chart
-        env:
-          EXAMPLE_CHART_PAT: ${{ secrets.EXAMPLE_CHART_PAT }}
-        run: |
-          if [ -z "$EXAMPLE_CHART_PAT" ]; then
-            echo "::notice::EXAMPLE_CHART_PAT secret not set; building without built-in example_chart."
-            exit 0
-          fi
-          rm -rf Assets/StreamingAssets/example_chart
-          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$EXAMPLE_CHART_PAT" | base64 | tr -d '\n')"
-          git -c "http.https://github.com/.extraheader=$AUTH_HEADER" \
-            clone --depth 1 https://github.com/Windoooors/Purimai-ExampleChart.git Assets/StreamingAssets/example_chart
-
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x'
-
-      - name: Restore NuGetForUnity packages
-        run: |
-          dotnet tool install --global NuGetForUnity.Cli
-          export PATH="$PATH:$HOME/.dotnet/tools"
-          nugetforunity restore .
-
-      - name: Install Unity CLI
-        uses: Unity-Technologies/setup-unity-cli@v1
-
-      - name: Restore Unity download cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.config/unityhub/downloads
-          key: unity-downloads-${{ runner.os }}-${{ env.UNITY_EDITOR_VERSION }}-android
-
-      - name: Compute Library cache key
-        id: cache-key
-        run: echo "key=$(unity cache key --target Android --format human)" >> "$GITHUB_OUTPUT"
-
-      - name: Restore project Library folder
-        uses: actions/cache@v4
-        with:
-          path: ./Library
-          key: unity-library-${{ runner.os }}-${{ steps.cache-key.outputs.key }}-${{ hashFiles('Assets/packages.config') }}
-          restore-keys: |
-            unity-library-${{ runner.os }}-${{ steps.cache-key.outputs.key }}-
-            unity-library-${{ runner.os }}-
-
-      - name: Install Ubuntu runtime libraries for Unity Editor
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
-            libgl1 libglu1-mesa libgtk-3-0t64 libnss3 \
-            libasound2t64 libgbm1 libdrm2 libxtst6 \
-            libxrandr2 libxcursor1 libxcomposite1 libxdamage1 \
-            libxfixes3 libxi6 libxrender1 libxext6 \
-            libsm6 libice6 libxkbcommon0 libpango-1.0-0 \
-            libpangocairo-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 libatk1.0-0t64 \
-            libatk-bridge2.0-0t64 libcups2t64 libdbus-1-3 libnotify4 \
-            libsecret-1-0
-
-      - name: Install Unity Editor & Android modules
-        run: unity install "$UNITY_EDITOR_VERSION" --yes --accept-eula --module android --child-modules
-
-      - name: Activate Unity license
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_LICENSE_FILE_BASE64: ${{ secrets.UNITY_LICENSE_FILE_BASE64 }}
-          UNITY_LICENSE_SERIAL: ${{ secrets.UNITY_LICENSE_SERIAL }}
-        run: |
-          if [ -n "$UNITY_LICENSE" ]; then
-            printf '%s' "$UNITY_LICENSE" > unity.ulf
-            unity license activate --file unity.ulf
-            rm -f unity.ulf
-          elif [ -n "$UNITY_LICENSE_FILE_BASE64" ]; then
-            printf '%s' "$UNITY_LICENSE_FILE_BASE64" | base64 --decode > unity.ulf
-            unity license activate --file unity.ulf
-            rm -f unity.ulf
-          elif [ -n "$UNITY_LICENSE_SERIAL" ]; then
-            echo "::add-mask::$UNITY_LICENSE_SERIAL"
-            unity license activate
-          else
-            echo "::error::Missing Unity license secret. Set UNITY_LICENSE (contents of Unity_lic.ulf) in Repository Secrets."
-            exit 1
-          fi
-
-      - name: Build Android APK
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          UNITY_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASS }}
-          UNITY_ANDROID_KEY_ALIAS_PASSWORD: ${{ secrets.ANDROID_KEY_ALIAS_PASS }}
-        run: |
-          mkdir -p build/Android
-          SIGN_ARGS=()
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEY_ALIAS" ]; then
-            SIGN_ARGS=(
-              --android-keystore-base64 "$ANDROID_KEYSTORE_BASE64"
-              --android-key-alias "$ANDROID_KEY_ALIAS"
-            )
-          fi
-          unity build \
-            --profile "Assets/Settings/Build Profiles/Android™ Profile.asset" \
-            --android-export-type apk \
-            --output ./build/Android/Purimai.apk \
-            --log-file ./Logs/build-android.log \
-            --allow-dirty-build \
-            "${SIGN_ARGS[@]}"
-
-      - name: Upload Android APK artifact
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Purimai-Android
-          path: build/Android/*.apk
-          if-no-files-found: error
-
-      - name: Upload Android build log on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Purimai-Android-BuildLog
-          path: Logs/build-android.log
-          if-no-files-found: ignore
-
-      - name: Return serial license seat
-        if: always() && env.HAS_SERIAL != ''
-        env:
-          HAS_SERIAL: ${{ secrets.UNITY_LICENSE_SERIAL }}
-        run: unity license return --yes
-
-  build-ios:
-    name: Build iOS (unsigned .ipa)
-    if: github.event_name != 'workflow_dispatch' || inputs.build_ios
+  build-mobile:
+    name: Build Mobile (macOS)
+    if: github.event_name != 'workflow_dispatch' || inputs.build_android || inputs.build_ios
     runs-on: macos-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
 
     steps:
+      - name: Resolve build targets
+        id: targets
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            echo "android=true" >> "$GITHUB_OUTPUT"
+            echo "ios=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "android=${{ inputs.build_android }}" >> "$GITHUB_OUTPUT"
+            echo "ios=${{ inputs.build_ios }}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout repository & public submodules
         uses: actions/checkout@v4
         with:
@@ -228,12 +95,6 @@ jobs:
 
       - name: Install Unity CLI
         uses: Unity-Technologies/setup-unity-cli@v1
-
-      - name: Restore Unity download cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.config/unityhub/downloads
-          key: unity-downloads-${{ runner.os }}-${{ env.UNITY_EDITOR_VERSION }}-ios
 
       - name: Compute Library cache key
         id: cache-key
@@ -243,13 +104,21 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ./Library
-          key: unity-library-${{ runner.os }}-${{ steps.cache-key.outputs.key }}-${{ hashFiles('Assets/packages.config') }}
+          key: unity-library-macos-${{ steps.cache-key.outputs.key }}-${{ hashFiles('Assets/packages.config') }}
           restore-keys: |
-            unity-library-${{ runner.os }}-${{ steps.cache-key.outputs.key }}-
-            unity-library-${{ runner.os }}-
+            unity-library-macos-${{ steps.cache-key.outputs.key }}-
+            unity-library-macos-
 
-      - name: Install Unity Editor & iOS module
-        run: unity install "$UNITY_EDITOR_VERSION" --yes --accept-eula --module ios
+      - name: Install Unity Editor & selected platform modules
+        run: |
+          MODULE_ARGS=()
+          if [ "${{ steps.targets.outputs.android }}" = "true" ]; then
+            MODULE_ARGS+=(--module android --child-modules)
+          fi
+          if [ "${{ steps.targets.outputs.ios }}" = "true" ]; then
+            MODULE_ARGS+=(--module ios)
+          fi
+          unity install "$UNITY_EDITOR_VERSION" --yes --accept-eula "${MODULE_ARGS[@]}"
 
       - name: Activate Unity license
         env:
@@ -257,14 +126,15 @@ jobs:
           UNITY_LICENSE_FILE_BASE64: ${{ secrets.UNITY_LICENSE_FILE_BASE64 }}
           UNITY_LICENSE_SERIAL: ${{ secrets.UNITY_LICENSE_SERIAL }}
         run: |
+          LICENSE_DIR="/Library/Application Support/Unity"
           if [ -n "$UNITY_LICENSE" ]; then
-            printf '%s' "$UNITY_LICENSE" > unity.ulf
-            unity license activate --file unity.ulf
-            rm -f unity.ulf
+            sudo mkdir -p "$LICENSE_DIR"
+            printf '%s' "$UNITY_LICENSE" | sudo tee "$LICENSE_DIR/Unity_lic.ulf" > /dev/null
+            sudo chmod 644 "$LICENSE_DIR/Unity_lic.ulf"
           elif [ -n "$UNITY_LICENSE_FILE_BASE64" ]; then
-            printf '%s' "$UNITY_LICENSE_FILE_BASE64" | base64 --decode > unity.ulf
-            unity license activate --file unity.ulf
-            rm -f unity.ulf
+            sudo mkdir -p "$LICENSE_DIR"
+            printf '%s' "$UNITY_LICENSE_FILE_BASE64" | base64 --decode | sudo tee "$LICENSE_DIR/Unity_lic.ulf" > /dev/null
+            sudo chmod 644 "$LICENSE_DIR/Unity_lic.ulf"
           elif [ -n "$UNITY_LICENSE_SERIAL" ]; then
             echo "::add-mask::$UNITY_LICENSE_SERIAL"
             unity license activate
@@ -273,7 +143,91 @@ jobs:
             exit 1
           fi
 
+      - name: Build Android APK
+        if: steps.targets.outputs.android == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PURIMAI_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          PURIMAI_ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          PURIMAI_ANDROID_KEY_ALIAS_PASS: ${{ secrets.ANDROID_KEY_ALIAS_PASS }}
+        run: |
+          mkdir -p build/Android
+          KEYSTORE_PATH=""
+          cleanup_keystore() {
+            if [ -n "$KEYSTORE_PATH" ] && [ -f "$KEYSTORE_PATH" ]; then
+              rm -f "$KEYSTORE_PATH"
+            fi
+          }
+          trap cleanup_keystore EXIT
+
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$PURIMAI_ANDROID_KEY_ALIAS" ]; then
+            KEYSTORE_PATH="$RUNNER_TEMP/purimai-release.keystore"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            chmod 600 "$KEYSTORE_PATH"
+            export PURIMAI_ANDROID_KEYSTORE_PATH="$KEYSTORE_PATH"
+          fi
+
+          unity build \
+            --profile "Assets/Settings/Build Profiles/Android™ Profile.asset" \
+            --output ./build/Android/Purimai.apk \
+            --log-file ./Logs/build-android.log \
+            --allow-dirty-build
+
+      - name: Rename Android split APKs
+        if: steps.targets.outputs.android == 'true'
+        run: |
+          mkdir -p build/release
+          EDITOR_ROOT=$(unity editors path "$UNITY_EDITOR_VERSION" --no-banner --format human | tail -n 1)
+          AAPT2=$(find "$EDITOR_ROOT/PlaybackEngines/AndroidPlayer/SDK/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1)
+
+          shopt -s nullglob
+          APKS=(build/Android/*.apk)
+          if [ "${#APKS[@]}" -eq 0 ]; then
+            echo "::error::No APK files found in build/Android/"
+            exit 1
+          fi
+
+          for apk in "${APKS[@]}"; do
+            BADGING=""
+            if [ -n "$AAPT2" ]; then
+              BADGING=$("$AAPT2" dump badging "$apk" || true)
+            fi
+            VERSION_NAME=$(printf '%s\n' "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -n 1)
+            VERSION_CODE=$(printf '%s\n' "$BADGING" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" | head -n 1)
+            [ -z "$VERSION_NAME" ] && VERSION_NAME="${GITHUB_REF_NAME#v}"
+            [ -z "$VERSION_CODE" ] && VERSION_CODE="${GITHUB_RUN_NUMBER}"
+
+            BASENAME=$(basename "$apk")
+            ABI=""
+            case "$BASENAME" in
+              *arm64-v8a*)   ABI="arm64-v8a" ;;
+              *armeabi-v7a*) ABI="armeabi-v7a" ;;
+              *x86_64*)      ABI="x86_64" ;;
+              *x86*)         ABI="x86" ;;
+            esac
+            if [ -z "$ABI" ] && [ -n "$BADGING" ]; then
+              ABI=$(printf '%s\n' "$BADGING" | sed -n "s/^native-code: '\([^']*\)'.*/\1/p" | head -n 1)
+            fi
+
+            if [ -n "$ABI" ]; then
+              DEST="build/release/Purimai.v${VERSION_NAME}.build.${VERSION_CODE}.${ABI}.apk"
+            else
+              DEST="build/release/Purimai.v${VERSION_NAME}.build.${VERSION_CODE}.apk"
+            fi
+            mv "$apk" "$DEST"
+            echo "Packaged Android APK: $DEST"
+          done
+
+      - name: Upload Android APK artifacts
+        if: success() && steps.targets.outputs.android == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Purimai-Android
+          path: build/release/*.apk
+          if-no-files-found: error
+
       - name: Export iOS Xcode project
+        if: steps.targets.outputs.ios == 'true'
         run: |
           mkdir -p build/iOS
           unity build \
@@ -283,6 +237,7 @@ jobs:
             --allow-dirty-build
 
       - name: Compile Xcode project & package unsigned .ipa
+        if: steps.targets.outputs.ios == 'true'
         run: |
           XCODE_DIR="build/iOS/XcodeProject"
           if [ -f "$XCODE_DIR/Podfile" ]; then
@@ -310,28 +265,59 @@ jobs:
             exit 1
           fi
 
-          mkdir -p build/iOS/ipa_stage/Payload
+          IOS_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist" 2>/dev/null || echo "${GITHUB_REF_NAME#v}")
+          IOS_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist" 2>/dev/null || echo "${GITHUB_RUN_NUMBER}")
+          IPA_NAME="Purimai.v${IOS_VERSION}.build.${IOS_BUILD}.ipa"
+
+          mkdir -p build/release build/iOS/ipa_stage/Payload
           cp -R "$APP_PATH" build/iOS/ipa_stage/Payload/
           (
             cd build/iOS/ipa_stage
-            zip -qry ../Purimai-iOS.ipa Payload
+            zip -qry "../../release/${IPA_NAME}" Payload
           )
           rm -rf build/iOS/ipa_stage
+          echo "Packaged iOS IPA: build/release/${IPA_NAME}"
 
       - name: Upload iOS IPA artifact
-        if: success()
+        if: success() && steps.targets.outputs.ios == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Purimai-iOS
-          path: build/iOS/Purimai-iOS.ipa
+          path: build/release/*.ipa
           if-no-files-found: error
 
-      - name: Upload iOS build log on failure
+      - name: Publish GitHub Release
+        if: success() && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          shopt -s nullglob
+          ASSETS=(build/release/*.apk build/release/*.ipa)
+
+          if [ "${#ASSETS[@]}" -eq 0 ]; then
+            echo "::warning::No release assets found to publish."
+            exit 0
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+          else
+            EXTRA_ARGS=(--title "$TAG" --generate-notes)
+            if [[ "$TAG" == *-* ]]; then
+              EXTRA_ARGS+=(--prerelease)
+            fi
+            gh release create "$TAG" "${ASSETS[@]}" "${EXTRA_ARGS[@]}"
+          fi
+
+      - name: Upload build logs on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: Purimai-iOS-BuildLog
-          path: Logs/build-ios.log
+          name: Purimai-BuildLogs
+          path: |
+            Logs/build-android.log
+            Logs/build-ios.log
           if-no-files-found: ignore
 
       - name: Return serial license seat
