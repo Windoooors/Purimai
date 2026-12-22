@@ -14,7 +14,6 @@ using UI.Settings.Managers;
 using UI.Theming;
 using UI.TitleScreen;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
 using Logger = Logging.Logger;
@@ -64,14 +63,35 @@ namespace UI
         public static UIManager Instance => !_instance ? _instance = FindAnyObjectByType<UIManager>() : _instance;
 
         public VisualElement RootElement { get; private set; }
-        
+
+        private void Start()
+        {
+            DontDestroyOnLoad(gameObject);
+        }
+
         private void OnEnable()
         {
             panelRenderer.RegisterUIReloadCallback(OnUIReload);
         }
+
         private void OnDisable()
         {
             panelRenderer.UnregisterUIReloadCallback(OnUIReload);
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (hasFocus)
+                OnApplicationHasFocus?.Invoke();
+            else
+                OnApplicationLoseFocus?.Invoke();
+        }
+
+        private void OnApplicationQuit()
+        {
+            AudioHandlerBase.FreeGlobal();
+
+            SettingsPool.Save();
         }
 
         private async void OnUIReload(PanelRenderer renderer, VisualElement rootElement)
@@ -131,26 +151,6 @@ namespace UI
             {
                 Debug.LogException(e);
             }
-        }
-
-        private void Start()
-        {
-            DontDestroyOnLoad(gameObject);
-        }
-
-        private void OnApplicationFocus(bool hasFocus)
-        {
-            if (hasFocus)
-                OnApplicationHasFocus?.Invoke();
-            else
-                OnApplicationLoseFocus?.Invoke();
-        }
-
-        private void OnApplicationQuit()
-        {
-            AudioHandlerBase.FreeGlobal();
-
-            SettingsPool.Save();
         }
 
         public void ShowCalibrationPanel()

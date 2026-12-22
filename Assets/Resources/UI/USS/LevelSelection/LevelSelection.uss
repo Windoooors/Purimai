@@ -1,3 +1,25 @@
+.confirm-entry .unity-base-text-field__input {
+    opacity: 0;
+    display: none;
+}
+
+.unity-base-text-field__input {
+    background-image: url("project://database/Assets/Textures/UI/Shared/RoundedCornerRect.png?fileID=21300000&guid=5572f605bc32344f4b62167405b480e8&type=3#RoundedCornerRect");
+    background-color: rgba(255, 255, 255, 0);
+    border-width: 0;
+    transition-duration: 0.2s;
+    scale: 1 1;
+    -unity-font-definition: resource("Fonts/LibreBaskerville/LibreBaskerville-Regular-2 SDF");
+    font-size: 18px;
+    -unity-text-align: middle-center;
+    opacity: 1;
+    display: flex;
+}
+
+.unity-base-text-field__input:hover {
+    scale: 0.9 0.9;
+}
+
 .confirm-entry .refresh-button {
     opacity: 0;
     display: none;
@@ -247,4 +269,12 @@
 }
 
 .confirm-entry .sort-button {
+}
+
+.unity-base-text-field__input--placeholder {
+    -unity-font-definition: resource("Fonts/LibreBaskerville/LibreBaskerville-Regular-2 SDF");
+    font-size: 18px;
+    position: relative;
+    -unity-text-align: middle-center;
+    color: rgba(27, 27, 27, 0.467);
 }

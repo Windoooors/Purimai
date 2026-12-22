@@ -5,7 +5,7 @@
     top: 0;
     position: absolute;
     bottom: 0;
-    width: 500px;
+    width: 550px;
     display: flex;
     left: auto;
     right: auto;
@@ -17,11 +17,9 @@
     margin-left: 10px;
 }
 
-
 .unity-scroll-view__content-viewport {
     overflow: visible;
 }
-
 
 .parent {
     position: absolute;

@@ -88,7 +88,11 @@ namespace Game
         private int _slideOrder;
 
         public static NoteGenerator Instance => !_instance
+#if UNITY_6000_5_OR_NEWER
+            ? FindObjectsByType<NoteGenerator>(FindObjectsInactive.Include)[^1]
+#else
             ? FindObjectsByType<NoteGenerator>(FindObjectsInactive.Include, FindObjectsSortMode.None)[^1]
+#endif
             : _instance;
 
         public List<int> CriticalTimeList { get; private set; }
@@ -105,7 +109,9 @@ namespace Game
 
         public void GenerateNotes(SimaiChart simaiChart, float firstNoteTime, bool largeTouches)
         {
-            var noteDataObjects = ChartLoader.ParseChart(simaiChart, firstNoteTime);
+            var timeScale = SettingsPool.GetValue("time_scale") / 100f;
+
+            var noteDataObjects = ChartLoader.ParseChart(simaiChart, firstNoteTime, timeScale);
 
             MirrorNotes(noteDataObjects);
 

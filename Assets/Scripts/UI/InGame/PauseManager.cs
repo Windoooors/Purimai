@@ -29,7 +29,8 @@ namespace UI.InGame
 
             var retryButton = _pausePanelTree.Q<Button>("retry-button");
             retryButton.clicked += Retry;
-            var retryLocalizedString = new LocalizedString("UI.PausePanel", SettingsPool.GetValue("auto_play") == 1 ? "pause_panel.replay" : "pause_panel.retry");
+            var retryLocalizedString = new LocalizedString("UI.PausePanel",
+                SettingsPool.GetValue("auto_play") == 1 ? "pause_panel.replay" : "pause_panel.retry");
             retryButton.text = retryLocalizedString.GetLocalizedString();
 
             var backButton = _pausePanelTree.Q<Button>("back-button");
@@ -75,6 +76,7 @@ namespace UI.InGame
 
                 Destroy(UIManager.Instance.circleMaskManager.gameObject);
 
+                ChartPlayer.Instance.DisposeSongAudioHandler();
                 ChartPlayer.Instance.Maidata.UnloadResources();
 
                 SimulatedSensor.Clear();

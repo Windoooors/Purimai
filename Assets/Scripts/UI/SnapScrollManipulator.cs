@@ -2,6 +2,7 @@ using System;
 using LitMotion;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace UI
@@ -9,32 +10,34 @@ namespace UI
     public class SnapScrollManipulator : Manipulator
     {
         private const float VelocityThreshold = 300f;
+        private const int FrameIntervalMs = 33;
+        private const float SnapDuration = 0.5f;
+        private const float AlignmentTolerance = 0.5f;
+
         private readonly float _itemHeight;
         private readonly float _offset;
 
+
+        public EventHandler<CenteredIndexChangedEventArgs> OnCenteredIndexChanged;
+
+
         public EventHandler<SnapToItemEventArgs> OnSnapToItem;
 
-        private bool _animating;
+        public Func<int, int> ResolveSnapTarget;
 
+        private bool _animationByHand;
+        private int _animationTargetIndex;
         private int _currentIndexAfterAnimation;
-
-        private bool _isPointerDown;
-
-        private float _lastSnappedVelocity;
         private float _lastY;
-
         private IVisualElementScheduledItem _monitorTask;
-
         private MotionHandle _motionHandle;
-
+        private VisualElement _panelRoot;
         private float _scrollDecelerationRate;
-
         private ScrollView _scrollView;
-
+        private bool _touchHeld;
         private TouchTracker _tracker;
-
-        private float _velocity;
-
+        private bool _uiPointerHeld;
+        private int _uiPointerId = -1;
 
         public SnapScrollManipulator(float itemHeight, float offset)
         {
@@ -42,7 +45,35 @@ namespace UI
             _offset = offset;
         }
 
+
         public bool IsLocked { get; set; }
+
+
+        public bool IsInputBlocked { get; set; }
+
+        public bool IsUserDriven { get; private set; }
+
+        public bool IsPointerHeld => _touchHeld || _uiPointerHeld;
+
+
+        public int CenteredIndex { get; private set; }
+
+
+        public int ReferenceIndex => IsAnimating ? _animationTargetIndex : CenteredIndex;
+
+
+        public float Velocity { get; private set; }
+
+        public bool IsAnimating { get; private set; }
+
+
+        public bool IsSettled => _scrollView != null && !IsPointerHeld && !IsAnimating &&
+                                 math.abs(Velocity) < VelocityThreshold &&
+                                 math.abs(_scrollView.scrollOffset.y - IndexToOffset(CenteredIndex)) <=
+                                 AlignmentTolerance;
+
+        public event Action OnUserInteractionStarted;
+        public event Action OnPointerHeldChanged;
 
         protected override void RegisterCallbacksOnTarget()
         {
@@ -51,48 +82,92 @@ namespace UI
 
             _scrollDecelerationRate = _scrollView.scrollDecelerationRate;
 
-            _tracker = new TouchTracker(target, () =>
-            {
-                if (IsLocked)
-                    return;
+            _tracker = new TouchTracker(target, OnTouchPressed, OnTouchReleased);
 
-                _isPointerDown = true;
+            _monitorTask = _scrollView.schedule.Execute(OnFrameUpdate).Every(FrameIntervalMs);
 
-                _scrollView.scrollDecelerationRate = _scrollDecelerationRate;
+            _scrollView.verticalScroller.valueChanged += OnScrollValueChanged;
 
-                StopSnapping();
-            }, () =>
-            {
-                if (IsLocked || !_isPointerDown)
-                    return;
-
-                _isPointerDown = false;
-            });
-
-            _monitorTask = _scrollView.schedule.Execute(OnFrameUpdate).Every(33);
-
+            target.RegisterCallback<PointerDownEvent>(OnPointerDown, TrickleDown.TrickleDown);
+            target.RegisterCallback<PointerMoveEvent>(OnPointerMove, TrickleDown.TrickleDown);
+            target.RegisterCallback<WheelEvent>(OnWheel, TrickleDown.TrickleDown);
+            target.RegisterCallback<AttachToPanelEvent>(OnAttached);
             target.RegisterCallback<DetachFromPanelEvent>(OnDetached);
-        }
 
-        private void OnDetached(DetachFromPanelEvent evt)
-        {
-            _monitorTask?.Pause();
-
-            _tracker.Dispose();
-
-            target.RemoveManipulator(this);
+            HookPanelRoot(target.panel);
         }
 
         protected override void UnregisterCallbacksFromTarget()
         {
             _monitorTask?.Pause();
+            _tracker?.Dispose();
+            _motionHandle.TryCancel();
+            IsAnimating = false;
 
-            _tracker.Dispose();
+            if (_scrollView != null)
+                _scrollView.verticalScroller.valueChanged -= OnScrollValueChanged;
+
+            target.UnregisterCallback<PointerDownEvent>(OnPointerDown, TrickleDown.TrickleDown);
+            target.UnregisterCallback<PointerMoveEvent>(OnPointerMove, TrickleDown.TrickleDown);
+            target.UnregisterCallback<WheelEvent>(OnWheel, TrickleDown.TrickleDown);
+            target.UnregisterCallback<AttachToPanelEvent>(OnAttached);
+            target.UnregisterCallback<DetachFromPanelEvent>(OnDetached);
+
+            UnhookPanelRoot();
+        }
+
+        private void OnAttached(AttachToPanelEvent evt)
+        {
+            HookPanelRoot(evt.destinationPanel);
+        }
+
+        private void OnDetached(DetachFromPanelEvent evt)
+        {
+            target.RemoveManipulator(this);
+        }
+
+        private void HookPanelRoot(IPanel panel)
+        {
+            UnhookPanelRoot();
+
+            _panelRoot = panel?.visualTree;
+            if (_panelRoot == null) return;
+
+            // Released pointers may end up anywhere on the panel, so listen at the root.
+            _panelRoot.RegisterCallback<PointerUpEvent>(OnAnyPointerUp, TrickleDown.TrickleDown);
+            _panelRoot.RegisterCallback<PointerCancelEvent>(OnAnyPointerCancel, TrickleDown.TrickleDown);
+        }
+
+        private void UnhookPanelRoot()
+        {
+            if (_panelRoot == null) return;
+
+            _panelRoot.UnregisterCallback<PointerUpEvent>(OnAnyPointerUp, TrickleDown.TrickleDown);
+            _panelRoot.UnregisterCallback<PointerCancelEvent>(OnAnyPointerCancel, TrickleDown.TrickleDown);
+            _panelRoot = null;
+        }
+
+        private void OnScrollValueChanged(float value)
+        {
+            var index = OffsetToIndex(value);
+            if (index == CenteredIndex)
+                return;
+
+            var previous = CenteredIndex;
+            CenteredIndex = index;
+
+            OnCenteredIndexChanged?.Invoke(this, new CenteredIndexChangedEventArgs
+            {
+                PreviousIndex = previous,
+                CurrentIndex = index,
+                Direction = index > previous ? 1 : -1,
+                IsUserDriven = IsUserDriven
+            });
         }
 
         private void OnFrameUpdate()
         {
-            if (IsLocked)
+            if (IsLocked || _scrollView == null)
                 return;
 
             var currentY = _scrollView.scrollOffset.y;
@@ -100,103 +175,193 @@ namespace UI
             if (currentY < 10)
                 return;
 
-            _velocity = (currentY - _lastY) / 33 * 1000;
+            Velocity = (currentY - _lastY) / FrameIntervalMs * 1000;
             _lastY = currentY;
 
-            if (!_isPointerDown && math.abs(_velocity) < VelocityThreshold && !_animating)
-            {
-                var targetIndex = Mathf.RoundToInt((currentY + _offset) / _itemHeight);
+            if (IsAnimating)
+                return;
 
-                SnapToItem(targetIndex, _scrollView);
+            // Safety net: a missed PointerUp must never keep the list "held" (that would disable snapping).
+            if (IsPointerHeld && !AnyPointerPressed())
+            {
+                SetUiPointerHeld(false);
+                SetTouchHeld(false);
             }
-            else if (!_animating)
+
+            if (IsPointerHeld || math.abs(Velocity) >= VelocityThreshold)
             {
                 _scrollView.scrollDecelerationRate = _scrollDecelerationRate;
+                return;
             }
+
+            // Inertia has (almost) stopped: snap.
+            var physicalIndex = OffsetToIndex(currentY);
+            var targetIndex = !IsUserDriven && ResolveSnapTarget != null
+                ? ResolveSnapTarget(physicalIndex)
+                : physicalIndex;
+
+            var targetY = IndexToOffset(targetIndex);
+
+            if (math.abs(currentY - targetY) <= AlignmentTolerance)
+            {
+                // Already (practically) centered: align exactly without replaying an animation.
+                if (!Mathf.Approximately(currentY, targetY))
+                    _scrollView.verticalScroller.value = targetY;
+
+                CompleteSnap(targetIndex, IsUserDriven);
+                return;
+            }
+
+            StartSnap(targetIndex, true, IsUserDriven);
+        }
+
+        private static bool AnyPointerPressed()
+        {
+            var touchscreen = Touchscreen.current;
+            if (touchscreen != null)
+                foreach (var touch in touchscreen.touches)
+                    if (touch.press.isPressed)
+                        return true;
+
+            return Mouse.current?.leftButton.isPressed == true || Pen.current?.tip.isPressed == true;
+        }
+
+        private float IndexToOffset(int index)
+        {
+            return index * _itemHeight - _offset;
+        }
+
+        private int OffsetToIndex(float offset)
+        {
+            return Mathf.RoundToInt((offset + _offset) / _itemHeight);
         }
 
         private void StopSnapping()
         {
-            _animating = false;
+            IsAnimating = false;
             _motionHandle.TryCancel();
         }
 
-        public void SnapToItem(int targetIndex, ScrollView scrollView, bool animated = true, bool stopCurrent = false,
-            bool byHand = true)
+        private void StartSnap(int targetIndex, bool animated, bool byHand)
         {
-            if (stopCurrent)
-                StopSnapping();
+            StopSnapping();
 
-            if (_animating)
-                return;
-
+            // Kills any running inertia of the ScrollView so it doesn't fight the animation.
             _scrollView.scrollDecelerationRate = 0;
 
-            _animating = true;
+            var targetY = IndexToOffset(targetIndex);
 
-            var targetY = targetIndex * _itemHeight - _offset;
-
-            var startValue = scrollView.verticalScroller.value;
-
-            if (animated)
+            if (!animated)
             {
-                _motionHandle = LMotion.Create(startValue, targetY, 0.5f).WithOnComplete(() =>
+                _scrollView.verticalScroller.value = targetY;
+                CenteredIndex = targetIndex;
+
+                // A jump is not movement: don't let it register as a huge velocity next frame.
+                _lastY = targetY;
+                Velocity = 0;
+                CompleteSnap(targetIndex, byHand);
+                return;
+            }
+
+            IsAnimating = true;
+            _animationTargetIndex = targetIndex;
+            _animationByHand = byHand;
+
+            var startValue = _scrollView.verticalScroller.value;
+
+            _motionHandle = LMotion.Create(startValue, targetY, SnapDuration)
+                .WithEase(Ease.OutExpo)
+                .WithOnComplete(() =>
                 {
-                    _animating = false;
-                    if (targetIndex != _currentIndexAfterAnimation)
-                        OnSnapToItem?.Invoke(this,
-                            new SnapToItemEventArgs { TargetIndex = targetIndex, IsByHand = byHand });
-
-                    _currentIndexAfterAnimation = targetIndex;
-                }).WithEase(Ease.OutExpo).Bind(x => scrollView.verticalScroller.value = x);
-            }
-            else
-            {
-                scrollView.verticalScroller.value = targetY;
-                _animating = false;
-                if (targetIndex != _currentIndexAfterAnimation)
-                    OnSnapToItem?.Invoke(this,
-                        new SnapToItemEventArgs { TargetIndex = targetIndex, IsByHand = byHand });
-
-                _currentIndexAfterAnimation = targetIndex;
-            }
+                    IsAnimating = false;
+                    CompleteSnap(targetIndex, _animationByHand);
+                })
+                .Bind(x => _scrollView.verticalScroller.value = x);
         }
 
-        public void SnapToNearest(int direction, int targetRawIndex, int currentIndex, int rawItemCount,
-            ScrollView scrollView, out int targetIndex, bool byHand = false, bool animated = true)
+        private void CompleteSnap(int targetIndex, bool byHand)
         {
-            var index = currentIndex % rawItemCount;
+            if (targetIndex != _currentIndexAfterAnimation)
+                OnSnapToItem?.Invoke(this, new SnapToItemEventArgs { TargetIndex = targetIndex, IsByHand = byHand });
 
-            var resultIndex = currentIndex;
+            _currentIndexAfterAnimation = targetIndex;
+        }
 
-            resultIndex -= index;
 
-            if (direction != 0)
+        public void SnapToItem(int targetIndex, bool animated = true)
+        {
+            IsUserDriven = false;
+            StartSnap(targetIndex, animated, false);
+        }
+
+        public void UserSnapToItem(int targetIndex)
+        {
+            if (IsLocked || IsInputBlocked)
+                return;
+
+            IsUserDriven = true;
+            OnUserInteractionStarted?.Invoke();
+            StartSnap(targetIndex, true, true);
+        }
+
+        public void CancelPendingSnap()
+        {
+            if (!IsUserDriven)
+                return;
+
+            IsUserDriven = false;
+
+            if (!IsAnimating)
+                return;
+
+            var resolved = ResolveSnapTarget?.Invoke(_animationTargetIndex) ?? _animationTargetIndex;
+
+            if (resolved == _animationTargetIndex)
+                _animationByHand = false;
+            else
+                StartSnap(resolved, true, false);
+        }
+
+        public int SnapToNearest(int direction, int targetRawIndex, int rawItemCount, bool animated = true,
+            int? referenceIndex = null)
+        {
+            var reference = referenceIndex ?? ReferenceIndex;
+            var targetIndex = FindNearestIndex(reference, targetRawIndex, rawItemCount, direction);
+
+            if (animated && IsAnimating && targetIndex == _animationTargetIndex)
             {
-                resultIndex += direction == 1 ? targetRawIndex : targetRawIndex - rawItemCount;
+                IsUserDriven = false;
+                _animationByHand = false;
+                return targetIndex;
+            }
+
+            SnapToItem(targetIndex, animated);
+            return targetIndex;
+        }
+
+        public static int FindNearestIndex(int reference, int targetRawIndex, int rawItemCount, int direction)
+        {
+            if (rawItemCount <= 0)
+                return reference;
+
+            var referenceRaw = (reference % rawItemCount + rawItemCount) % rawItemCount;
+            var candidate = reference - referenceRaw + targetRawIndex;
+
+            if (direction > 0)
+            {
+                if (candidate < reference) candidate += rawItemCount;
+            }
+            else if (direction < 0)
+            {
+                if (candidate > reference) candidate -= rawItemCount;
             }
             else
             {
-                var doubleUpwards = resultIndex + rawItemCount + targetRawIndex;
-                var upwards = resultIndex + targetRawIndex;
-                var downwards = resultIndex + targetRawIndex - rawItemCount;
-                var doubleDownwards = resultIndex + targetRawIndex - rawItemCount * 2;
-
-                var firstPass = math.abs(downwards - currentIndex) > math.abs(upwards - currentIndex)
-                    ? upwards
-                    : downwards;
-                var secondPass = math.abs(firstPass - currentIndex) > math.abs(doubleUpwards - currentIndex)
-                    ? doubleUpwards
-                    : firstPass;
-
-                resultIndex = math.abs(secondPass - currentIndex) > math.abs(doubleDownwards - currentIndex)
-                    ? doubleDownwards
-                    : secondPass;
+                if (candidate - reference > rawItemCount / 2f) candidate -= rawItemCount;
+                else if (reference - candidate > rawItemCount / 2f) candidate += rawItemCount;
             }
 
-            targetIndex = resultIndex;
-
-            SnapToItem(resultIndex, scrollView, animated, true, byHand);
+            return candidate;
         }
 
         public class SnapToItemEventArgs : EventArgs
@@ -204,5 +369,106 @@ namespace UI
             public bool IsByHand;
             public int TargetIndex { get; set; }
         }
+
+        public class CenteredIndexChangedEventArgs : EventArgs
+        {
+            public int CurrentIndex;
+            public int Direction;
+            public bool IsUserDriven;
+            public int PreviousIndex;
+        }
+
+        #region Input
+
+        private void OnPointerDown(PointerDownEvent evt)
+        {
+            if (IsInputBlocked)
+            {
+                evt.StopPropagation();
+                return;
+            }
+
+            if (IsLocked)
+                return;
+
+            var wasHeld = IsPointerHeld;
+            _uiPointerId = evt.pointerId;
+            SetUiPointerHeld(true);
+            BeginUserInteraction(wasHeld);
+        }
+
+        private void OnPointerMove(PointerMoveEvent evt)
+        {
+            if (IsInputBlocked)
+                evt.StopPropagation();
+        }
+
+        private void OnWheel(WheelEvent evt)
+        {
+            if (IsInputBlocked)
+            {
+                evt.StopPropagation();
+                return;
+            }
+
+            if (IsLocked)
+                return;
+
+            BeginUserInteraction(IsPointerHeld);
+        }
+
+        private void OnAnyPointerUp(PointerUpEvent evt)
+        {
+            if (evt.pointerId == _uiPointerId)
+                SetUiPointerHeld(false);
+        }
+
+        private void OnAnyPointerCancel(PointerCancelEvent evt)
+        {
+            if (evt.pointerId == _uiPointerId)
+                SetUiPointerHeld(false);
+        }
+
+        private void OnTouchPressed()
+        {
+            if (IsLocked || IsInputBlocked)
+                return;
+
+            var wasHeld = IsPointerHeld;
+            SetTouchHeld(true);
+            BeginUserInteraction(wasHeld);
+        }
+
+        private void OnTouchReleased()
+        {
+            SetTouchHeld(false);
+        }
+
+        private void SetUiPointerHeld(bool held)
+        {
+            var before = IsPointerHeld;
+            _uiPointerHeld = held;
+            if (!held) _uiPointerId = -1;
+            if (before != IsPointerHeld) OnPointerHeldChanged?.Invoke();
+        }
+
+        private void SetTouchHeld(bool held)
+        {
+            var before = IsPointerHeld;
+            _touchHeld = held;
+            if (before != IsPointerHeld) OnPointerHeldChanged?.Invoke();
+        }
+
+        private void BeginUserInteraction(bool alreadyHeld)
+        {
+            StopSnapping();
+            _scrollView.scrollDecelerationRate = _scrollDecelerationRate;
+            IsUserDriven = true;
+
+            if (!alreadyHeld)
+                OnUserInteractionStarted?.Invoke();
+        }
+
+        #endregion
     }
 }

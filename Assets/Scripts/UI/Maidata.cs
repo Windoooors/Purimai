@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using Game;
 using MajSimai;
 using SixLabors.ImageSharp;
@@ -44,7 +45,6 @@ namespace UI
 
         private bool _generatingBlurredCover;
         private bool _isDisposed;
-        private bool _loadingCover;
 
         public Maidata(string maidataPath, string songPath, string pvPath, string songCoverPath)
         {
@@ -138,6 +138,8 @@ namespace UI
                 Bpm = foundBpm;
             }
         }
+
+        public bool IsLoadingCover { get; private set; }
 
         public SimaiChart ParseChart(int difficultyIndex)
         {
@@ -351,12 +353,12 @@ namespace UI
             foreach (var character in usedCharacters) UsedCharacters.Add(character);
         }
 
-        public void LoadSongCover()
+        public void LoadSongCover(CancellationToken cancellationToken = default)
         {
-            if (_loadingCover || _isDisposed)
+            if (IsLoadingCover || _isDisposed || cancellationToken.IsCancellationRequested)
                 return;
 
-            _loadingCover = true;
+            IsLoadingCover = true;
             try
             {
                 if (_isDisposed)
@@ -374,7 +376,7 @@ namespace UI
             }
             finally
             {
-                _loadingCover = false;
+                IsLoadingCover = false;
             }
         }
 
@@ -386,6 +388,11 @@ namespace UI
             SongAudioHandler = AudioHandlerBase.Create(_songPath);
 
             SongLoaded = true;
+        }
+
+        public AudioHandlerBase CreateSongAudioHandler(float speed = 1)
+        {
+            return AudioHandlerBase.Create(_songPath, speed);
         }
 
         public void GenerateBlurredCover()

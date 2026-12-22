@@ -25,7 +25,11 @@ namespace UI.LevelSelection
 
         public static LevelLoader Instance =>
             !_instance
+#if UNITY_6000_5_OR_NEWER
+                ? FindObjectsByType<LevelLoader>(FindObjectsInactive.Include)[^1]
+#else
                 ? FindObjectsByType<LevelLoader>(FindObjectsInactive.Include, FindObjectsSortMode.None)[^1]
+#endif
                 : _instance;
 
         public bool IsEnteringLevel { get; private set; }
@@ -77,7 +81,7 @@ namespace UI.LevelSelection
             _levelIndex = difficultyIndex;
 
             if (LevelSelectionManager.Instance)
-                LevelSelectionManager.Instance.songPreviewing = false;
+                LevelSelectionManager.Instance.StopSongPreview(maidata);
 
             _maidata.SongAudioHandler?.Stop();
 

@@ -30,7 +30,11 @@ namespace UI.Result
         private StyleSheet _toRetryAnimatedStyleSheet;
 
         public static ResultManager Instance => _instance ??=
+#if UNITY_6000_5_OR_NEWER
+            FindObjectsByType<ResultManager>(FindObjectsInactive.Include)[^1];
+#else
             FindObjectsByType<ResultManager>(FindObjectsInactive.Include, FindObjectsSortMode.None)[^1];
+#endif
 
         private void Awake()
         {
@@ -109,7 +113,7 @@ namespace UI.Result
             SetTotalScorePanelData();
             SetScoreContentPanelData();
             UpdateRankData();
-            
+
             if (SettingsPool.GetValue("auto_play") == 1)
             {
                 GoToMenu();
@@ -176,6 +180,8 @@ namespace UI.Result
             IEnumerator LoadEmptyScene()
             {
                 yield return new WaitForSeconds(0.5f);
+                if (ChartPlayer.Instance)
+                    ChartPlayer.Instance.DisposeSongAudioHandler();
                 SceneManager.LoadSceneAsync("Empty");
                 SceneManager.sceneLoaded += LoadMenu;
             }
@@ -384,9 +390,9 @@ namespace UI.Result
 
         private void UpdateRankData()
         {
-            var autoEnabled = SettingsPool.GetValue("auto_play") == 1;
+            var dontSaveRecord = SettingsPool.GetValue("auto_play") == 1 || SettingsPool.GetValue("time_scale") != 100;
 
-            if (autoEnabled)
+            if (dontSaveRecord)
                 return;
 
             var chartRankData = ChartRankDataManager.GetChartRankData(_maidata.MaidataDirectoryName) ??

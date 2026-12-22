@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Game;
 using LitMotion;
@@ -10,6 +12,7 @@ using UI.ChartMetadataLoading;
 using UI.Settings;
 using UI.Settings.Managers;
 using UnityEngine;
+using UnityEngine.Localization;
 using UnityEngine.UIElements;
 using Logger = Logging.Logger;
 
@@ -26,6 +29,21 @@ namespace UI.LevelSelection
 
         private const float ItemHeight = 126;
         private const int VirtualCount = 100000;
+
+
+        private const int RecenterThreshold = VirtualCount / 10;
+
+
+        private const float CategoryFastScrollVelocity = 50f;
+
+
+        private const float SongFastFollowVelocity = 50f;
+
+
+        private const float CoverResumeDelay = 0.15f;
+
+
+        private const int MaxTextureUploadsPerFrame = 2;
 
         private static LevelSelectionManager _instance;
 
@@ -46,8 +64,6 @@ namespace UI.LevelSelection
         private bool _itemContainersQueryInitialized;
         private VisualElement _largeSongCover;
 
-        private CategoryData _lastCategoryData;
-
         private Maidata _lastPreviewedMaidata;
 
         private ListView _listView;
@@ -56,19 +72,26 @@ namespace UI.LevelSelection
         private Button _refreshButton;
         private ScoreContentPanel _scoreContentPanel;
         private ScrollView _scrollView;
+        private TextField _searchField;
+        private LocalizedString _searchHintLocalizedString;
+        private string _searchQuery = string.Empty;
         private Button _settingsButton;
 
         private SnapScrollManipulator _snapManipulator;
         private bool _songPlaying;
 
         private Button _sortButton;
+
+
+        private SyncList _syncAuthority = SyncList.Songs;
+
+        private bool _syncSuppressed;
         private Button _themesButton;
         private Button _titleButton;
-
         public AudioHandlerBase AudioHandler { get; set; }
 
         public VisualElement LevelSelectionTree { get; set; }
-        
+
         public int ItemCount => _rawData.Length;
 
         public static LevelSelectionManager Instance => _instance ??= FindAnyObjectByType<LevelSelectionManager>();
@@ -87,18 +110,18 @@ namespace UI.LevelSelection
 
             _instance = this;
 
-            levelLoader.PlayerPrefsSavingProcedure += () =>
-            {
-                var index = _listView.selectedIndex % _rawData.Length;
-
-                PlayerPrefs.SetInt("LevelListIndex", index);
-            };
+            levelLoader.PlayerPrefsSavingProcedure += SaveLevelListIndex;
 
             Initialize();
         }
 
         private void Update()
         {
+            _textureUploadBudget = MaxTextureUploadsPerFrame;
+
+            UpdateCoverLoadingSuspension();
+            RecenterListsIfNeeded();
+
             SetStyle();
 
             if (_data == null || _listView.selectedIndex >= _data.Length || _listView.selectedIndex < 0)
@@ -106,7 +129,8 @@ namespace UI.LevelSelection
 
             var maidata = _data[_listView.selectedIndex].MaidataReferenceCountPair.Maidata;
 
-            if (maidata.CoverDataLoaded && _largeSongCover != null)
+            if (maidata.CoverDataLoaded && _largeSongCover != null && maidata.SongCoverDecodedImage != null &&
+                (maidata.SongCoverDecodedImage.HasTexture || TryConsumeTextureUpload()))
             {
                 var largeTex = maidata.SongCoverDecodedImage.GetTexture2D();
                 if (!ReferenceEquals(_appliedLargeCoverTexture, largeTex))
@@ -144,6 +168,10 @@ namespace UI.LevelSelection
         private void OnDestroy()
         {
             ExitConfirmEntry();
+            if (levelLoader != null)
+                levelLoader.PlayerPrefsSavingProcedure -= SaveLevelListIndex;
+            _searchField?.UnregisterValueChangedCallback(OnSearchQueryCommitted);
+            _searchHintLocalizedString?.Clear();
             SettingsManager.OnSettingsChanged -= InitializeGroupingRule;
             SettingsManager.OnSettingsChanged -= ChangeVolume;
 
@@ -153,12 +181,49 @@ namespace UI.LevelSelection
 
         private void OnApplicationQuit()
         {
-            if (_rawData == null || _rawData.Length == 0)
+            SaveLevelListIndex();
+        }
+
+        private void SaveLevelListIndex()
+        {
+            if (_rawData == null || _rawData.Length == 0 || _listView == null ||
+                !IsValidSongIndex(_listView.selectedIndex))
                 return;
 
-            var index = _listView.selectedIndex % _rawData.Length;
+            var index = ResolveUnfilteredRawIndex(_listView.selectedIndex);
+            if (index >= 0)
+                PlayerPrefs.SetInt("LevelListIndex", index);
+        }
 
-            PlayerPrefs.SetInt("LevelListIndex", index);
+        private int ResolveUnfilteredRawIndex(int listIndex)
+        {
+            if (string.IsNullOrWhiteSpace(_searchQuery))
+                return listIndex % _rawData.Length;
+
+            var selected = _data[listIndex];
+            var unfilteredItems = MaidataManager.GetLevelListItemData(groupByRule).Item1;
+
+            return Array.FindIndex(unfilteredItems, item =>
+                item.MaidataReferenceCountPair.Maidata == selected.MaidataReferenceCountPair.Maidata &&
+                (groupByRule != SortingRules.Difficulty || item.DifficultyIndex == selected.DifficultyIndex));
+        }
+
+        public void StopSongPreview(Maidata enteringMaidata = null)
+        {
+            songPreviewing = false;
+            _songPlaying = false;
+
+            AudioHandler?.Stop();
+            AudioHandler = null;
+
+            if (_lastPreviewedMaidata == null)
+                return;
+
+            _lastPreviewedMaidata.SongAudioHandler?.Stop();
+            if (_lastPreviewedMaidata != enteringMaidata)
+                _lastPreviewedMaidata.UnloadSong();
+
+            _lastPreviewedMaidata = null;
         }
 
         private void ChangeVolume()
@@ -171,7 +236,7 @@ namespace UI.LevelSelection
 
         private void ChangeDifficultyInNumericalView(object sender, ScoreContentPanel.DifficultyChangeEventArgs e)
         {
-            if (groupByRule != SortingRules.Difficulty)
+            if (groupByRule != SortingRules.Difficulty || !IsValidSongIndex(_listView.selectedIndex))
                 return;
 
             var currentMaidata = _data[_listView.selectedIndex].MaidataReferenceCountPair.Maidata;
@@ -187,17 +252,66 @@ namespace UI.LevelSelection
 
             var targetItemIndex = rawDataList.IndexOf(targetItem);
 
-            _snapManipulator.SnapToNearest(e.Direction, targetItemIndex, _listView.selectedIndex, rawDataList.Count,
-                _scrollView, out _, true, false);
+            if (targetItemIndex < 0)
+                return;
+
+            // e.Direction is the chart order (Basic -> Re:Master), NOT the order in the level-sorted list, so it must
+            // not be used to search the list: doing so wraps a whole cycle whenever the two orders disagree, and
+            // repeated clicks walk the list towards its ends. The jump is instant anyway, so just take the nearest.
+            var previousIndex = _snapManipulator.ReferenceIndex;
+            var previousCategory = IsValidSongIndex(previousIndex) ? _data[previousIndex].Category : null;
+
+            var targetIndex = _snapManipulator.SnapToNearest(0, targetItemIndex, rawDataList.Count, false);
+
+            TakeSyncAuthority(SyncList.Songs);
+
+            var categoryManager = CategoryListManager.Instance;
+            var targetCategory = _data[targetIndex].Category;
+            if (targetCategory != categoryManager.TargetCategory)
+                categoryManager.FollowCategory(targetCategory,
+                    previousCategory == categoryManager.TargetCategory ? Math.Sign(targetIndex - previousIndex) : 0);
         }
 
-        private void ChangeCategory(object sender, CategoryListManager.ChangeCategoryEventArgs e)
+        #region Infinite list recentering
+
+        private void RecenterListsIfNeeded()
         {
-            var targetItemIndex = _rawData.ToList().IndexOf(e.TargetItem);
+            if (_data == null || _rawData == null || _rawData.Length == 0 || _snapManipulator == null ||
+                _snapManipulator.IsLocked)
+                return;
 
-            _snapManipulator.SnapToNearest(e.Direction, targetItemIndex, _listView.selectedIndex, _rawData.Length,
-                _scrollView, out _, false, false);
+            var categoryManager = CategoryListManager.Instance;
+            var categorySnap = categoryManager.SnapManipulator;
+
+            if (categorySnap == null || !_snapManipulator.IsSettled || !categorySnap.IsSettled)
+                return;
+
+            var songIndex = _snapManipulator.CenteredIndex;
+
+            if (Math.Abs(songIndex - VirtualCount / 2) > RecenterThreshold && IsValidSongIndex(songIndex))
+            {
+                var rawCount = _rawData.Length;
+                var rawIndex = (songIndex % rawCount + rawCount) % rawCount;
+                var targetIndex = SnapScrollManipulator.FindNearestIndex(VirtualCount / 2, rawIndex, rawCount, 0);
+
+                Logger.LogInfo($"Recentering level list: {songIndex} -> {targetIndex}");
+
+                _syncSuppressed = true;
+                try
+                {
+                    _snapManipulator.SnapToItem(targetIndex, false);
+                    _listView.selectedIndex = targetIndex;
+                }
+                finally
+                {
+                    _syncSuppressed = false;
+                }
+            }
+
+            categoryManager.RecenterIfNeeded();
         }
+
+        #endregion
 
         private void Initialize()
         {
@@ -231,7 +345,6 @@ namespace UI.LevelSelection
 
                 element.userData = new LevelItemUserData
                 {
-                    SongItem = songItem,
                     SongTitleWatermark = songItem.Q<Label>("song-title-watermark"),
                     SongTitleLabel = informationElement.Q<Label>("song-title"),
                     ArtistLabel = informationElement.Q<Label>("song-artist"),
@@ -251,17 +364,15 @@ namespace UI.LevelSelection
                 userData.SongTitleLabel.text = maidata.Maidata.Title;
                 userData.SongTitleWatermark.text = maidata.Maidata.Title;
                 userData.ArtistLabel.text = maidata.Maidata.Artist;
-                userData.BpmLabel.text = maidata.Maidata.Bpm.ToString("");
+                userData.BpmLabel.text = maidata.Maidata.Bpm.ToString("", CultureInfo.InvariantCulture);
 
                 userData.Index = index;
                 userData.LastRelativeY = float.NaN;
                 userData.AppliedCoverTexture = null;
+                userData.SongCover.style.backgroundImage = null;
 
                 if (!maidata.Maidata.CoverDataLoaded)
-                {
-                    userData.SongCover.style.backgroundImage = null;
-                    Task.Run(() => { maidata.Maidata.LoadSongCover(); });
-                }
+                    RequestCoverLoad(userData, index);
 
                 SetSingleItemStyle(element);
                 element.style.visibility = Visibility.Visible;
@@ -282,6 +393,7 @@ namespace UI.LevelSelection
                     userData.Index = -1;
                     userData.LastRelativeY = float.NaN;
                     userData.AppliedCoverTexture = null;
+                    userData.SongCover.style.backgroundImage = null;
                 }
 
                 element.RemoveFromClassList("enable-transition");
@@ -292,7 +404,6 @@ namespace UI.LevelSelection
             };
 
             CategoryListManager.Instance.Initialize();
-            CategoryListManager.Instance.OnCategoryTendsToChange += ChangeCategory;
 
             _largeSongCover = root.Q<VisualElement>("song-cover").Q<VisualElement>("song-cover-image");
 
@@ -306,12 +417,9 @@ namespace UI.LevelSelection
 
             _settingsButton = root.Q<VisualElement>("control-panel").Q<Button>("settings-button");
             _settingsButton.clicked += UIManager.Instance.ShowSettingsPanel;
-            
+
             var helpButton = root.Q<VisualElement>("control-panel").Q<Button>("help-button");
-            helpButton.clicked += () =>
-            {
-                Application.OpenURL("https://purimai.setchin.com");
-            };
+            helpButton.clicked += () => { Application.OpenURL("https://purimai.setchin.com"); };
 
             _refreshButton = root.Q<VisualElement>("control-panel").Q<Button>("refresh-button");
             _refreshButton.clicked += async () =>
@@ -337,20 +445,18 @@ namespace UI.LevelSelection
             };
 
             _modsButton = root.Q<VisualElement>("control-panel").Q<Button>("mods-button");
-            _modsButton.clicked += () =>
-            {
-                UIManager.Instance.ShowModsPanel();
-                UIManager.Instance.modsManager.OnPanelClose += _scoreContentPanel.CheckDisplay;
-            };
-            
-            _scoreContentPanel.CheckDisplay();
+            _modsButton.clicked += () => { UIManager.Instance.ShowModsPanel(); };
+
+            InitializeSearchField(root);
 
             _snapManipulator = new SnapScrollManipulator(ItemHeight, 741);
             _scrollView.AddManipulator(_snapManipulator);
+            InitializeListSync();
             _scrollView.verticalScroller.valueChanged += f =>
             {
                 SetStyle();
-                if (f == 0) StartCoroutine(WaitAndInitializeGroupingsAgain()); // Having no idea why f could be 0 though
+                if (f == 0 && _data is { Length: > 0 })
+                    StartCoroutine(WaitAndInitializeGroupingsAgain()); // Having no idea why f could be 0 though
             };
 
             _titleButton = LevelSelectionTree.Q<Button>("title-button");
@@ -386,17 +492,11 @@ namespace UI.LevelSelection
                         : _scoreContentPanel.AlphabeticallySelectedDifficultyIndex);
             };
 
+            // Only loads the preview; cross-list synchronization happens live (see List synchronization).
             _snapManipulator.OnSnapToItem += (_, args) =>
             {
-                LoadSong(args.TargetIndex);
-
-                if (!args.IsByHand)
-                    return;
-
-                if (_lastCategoryData != _data[args.TargetIndex].Category)
-                    CategoryListManager.Instance.ChangeCategoryPassively(_data[args.TargetIndex].Category);
-
-                _lastCategoryData = _data[args.TargetIndex].Category;
+                if (IsValidSongIndex(args.TargetIndex))
+                    LoadSong(args.TargetIndex);
             };
 
             return;
@@ -408,13 +508,48 @@ namespace UI.LevelSelection
             }
         }
 
+        private void InitializeSearchField(VisualElement root)
+        {
+            _searchField = root.Q<VisualElement>("control-panel").Q<TextField>("search-textfield");
+            if (_searchField == null)
+                return;
+
+            // Delayed mode commits only on Enter / mobile keyboard Done / focus loss, avoiding rebuilds per keystroke.
+            _searchField.isDelayed = true;
+
+            _searchHintLocalizedString = new LocalizedString("UI.LevelSelection", "search.hint");
+            _searchHintLocalizedString.StringChanged += OnSearchHintChanged;
+            _searchHintLocalizedString.RefreshString();
+
+            _searchField.RegisterValueChangedCallback(OnSearchQueryCommitted);
+        }
+
+        private void OnSearchHintChanged(string localizedHint)
+        {
+            if (_searchField != null)
+                _searchField.textEdition.placeholder = localizedHint;
+        }
+
+        private void OnSearchQueryCommitted(ChangeEvent<string> evt)
+        {
+            var nextQuery = evt.newValue ?? string.Empty;
+            if (string.Equals(_searchQuery, nextQuery, StringComparison.Ordinal))
+                return;
+
+            _searchQuery = nextQuery;
+            ApplySearchQuery();
+        }
+
+        private void ApplySearchQuery()
+        {
+            InitializeGroupingRuleCore();
+            _listView.RefreshItems();
+            LoadSong(_listView.selectedIndex);
+        }
+
         private void LoadTitle()
         {
-            if (_rawData != null && _rawData.Length > 0)
-            {
-                var index = _listView.selectedIndex % _rawData.Length;
-                PlayerPrefs.SetInt("LevelListIndex", index);
-            }
+            SaveLevelListIndex();
 
             StartCoroutine(ShowTitleAnimationRoutine());
 
@@ -472,6 +607,9 @@ namespace UI.LevelSelection
 
         private void LoadSong(int index)
         {
+            if (!IsValidSongIndex(index))
+                return;
+
             if (_lastPreviewedMaidata != null && _lastPreviewedMaidata ==
                 _data[index].MaidataReferenceCountPair.Maidata)
                 return;
@@ -486,6 +624,24 @@ namespace UI.LevelSelection
 
         private void InitializeGroupingRuleCore(int? preferredRawIndex = null)
         {
+            // Rebuilding itemsSource moves both scrollers; that must never be mistaken for user scrolling.
+            _syncSuppressed = true;
+            try
+            {
+                _syncAuthority = SyncList.Songs;
+                CategoryListManager.Instance.SnapManipulator.CancelPendingSnap();
+                _snapManipulator.CancelPendingSnap();
+
+                InitializeGroupingRuleCoreInternal(preferredRawIndex);
+            }
+            finally
+            {
+                _syncSuppressed = false;
+            }
+        }
+
+        private void InitializeGroupingRuleCoreInternal(int? preferredRawIndex)
+        {
             var currentData = !preferredRawIndex.HasValue &&
                               _data != null &&
                               _listView.selectedIndex >= 0 &&
@@ -493,7 +649,7 @@ namespace UI.LevelSelection
                 ? _data[_listView.selectedIndex]
                 : null;
 
-            var pairedData = MaidataManager.GetLevelListItemData(groupByRule);
+            var pairedData = MaidataManager.GetLevelListItemData(groupByRule, _searchQuery);
 
             _rawData = pairedData.Item1;
 
@@ -512,6 +668,21 @@ namespace UI.LevelSelection
             {
 #endif
             _listView.itemsSource = _data;
+
+            _sortButton.RemoveFromClassList("sort-button-difficulty");
+            _sortButton.RemoveFromClassList("sort-button-alphabetically");
+
+            _sortButton.AddToClassList(groupByRule is SortingRules.Alphabet
+                ? "sort-button-alphabetically"
+                : "sort-button-difficulty");
+
+            CategoryListManager.Instance.ChangeData(pairedData.Item2);
+
+            if (_data.Length == 0)
+            {
+                _listView.selectedIndex = -1;
+                return;
+            }
 
             var targetRawIndex = 0;
 
@@ -551,22 +722,13 @@ namespace UI.LevelSelection
                     }
                 }
 
-            if (preferredRawIndex.HasValue && _rawData.Length > 0)
+            if (preferredRawIndex.HasValue)
                 targetRawIndex = Mathf.Clamp(preferredRawIndex.Value, 0, _rawData.Length - 1);
-            else if (currentData == null)
-                targetRawIndex = PlayerPrefs.GetInt("LevelListIndex");
+            else if (currentData == null && string.IsNullOrWhiteSpace(_searchQuery))
+                targetRawIndex = Mathf.Clamp(PlayerPrefs.GetInt("LevelListIndex"), 0, _rawData.Length - 1);
 
-            _snapManipulator.SnapToNearest(1, targetRawIndex, VirtualCount / 2, _rawData.Length, _scrollView,
-                out var targetIndex, false, false);
-
-            _sortButton.RemoveFromClassList("sort-button-difficulty");
-            _sortButton.RemoveFromClassList("sort-button-alphabetically");
-
-            _sortButton.AddToClassList(groupByRule is SortingRules.Alphabet
-                ? "sort-button-alphabetically"
-                : "sort-button-difficulty");
-
-            CategoryListManager.Instance.ChangeData(pairedData.Item2);
+            var targetIndex = _snapManipulator.SnapToNearest(1, targetRawIndex, _rawData.Length, false,
+                VirtualCount / 2);
 
             _listView.selectedIndex = targetIndex;
 
@@ -581,10 +743,8 @@ namespace UI.LevelSelection
                     ? _data[_listView.selectedIndex].DifficultyIndex
                     : _scoreContentPanel.AlphabeticallySelectedDifficultyIndex);
 
-            if (_lastCategoryData != _data[targetIndex].Category)
-                CategoryListManager.Instance.ChangeCategoryPassively(_data[targetIndex].Category, false);
-
-            _lastCategoryData = _data[targetIndex].Category;
+            _syncAuthority = SyncList.Songs;
+            CategoryListManager.Instance.FollowCategory(_data[targetIndex].Category, 0, false);
 #if !UNITY_EDITOR
             }
             catch (Exception ex)
@@ -637,7 +797,7 @@ namespace UI.LevelSelection
 
             if (_listView.selectedIndex != index)
             {
-                _snapManipulator.SnapToItem(index, _scrollView, true, true);
+                _snapManipulator.UserSnapToItem(index);
                 return;
             }
 
@@ -653,7 +813,7 @@ namespace UI.LevelSelection
                 return;
 
             var targetMaidata = _data[index].MaidataReferenceCountPair.Maidata;
-            var fallbackRawIndex = _rawData != null && _rawData.Length > 0 ? index % _rawData.Length : 0;
+            var fallbackRawIndex = _rawData is { Length: > 0 } ? index % _rawData.Length : 0;
 
             DeleteLevel(targetMaidata, fallbackRawIndex);
         }
@@ -683,8 +843,7 @@ namespace UI.LevelSelection
 
             if (_itemContainersQueryInitialized)
                 foreach (var item in _itemContainersQuery)
-                    if (item.userData is LevelItemUserData { Index: var itemIndex } userData &&
-                        itemIndex >= 0 &&
+                    if (item.userData is LevelItemUserData { Index: >= 0 and var itemIndex } userData &&
                         itemIndex < _data.Length &&
                         _data[itemIndex].MaidataReferenceCountPair.Maidata == targetMaidata)
                     {
@@ -725,6 +884,7 @@ namespace UI.LevelSelection
 
         private void EnterConfirmEntry()
         {
+            _searchField?.Blur();
             LevelSelectionTree.AddToClassList("confirm-entry");
             _snapManipulator.IsLocked = true;
 
@@ -860,9 +1020,13 @@ namespace UI.LevelSelection
 
             var maidata = _data[index].MaidataReferenceCountPair.Maidata;
 
-            if (maidata.CoverDataLoaded)
+            var decodedCover = maidata.SongCoverDecodedImage;
+
+            // Creating a texture is main-thread work: skip it while suspended and throttle it per frame otherwise.
+            if (maidata.CoverDataLoaded && decodedCover != null &&
+                (decodedCover.HasTexture || TryConsumeTextureUpload()))
             {
-                var tex = maidata.SongCoverDecodedImage.GetTexture2D();
+                var tex = decodedCover.GetTexture2D();
                 if (!ReferenceEquals(userData.AppliedCoverTexture, tex))
                 {
                     userData.SongCover.style.backgroundImage = new StyleBackground(tex);
@@ -871,6 +1035,20 @@ namespace UI.LevelSelection
 
                 if (!item.ClassListContains("show-cover"))
                     item.AddToClassList("show-cover");
+            }
+            else
+            {
+                if (!ReferenceEquals(userData.AppliedCoverTexture, null))
+                {
+                    userData.SongCover.style.backgroundImage = null;
+                    userData.AppliedCoverTexture = null;
+                }
+
+                if (item.ClassListContains("show-cover"))
+                    item.RemoveFromClassList("show-cover");
+
+                if (!maidata.CoverDataLoaded)
+                    RequestCoverLoad(userData, index);
             }
         }
 
@@ -883,9 +1061,211 @@ namespace UI.LevelSelection
             public int Index = -1;
             public float LastRelativeY = float.NaN;
             public VisualElement SongCover;
-            public VisualElement SongItem;
             public Label SongTitleLabel;
             public Label SongTitleWatermark;
         }
+
+        #region List synchronization
+
+        private enum SyncList
+        {
+            Songs,
+            Categories
+        }
+
+        private void InitializeListSync()
+        {
+            var categorySnap = CategoryListManager.Instance.SnapManipulator;
+
+            _snapManipulator.OnUserInteractionStarted += () => TakeSyncAuthority(SyncList.Songs);
+            categorySnap.OnUserInteractionStarted += () => TakeSyncAuthority(SyncList.Categories);
+
+            _snapManipulator.OnPointerHeldChanged += UpdateListInputBlocking;
+            categorySnap.OnPointerHeldChanged += UpdateListInputBlocking;
+
+            _snapManipulator.OnCenteredIndexChanged += OnSongCenteredIndexChanged;
+            categorySnap.OnCenteredIndexChanged += OnCategoryCenteredIndexChanged;
+
+            _snapManipulator.ResolveSnapTarget = ResolveSongSnapTarget;
+            categorySnap.ResolveSnapTarget = ResolveCategorySnapTarget;
+        }
+
+        private void TakeSyncAuthority(SyncList list)
+        {
+            _syncAuthority = list;
+
+            // The other list's pending end-of-inertia snap must not drive anything anymore.
+            var other = list == SyncList.Songs ? CategoryListManager.Instance.SnapManipulator : _snapManipulator;
+            other.CancelPendingSnap();
+
+            UpdateListInputBlocking();
+        }
+
+        private void UpdateListInputBlocking()
+        {
+            var categorySnap = CategoryListManager.Instance.SnapManipulator;
+
+            _snapManipulator.IsInputBlocked = categorySnap.IsPointerHeld;
+            categorySnap.IsInputBlocked = _snapManipulator.IsPointerHeld;
+        }
+
+        private bool IsValidSongIndex(int index)
+        {
+            return _data != null && index >= 0 && index < _data.Length;
+        }
+
+        private void OnSongCenteredIndexChanged(object sender, SnapScrollManipulator.CenteredIndexChangedEventArgs e)
+        {
+            if (_syncSuppressed || _syncAuthority != SyncList.Songs || !e.IsUserDriven ||
+                !IsValidSongIndex(e.CurrentIndex))
+                return;
+
+            var category = _data[e.CurrentIndex].Category;
+            var categoryManager = CategoryListManager.Instance;
+
+            if (category == categoryManager.TargetCategory)
+                return;
+
+            // The scroll direction is only meaningful if the category list was in sync with where the song list came
+            // from. Otherwise, searching "forward" may wrap around a whole cycle; fall back to the nearest match.
+            var wasInSync = IsValidSongIndex(e.PreviousIndex) &&
+                            _data[e.PreviousIndex].Category == categoryManager.TargetCategory;
+
+            categoryManager.FollowCategory(category, wasInSync ? e.Direction : 0);
+        }
+
+        private void OnCategoryCenteredIndexChanged(object sender,
+            SnapScrollManipulator.CenteredIndexChangedEventArgs e)
+        {
+            if (_syncSuppressed || _syncAuthority != SyncList.Categories || !e.IsUserDriven || _rawData == null ||
+                _rawData.Length == 0)
+                return;
+
+            var category = CategoryListManager.Instance.GetCategoryAt(e.CurrentIndex);
+            if (category == null)
+                return;
+
+            var songReference = _snapManipulator.ReferenceIndex;
+            if (IsValidSongIndex(songReference) && _data[songReference].Category == category)
+                return;
+
+            // Same reasoning as above: only trust the direction if the song list matched the previous category.
+            var previousCategory = CategoryListManager.Instance.GetCategoryAt(e.PreviousIndex);
+            var wasInSync = IsValidSongIndex(songReference) && previousCategory != null &&
+                            _data[songReference].Category == previousCategory;
+
+            var targetRawIndex = Array.IndexOf(_rawData, category.FirstItem);
+            if (targetRawIndex >= 0)
+                _snapManipulator.SnapToNearest(wasInSync ? e.Direction : 0, targetRawIndex, _rawData.Length);
+        }
+
+        #endregion
+
+        #region Cover loading suspension
+
+        private CancellationTokenSource _coverLoadingCts = new();
+        private bool _coverLoadingSuspended;
+        private float _coverResumeTimer;
+        private int _textureUploadBudget;
+
+        private void UpdateCoverLoadingSuspension()
+        {
+            var categorySnap = CategoryListManager.Instance.SnapManipulator;
+            if (_snapManipulator == null || categorySnap == null)
+                return;
+
+            var fast = _syncAuthority == SyncList.Categories &&
+                       (Mathf.Abs(categorySnap.Velocity) > CategoryFastScrollVelocity ||
+                        (_snapManipulator.IsAnimating &&
+                         Mathf.Abs(_snapManipulator.Velocity) > SongFastFollowVelocity));
+
+            if (fast)
+            {
+                _coverResumeTimer = CoverResumeDelay;
+
+                if (!_coverLoadingSuspended)
+                {
+                    _coverLoadingSuspended = true;
+                    _coverLoadingCts.Cancel();
+                    _coverLoadingCts = new CancellationTokenSource();
+                }
+
+                return;
+            }
+
+            if (!_coverLoadingSuspended)
+                return;
+
+            _coverResumeTimer -= Time.unscaledDeltaTime;
+            if (_coverResumeTimer > 0)
+                return;
+
+            _coverLoadingSuspended = false;
+
+            if (!_itemContainersQueryInitialized)
+                return;
+
+            foreach (var item in _itemContainersQuery)
+                if (item.userData is LevelItemUserData { Index: >= 0 } userData)
+                    RequestCoverLoad(userData, userData.Index);
+        }
+
+        private void RequestCoverLoad(LevelItemUserData userData, int index)
+        {
+            if (_coverLoadingSuspended || !IsValidSongIndex(index))
+                return;
+
+            var maidata = _data[index].MaidataReferenceCountPair.Maidata;
+            if (maidata.CoverDataLoaded || maidata.IsLoadingCover)
+                return;
+
+            var token = _coverLoadingCts.Token;
+
+            Task.Run(() =>
+            {
+                // Skip if canceled meanwhile or the element was already recycled for another item.
+                if (token.IsCancellationRequested || userData.Index != index)
+                    return;
+
+                maidata.LoadSongCover(token);
+            }, token);
+        }
+
+        private bool TryConsumeTextureUpload()
+        {
+            if (_coverLoadingSuspended || _textureUploadBudget <= 0)
+                return false;
+
+            _textureUploadBudget--;
+            return true;
+        }
+
+        private int ResolveSongSnapTarget(int physicalIndex)
+        {
+            if (_syncAuthority == SyncList.Songs || !IsValidSongIndex(physicalIndex))
+                return physicalIndex;
+
+            var category = CategoryListManager.Instance.TargetCategory;
+            if (category == null || _data[physicalIndex].Category == category)
+                return physicalIndex;
+
+            var targetRawIndex = Array.IndexOf(_rawData, category.FirstItem);
+
+            return targetRawIndex < 0
+                ? physicalIndex
+                : SnapScrollManipulator.FindNearestIndex(physicalIndex, targetRawIndex, _rawData.Length, 0);
+        }
+
+        private int ResolveCategorySnapTarget(int physicalIndex)
+        {
+            var songReference = _snapManipulator.ReferenceIndex;
+
+            if (_syncAuthority == SyncList.Categories || !IsValidSongIndex(songReference))
+                return physicalIndex;
+
+            return CategoryListManager.Instance.ResolveIndexFor(_data[songReference].Category, physicalIndex);
+        }
+
+        #endregion
     }
 }

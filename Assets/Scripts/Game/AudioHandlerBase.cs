@@ -8,7 +8,18 @@ namespace Game
 {
     public abstract class AudioHandlerBase : IDisposable
     {
+        protected AudioHandlerBase(float speed)
+        {
+            if (!(speed > 0) || float.IsInfinity(speed))
+                throw new ArgumentOutOfRangeException(nameof(speed), speed,
+                    "Speed must be a finite value greater than 0.");
+
+            Speed = speed;
+        }
+
         protected bool IsDisposed { get; private set; }
+
+        public float Speed { get; }
 
         public abstract bool IsPlaying { get; }
         public abstract float Volume { get; set; }
@@ -20,21 +31,21 @@ namespace Game
             GC.SuppressFinalize(this);
         }
 
-        public static AudioHandlerBase Create(string filePath)
+        public static AudioHandlerBase Create(string filePath, float speed = 1)
         {
 #if UNITY_OPENHARMONY
-            return new UnityAudioHandler(filePath);
+            return new UnityAudioHandler(filePath, speed);
 #else
-            return new BassAudioHandler(filePath);
+            return new BassAudioHandler(filePath, speed);
 #endif
         }
 
-        public static AudioHandlerBase Create(byte[] data)
+        public static AudioHandlerBase Create(byte[] data, float speed = 1)
         {
 #if UNITY_OPENHARMONY
-            return new UnityAudioHandler(data);
+            return new UnityAudioHandler(data, speed);
 #else
-            return new BassAudioHandler(data);
+            return new BassAudioHandler(data, speed);
 #endif
         }
 
@@ -64,6 +75,18 @@ namespace Game
         }
 
         protected abstract void DisposeCore(bool disposing);
+
+
+        protected double SourceToScaled(double sourceSeconds)
+        {
+            return sourceSeconds / Speed;
+        }
+
+
+        protected double ScaledToSource(double scaledSeconds)
+        {
+            return scaledSeconds * Speed;
+        }
 
         protected void CheckDisposed()
         {

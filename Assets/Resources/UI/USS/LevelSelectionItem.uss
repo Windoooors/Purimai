@@ -25,7 +25,7 @@
     -unity-background-image-tint-color: rgb(255, 255, 255);
     background-color: rgb(255, 255, 255);
     transition-property: -unity-background-image-tint-color, background-color;
-    transition-duration: 0.2s;
+    transition-duration: 0.2s, 0.2s;
 }
 
 .unity-collection-view__item--selected .information {
@@ -63,7 +63,7 @@
     bottom: 10px;
     font-size: 36px;
     color: rgba(0, 0, 0, 0.12);
-    -unity-font-definition: resource('Fonts/LibreBaskerville/LibreBaskerville-Regular-2 SDF');
+    -unity-font-definition: resource("Fonts/LibreBaskerville/LibreBaskerville-Regular-2 SDF");
     text-overflow: ellipsis;
     -unity-font-style: bold;
     align-items: stretch;
@@ -106,6 +106,11 @@
 .enable-transition .cover {
     transition-property: opacity, right;
     transition-duration: 0.2s;
+}
+
+.enable-transition.show-cover .cover {
+    transition-property: opacity, right, -unity-background-image-tint-color, background-color;
+    transition-duration: 0.2s, 0.2s, 0.5s, 0.5s;
 }
 
 .confirm-entry .unity-collection-view__item:hover {

@@ -15,12 +15,12 @@ namespace Game.ChartManagement
             Instance = this;
         }
 
-        public NoteDataObject[] Parse(SimaiChart simaiChart, float firstNoteTime)
+        public NoteDataObject[] Parse(SimaiChart simaiChart, float firstNoteTime, float speed)
         {
-            return ParseChart(simaiChart, firstNoteTime);
+            return ParseChart(simaiChart, firstNoteTime, speed);
         }
 
-        public NoteDataObject[] Parse(string chartString, float firstNoteTime)
+        public NoteDataObject[] Parse(string chartString, float firstNoteTime, float speed)
         {
             if (string.IsNullOrWhiteSpace(chartString))
                 return Array.Empty<NoteDataObject>();
@@ -35,10 +35,10 @@ namespace Game.ChartManagement
                 return Array.Empty<NoteDataObject>();
             }
 
-            return ParseChart(simaiChart, firstNoteTime);
+            return ParseChart(simaiChart, firstNoteTime, speed);
         }
 
-        public static NoteDataObject[] ParseChart(SimaiChart simaiChart, float firstNoteTime)
+        public static NoteDataObject[] ParseChart(SimaiChart simaiChart, float firstNoteTime, float speed)
         {
             if (simaiChart == null || simaiChart.IsEmpty)
                 return Array.Empty<NoteDataObject>();
@@ -47,15 +47,14 @@ namespace Game.ChartManagement
             var noteTimings = simaiChart.NoteTimings;
             var noteList = new List<NoteDataObject>(noteTimings.Length);
 
-            for (var i = 0; i < noteTimings.Length; i++)
+            foreach (var timingPoint in noteTimings)
             {
-                var timingPoint = noteTimings[i];
-                if (timingPoint == null || timingPoint.IsEmpty)
+                if (timingPoint.IsEmpty)
                     continue;
 
                 var timingInSeconds = timingPoint.Timing + firstNoteOffset;
                 var timing = (int)(timingInSeconds * 1000);
-                var noteDataObject = new NoteDataObject(timingPoint, timing, timingInSeconds);
+                var noteDataObject = new NoteDataObject(timingPoint, timing, timingInSeconds, speed);
 
                 if (noteDataObject.HasNotes)
                     noteList.Add(noteDataObject);
@@ -92,14 +91,10 @@ namespace Game.ChartManagement
         public readonly TouchDataObject[] TouchDataObjects;
         public readonly TouchHoldDataObject[] TouchHoldDataObjects;
 
-        public bool HasNotes =>
-            TapDataObjects.Length + HoldDataObjects.Length + SlideDataObjects.Length +
-            TouchDataObjects.Length + TouchHoldDataObjects.Length > 0;
-
-        public NoteDataObject(SimaiTimingPoint timingPoint, int timing, double timingInSeconds)
+        public NoteDataObject(SimaiTimingPoint timingPoint, int timing, double timingInSeconds, float speed)
         {
-            Timing = timing;
-            TimingInSeconds = timingInSeconds;
+            Timing = (int)(timing / speed);
+            TimingInSeconds = timingInSeconds / speed;
 
             var simaiNotes = timingPoint.Notes;
             var taps = new List<TapDataObject>();
@@ -146,8 +141,8 @@ namespace Game.ChartManagement
                 var slideDataObject = new SlideDataObject
                 {
                     SuddenlyAppears = suddenlyAppears,
-                    WaitDuration = (int)(waitSeconds * 1000),
-                    SlideDuration = (int)(slideSeconds * 1000),
+                    WaitDuration = (int)(waitSeconds * 1000 / speed),
+                    SlideDuration = (int)(slideSeconds * 1000 / speed),
                     IsBreak = note.IsBreak,
                     IndividualSlides = individualSlides
                 };
@@ -156,9 +151,8 @@ namespace Game.ChartManagement
                 slideByNoteIndex[i] = slideDataObject;
             }
 
-            for (var i = 0; i < simaiNotes.Length; i++)
+            foreach (var note in simaiNotes)
             {
-                var note = simaiNotes[i];
                 if (note.IsMine)
                     continue;
 
@@ -216,8 +210,8 @@ namespace Game.ChartManagement
                         var holdSeconds = double.IsFinite(note.HoldTime) && note.HoldTime > 0 ? note.HoldTime : 0.0;
                         holds.Add(new HoldDataObject
                         {
-                            HoldDuration = (int)(holdSeconds * 1000),
-                            HoldDurationInSeconds = holdSeconds,
+                            HoldDuration = (int)(holdSeconds * 1000 / speed),
+                            HoldDurationInSeconds = holdSeconds / speed,
                             Lane = note.StartPosition,
                             IsBreak = note.IsBreak,
                             IsEx = note.IsEx
@@ -244,8 +238,8 @@ namespace Game.ChartManagement
                         var holdSeconds = double.IsFinite(note.HoldTime) && note.HoldTime > 0 ? note.HoldTime : 0.0;
                         touchHolds.Add(new TouchHoldDataObject
                         {
-                            HoldDuration = (int)(holdSeconds * 1000),
-                            HoldDurationInSeconds = holdSeconds,
+                            HoldDuration = (int)(holdSeconds * 1000 / speed),
+                            HoldDurationInSeconds = holdSeconds / speed,
                             Sensor = sensor,
                             WithFireworks = note.IsHanabi
                         });
@@ -260,6 +254,10 @@ namespace Game.ChartManagement
             TouchHoldDataObjects = touchHolds.ToArray();
             TouchDataObjects = touches.ToArray();
         }
+
+        public bool HasNotes =>
+            TapDataObjects.Length + HoldDataObjects.Length + SlideDataObjects.Length +
+            TouchDataObjects.Length + TouchHoldDataObjects.Length > 0;
 
         private static bool IsValidButton(int button)
         {

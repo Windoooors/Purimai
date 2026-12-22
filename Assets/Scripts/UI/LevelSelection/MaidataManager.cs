@@ -15,8 +15,13 @@ namespace UI.LevelSelection
         public static readonly List<MaidataReferenceCountPair> MaidataList = new();
 
         public static (LevelListItemData[], CategoryData[]) GetLevelListItemData(
-            LevelSelectionManager.SortingRules rule)
+            LevelSelectionManager.SortingRules rule, string searchQuery = null)
         {
+            var searchTokens = ParseSearchTokens(searchQuery);
+            var sourceList = searchTokens.Length > 0
+                ? MaidataList.Where(x => MatchesSearchTokens(x.Maidata, searchTokens)).ToList()
+                : MaidataList;
+
             var groups = new List<((MaidataReferenceCountPair, int)[], string)>();
 
             switch (rule)
@@ -24,13 +29,9 @@ namespace UI.LevelSelection
                 case LevelSelectionManager.SortingRules.Difficulty:
                     var difficultyStringHashSet = new HashSet<string>();
 
-                    foreach (var maidata in MaidataList)
+                    foreach (var maidata in sourceList)
                     foreach (var chart in maidata.Maidata.Charts)
-                    {
-                        var difficultyName = chart.DifficultyString;
-
-                        difficultyStringHashSet.Add(difficultyName);
-                    }
+                        difficultyStringHashSet.Add(chart.DifficultyString);
 
                     var sortedCustomizedDifficultyNames = difficultyStringHashSet.ToList();
                     sortedCustomizedDifficultyNames.Sort((x, y) =>
@@ -43,7 +44,7 @@ namespace UI.LevelSelection
                 case LevelSelectionManager.SortingRules.Alphabet:
                     var groupNames = new HashSet<string>();
 
-                    foreach (var maidata in MaidataList)
+                    foreach (var maidata in sourceList)
                     {
                         var firstCharacterIsLetterOrDigit = char.IsLetterOrDigit(maidata.Maidata.Title[0]);
                         var firstCharacterIsInChinese =
@@ -113,11 +114,11 @@ namespace UI.LevelSelection
                 {
                     var alphabetGroup = key switch
                     {
-                        "Misc" => MaidataList.Where(x =>
+                        "Misc" => sourceList.Where(x =>
                             !char.IsLetterOrDigit(x.Maidata.Title[0])
                         ).Select(x => (x, 0)).ToList(),
                         _ =>
-                            MaidataList.Where(x =>
+                            sourceList.Where(x =>
                                 x.Maidata.Title.ToUpper()[0].ToString() == key ||
                                 PinyinHelper.GetPinyin(x.Maidata.Title[0]).ToUpper()[0]
                                     .ToString() ==
@@ -138,11 +139,9 @@ namespace UI.LevelSelection
             {
                 foreach (var difficultyName in keys)
                 {
-                    var difficultyGroup =
-                        new List<(MaidataReferenceCountPair, int
-                            )>(); // _maidataList.Where(x => x.DifficultyNames.Contains(difficulty)).ToList();
+                    var difficultyGroup = new List<(MaidataReferenceCountPair, int)>();
 
-                    foreach (var maidata in MaidataList)
+                    foreach (var maidata in sourceList)
                     foreach (var chart in maidata.Maidata.Charts)
                         if (chart.DifficultyString == difficultyName)
                             difficultyGroup.Add((maidata, chart.DifficultyIndex));
@@ -156,6 +155,26 @@ namespace UI.LevelSelection
                     groups.Add((difficultyGroup.ToArray(), difficultyName));
                 }
             }
+        }
+
+        private static string[] ParseSearchTokens(string searchQuery)
+        {
+            return string.IsNullOrWhiteSpace(searchQuery)
+                ? Array.Empty<string>()
+                : searchQuery.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        private static bool MatchesSearchTokens(Maidata maidata, string[] tokens)
+        {
+            return tokens.All(token =>
+                ContainsIgnoreCase(maidata.Title, token) ||
+                ContainsIgnoreCase(maidata.Artist, token));
+        }
+
+        private static bool ContainsIgnoreCase(string source, string value)
+        {
+            return !string.IsNullOrEmpty(source) &&
+                   source.IndexOf(value, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         public static async Task LoadAsync(IProgress<LoadProgressReport> progress = null, bool clear = false)

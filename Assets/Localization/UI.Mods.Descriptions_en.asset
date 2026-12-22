@@ -34,6 +34,14 @@ MonoBehaviour:
     m_Localized: Rotates the chart as wanted
     m_Metadata:
       m_Items: []
+  - m_Id: 107081804412870656
+    m_Localized: Will not save the scores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107081901708140544
+    m_Localized: A more lenient judgment style for slide notes
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Platform;
-using UI.LevelSelection;
 
 namespace UI.Settings
 {
@@ -11,7 +9,14 @@ namespace UI.Settings
         {
             new("auto_play", new BoolValueSet()),
             new("flip_horizontally", new BoolValueSet()),
-            new("flip_vertically", new BoolValueSet())
+            new("flip_vertically", new BoolValueSet()),
+            new("modern_slide_judge", new BoolValueSet()),
+            new("time_scale", new SuccessiveIntegerValueSet
+            {
+                DefaultValue = 100,
+                ValueLowerLimit = 25,
+                ValueUpperLimit = 200
+            })
         };
 
         public static SettingsCategory[] Settings =
@@ -87,7 +92,7 @@ namespace UI.Settings
                     }, false),
                     new("fast_late_display_level", 0, new[]
                     {
-                        "none", "non_perfect", "non_crit_perfect"
+                        "none", "non_perfect", "non_crit_perfect", "non_perfect_break", "non_crit_perfect_break"
                     }, true, false)
                 }
             },
@@ -359,7 +364,8 @@ namespace UI.Settings
                 ShowInSettingsUi = showInSettingsUi;
         }
 
-        public SettingsItem(string identifier, ValueSet valueSet, bool managedValueLocalization = true, Func<bool> showInSettingsUi = null)
+        public SettingsItem(string identifier, ValueSet valueSet, bool managedValueLocalization = true,
+            Func<bool> showInSettingsUi = null)
         {
             Identifier = identifier;
             ValueSet = valueSet;

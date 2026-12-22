@@ -18,8 +18,12 @@ namespace UI.ChartMetadataLoading
 
         public static ChartMetadataLoadingScreenManager Instance =>
             !_instance
+#if UNITY_6000_5_OR_NEWER
+                ? FindObjectsByType<ChartMetadataLoadingScreenManager>(FindObjectsInactive.Include)[^1]
+#else
                 ? FindObjectsByType<ChartMetadataLoadingScreenManager>(FindObjectsInactive.Include,
                     FindObjectsSortMode.None)[^1]
+#endif
                 : _instance;
 
         public Label ProgressLabel { get; private set; }
@@ -75,24 +79,27 @@ namespace UI.ChartMetadataLoading
             if (!Directory.Exists(Path.Combine(Application.persistentDataPath, "Charts")))
                 Directory.CreateDirectory(Path.Combine(Application.persistentDataPath, "Charts"));
 
-            if (!Directory.Exists(Path.Combine(Application.persistentDataPath, "Charts/example_chart")))
+            if (BetterStreamingAssets.DirectoryExists("example_chart"))
             {
-                Directory.CreateDirectory(Path.Combine(Application.persistentDataPath, "Charts/example_chart"));
+                if (!Directory.Exists(Path.Combine(Application.persistentDataPath, "Charts/example_chart")))
+                {
+                    Directory.CreateDirectory(Path.Combine(Application.persistentDataPath, "Charts/example_chart"));
 
-                var maidata = BetterStreamingAssets.ReadAllBytes("example_chart/maidata.txt");
-                await File.WriteAllBytesAsync(
-                    Path.Combine(Application.persistentDataPath, "Charts/example_chart/maidata.txt"),
-                    maidata);
+                    var maidata = BetterStreamingAssets.ReadAllBytes("example_chart/maidata.txt");
+                    await File.WriteAllBytesAsync(
+                        Path.Combine(Application.persistentDataPath, "Charts/example_chart/maidata.txt"),
+                        maidata);
 
-                var track = BetterStreamingAssets.ReadAllBytes("example_chart/track.mp3");
-                await File.WriteAllBytesAsync(
-                    Path.Combine(Application.persistentDataPath, "Charts/example_chart/track.mp3"),
-                    track);
+                    var track = BetterStreamingAssets.ReadAllBytes("example_chart/track.mp3");
+                    await File.WriteAllBytesAsync(
+                        Path.Combine(Application.persistentDataPath, "Charts/example_chart/track.mp3"),
+                        track);
 
-                var bg = BetterStreamingAssets.ReadAllBytes("example_chart/bg.png");
-                await File.WriteAllBytesAsync(
-                    Path.Combine(Application.persistentDataPath, "Charts/example_chart/bg.png"),
-                    bg);
+                    var bg = BetterStreamingAssets.ReadAllBytes("example_chart/bg.png");
+                    await File.WriteAllBytesAsync(
+                        Path.Combine(Application.persistentDataPath, "Charts/example_chart/bg.png"),
+                        bg);
+                }
             }
 
             var progress = new Progress<MaidataManager.LoadProgressReport>(report =>

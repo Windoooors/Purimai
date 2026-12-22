@@ -38,6 +38,9 @@ namespace UI
             Height = image.Height;
         }
 
+
+        public bool HasTexture => _texture != null;
+
         public void Dispose()
         {
             Object.Destroy(_sprite);

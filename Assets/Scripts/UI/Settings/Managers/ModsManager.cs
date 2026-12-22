@@ -13,12 +13,12 @@ namespace UI.Settings.Managers
         private static ModsManager _instance;
 
         public VisualTreeAsset modsTreeAsset;
+
+        public Action OnPanelClose;
         private VisualElement _modsTree;
 
         private VisualElement _root;
         public static ModsManager Instance => _instance ??= FindAnyObjectByType<ModsManager>();
-
-        public Action OnPanelClose;
 
         private void Awake()
         {
@@ -87,7 +87,7 @@ namespace UI.Settings.Managers
         {
             _modsTree.RemoveFromClassList("shown");
             _modsTree.AddToClassList("hidden");
-            
+
             OnPanelClose?.Invoke();
 
             Invoke(nameof(DestroySelf), 0.5f);

@@ -42,6 +42,14 @@ MonoBehaviour:
     m_Localized: "\u65CB\u8F6C\u8C31\u9762\u7684\u89D2\u5EA6"
     m_Metadata:
       m_Items: []
+  - m_Id: 107090403700760576
+    m_Localized: "\u8C31\u9762\u500D\u901F \uFF08%\uFF09"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107090474144096256
+    m_Localized: "\u73B0\u4EE3 Slide \u5224\u5B9A"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

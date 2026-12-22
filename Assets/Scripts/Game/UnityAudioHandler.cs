@@ -18,12 +18,12 @@ namespace Game
         private bool _isScheduled;
         private double _scheduledStartDspTime;
 
-        public UnityAudioHandler(string filePath)
+        public UnityAudioHandler(string filePath, float speed = 1) : base(speed)
         {
             InitSource(LoadClip(filePath));
         }
 
-        public UnityAudioHandler(byte[] data)
+        public UnityAudioHandler(byte[] data, float speed = 1) : base(speed)
         {
             InitSource(LoadClip(data));
         }
@@ -62,7 +62,7 @@ namespace Game
             get
             {
                 CheckDisposed();
-                return _audioClip.samples / (double)_audioClip.frequency;
+                return SourceToScaled(_audioClip.samples / (double)_audioClip.frequency);
             }
         }
 
@@ -179,14 +179,14 @@ namespace Game
         public override double GetPosition()
         {
             CheckDisposed();
-            return _audioSource.timeSamples / (double)_audioClip.frequency;
+            return SourceToScaled(_audioSource.timeSamples / (double)_audioClip.frequency);
         }
 
         public override void SetPosition(double seconds)
         {
             CheckDisposed();
             var maxSample = Math.Max(0, _audioClip.samples - 1);
-            var targetSample = (int)Math.Clamp(seconds * _audioClip.frequency, 0, maxSample);
+            var targetSample = (int)Math.Clamp(ScaledToSource(seconds) * _audioClip.frequency, 0, maxSample);
             _audioSource.timeSamples = targetSample;
         }
 
@@ -218,6 +218,12 @@ namespace Game
         {
             _audioClip = clip;
             _audioSource = UnityAudioHost.CreateAudioSource(clip);
+            // AudioSource.pitch resamples playback, changing speed (and pitch) by the given factor.
+            // Unity clamps pitch to [-3, 3], so speeds above 3x are not supported on this backend.
+            if (Speed > 3f)
+                Debug.LogWarning(
+                    $"UnityAudioHandler: speed {Speed} exceeds the supported maximum of 3x and will be clamped.");
+            _audioSource.pitch = Speed;
         }
 
         private void UpdateScheduleState()

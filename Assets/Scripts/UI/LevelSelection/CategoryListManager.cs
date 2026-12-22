@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -9,12 +8,12 @@ namespace UI.LevelSelection
     public class CategoryListManager : MonoBehaviour
     {
         private const int VirtualCount = 70000;
+        private const int RecenterThreshold = VirtualCount / 10;
 
         private static CategoryListManager _instance;
 
         public VisualTreeAsset itemTemplate;
 
-        public EventHandler<ChangeCategoryEventArgs> OnCategoryTendsToChange;
         private ListView _categoryList;
 
         private VisualElement _categoryPanel;
@@ -23,27 +22,24 @@ namespace UI.LevelSelection
         private UQueryState<TemplateContainer> _itemContainersQuery;
         private bool _itemContainersQueryInitialized;
 
-        private int _lastSelectedIndex;
-
         private CategoryData[] _rawData;
         private ScrollView _scrollView;
-        private SnapScrollManipulator _snapManipulator;
+
+        public SnapScrollManipulator SnapManipulator { get; private set; }
+
+
+        public CategoryData TargetCategory => GetCategoryAt(SnapManipulator?.ReferenceIndex ?? -1);
 
         public static CategoryListManager Instance =>
             !_instance
-                ? FindObjectsByType<CategoryListManager>(FindObjectsInactive.Include, FindObjectsSortMode.None)[^1]
+                ? FindAnyObjectByType<CategoryListManager>(FindObjectsInactive.Include)
                 : _instance;
 
         private void Awake()
         {
             _instance = this;
 
-            LevelLoader.Instance.PlayerPrefsSavingProcedure += () =>
-            {
-                var index = _categoryList.selectedIndex % _rawData.Length;
-
-                PlayerPrefs.SetInt("CategoryListIndex", index);
-            };
+            LevelLoader.Instance.PlayerPrefsSavingProcedure += SaveCategoryIndex;
         }
 
         private void Update()
@@ -53,13 +49,20 @@ namespace UI.LevelSelection
 
         private void OnDestroy()
         {
-            _scrollView.RemoveManipulator(_snapManipulator);
+            _scrollView.RemoveManipulator(SnapManipulator);
         }
 
         private void OnApplicationQuit()
         {
-            var index = _categoryList.selectedIndex % _rawData.Length;
+            SaveCategoryIndex();
+        }
 
+        private void SaveCategoryIndex()
+        {
+            if (_rawData == null || _rawData.Length == 0 || _categoryList == null || _categoryList.selectedIndex < 0)
+                return;
+
+            var index = _categoryList.selectedIndex % _rawData.Length;
             PlayerPrefs.SetInt("CategoryListIndex", index);
         }
 
@@ -84,6 +87,7 @@ namespace UI.LevelSelection
                 {
                     NameLabel = element.Q<VisualElement>("category-item").Q<Label>("category-name-label")
                 };
+                element.AddManipulator(new Clickable(() => OnItemClicked(element)));
                 return element;
             };
             _categoryList.bindItem = (element, index) =>
@@ -91,6 +95,7 @@ namespace UI.LevelSelection
                 var userData = (CategoryItemUserData)element.userData;
                 userData.NameLabel.text = _data[index].CategoryNameEntryString;
                 userData.LastRelativeY = float.NaN;
+                userData.Index = index;
 
                 SetSingleItemStyle(element);
                 element.style.display = DisplayStyle.Flex;
@@ -102,6 +107,7 @@ namespace UI.LevelSelection
                 {
                     userData.NameLabel.text = "";
                     userData.LastRelativeY = float.NaN;
+                    userData.Index = -1;
                 }
 
                 element.style.display = DisplayStyle.None;
@@ -109,43 +115,72 @@ namespace UI.LevelSelection
 
             _scrollView.verticalScroller.valueChanged += _ => { SetStyle(); };
 
-            _snapManipulator = new SnapScrollManipulator(44, 162);
+            SnapManipulator = new SnapScrollManipulator(44, 162);
 
-            _snapManipulator.OnSnapToItem += (sender, args) =>
-            {
-                if (args.IsByHand) ChangeCategoryActively(args.TargetIndex);
+            // Only keeps the selection in sync; cross-list synchronization happens live in LevelSelectionManager.
+            SnapManipulator.OnSnapToItem += (_, args) => _categoryList.selectedIndex = args.TargetIndex;
 
-                _categoryList.selectedIndex = args.TargetIndex;
-            };
-
-            _scrollView.AddManipulator(_snapManipulator);
+            _scrollView.AddManipulator(SnapManipulator);
         }
 
-        private void ChangeCategoryActively(int index)
+        private void OnItemClicked(VisualElement element)
         {
-            if (_rawData == null)
+            if (element?.userData is not CategoryItemUserData { Index: >= 0 } userData)
                 return;
 
-            var targetIndex = index % _rawData.Length;
-
-            var e = new ChangeCategoryEventArgs
-            {
-                TargetItem = _rawData[targetIndex].FirstItem,
-                Direction = index > _lastSelectedIndex ? 1 : -1
-            };
-
-            _lastSelectedIndex = index;
-
-            OnCategoryTendsToChange?.Invoke(this, e);
+            SnapManipulator.UserSnapToItem(userData.Index);
         }
 
-        public void ChangeCategoryPassively(CategoryData target, bool animated = true)
-        {
-            var targetRawIndex = _rawData.ToList().IndexOf(target);
 
-            _snapManipulator.SnapToNearest(0, targetRawIndex, _categoryList.selectedIndex, _rawData.Length, _scrollView,
-                out var targetIndex, false, animated);
+        public void RecenterIfNeeded()
+        {
+            if (_rawData == null || _rawData.Length == 0)
+                return;
+
+            var index = SnapManipulator.CenteredIndex;
+            if (Math.Abs(index - VirtualCount / 2) <= RecenterThreshold)
+                return;
+
+            var rawCount = _rawData.Length;
+            var targetIndex = SnapScrollManipulator.FindNearestIndex(VirtualCount / 2,
+                (index % rawCount + rawCount) % rawCount, rawCount, 0);
+
+            SnapManipulator.SnapToItem(targetIndex, false);
             _categoryList.selectedIndex = targetIndex;
+        }
+
+        public CategoryData GetCategoryAt(int index)
+        {
+            if (_data == null || index < 0 || index >= _data.Length)
+                return null;
+
+            return _data[index];
+        }
+
+
+        public int ResolveIndexFor(CategoryData category, int fromIndex)
+        {
+            if (_rawData == null || _rawData.Length == 0 || category == null)
+                return fromIndex;
+
+            var rawIndex = Array.IndexOf(_rawData, category);
+
+            return rawIndex < 0
+                ? fromIndex
+                : SnapScrollManipulator.FindNearestIndex(fromIndex, rawIndex, _rawData.Length, 0);
+        }
+
+        public void FollowCategory(CategoryData target, int direction, bool animated = true)
+        {
+            if (_rawData == null || _rawData.Length == 0 || target == null)
+                return;
+
+            var targetRawIndex = Array.IndexOf(_rawData, target);
+            if (targetRawIndex < 0)
+                return;
+
+            _categoryList.selectedIndex =
+                SnapManipulator.SnapToNearest(direction, targetRawIndex, _rawData.Length, animated);
         }
 
         public void ChangeData(CategoryData[] categories)
@@ -161,10 +196,15 @@ namespace UI.LevelSelection
             _data = dataList.ToArray();
 
             _categoryList.itemsSource = _data;
+            _categoryList.RefreshItems();
 
-            _snapManipulator.SnapToItem(VirtualCount / 2, _scrollView, false, true, false);
+            if (_data.Length == 0)
+            {
+                _categoryList.selectedIndex = -1;
+                return;
+            }
 
-            _lastSelectedIndex = _categoryList.selectedIndex;
+            SnapManipulator.SnapToItem(VirtualCount / 2, false);
         }
 
         private void SetStyle()
@@ -193,14 +233,9 @@ namespace UI.LevelSelection
 
         private sealed class CategoryItemUserData
         {
+            public int Index = -1;
             public float LastRelativeY = float.NaN;
             public Label NameLabel;
-        }
-
-        public class ChangeCategoryEventArgs : EventArgs
-        {
-            public int Direction;
-            public LevelListItemData TargetItem;
         }
     }
 }

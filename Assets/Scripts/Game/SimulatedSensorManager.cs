@@ -15,8 +15,12 @@ namespace Game
             Instance = this;
             EnhancedTouchSupport.Enable();
 
+#if UNITY_6000_5_OR_NEWER
+            if (FindObjectsByType<SimulatedSensorManager>(FindObjectsInactive.Exclude).Length != 1)
+#else
             if (FindObjectsByType<SimulatedSensorManager>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
                     .Length != 1)
+#endif
                 gameObject.SetActive(false);
 
             DontDestroyOnLoad(gameObject);

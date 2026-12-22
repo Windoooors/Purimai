@@ -276,6 +276,62 @@ namespace Game
             }
         }
 
+        [MonoPInvokeCallback(typeof(FileCloseProcedure))]
+        private static void CloseProc(IntPtr user)
+        {
+        }
+
+        [MonoPInvokeCallback(typeof(FileLengthProcedure))]
+        private static long LengthProc(IntPtr user)
+        {
+            try
+            {
+                return TryGetState(user, out var state) ? state.Length : 0;
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+
+        [MonoPInvokeCallback(typeof(FileReadProcedure))]
+        private static int ReadProc(IntPtr buffer, int length, IntPtr user)
+        {
+            try
+            {
+                return TryGetState(user, out var state) ? state.Read(buffer, length) : 0;
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+
+        [MonoPInvokeCallback(typeof(FileSeekProcedure))]
+        private static bool SeekProc(long offset, IntPtr user)
+        {
+            try
+            {
+                return TryGetState(user, out var state) && state.Seek(offset);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool TryGetState(IntPtr user, out VirtualStreamState state)
+        {
+            if (user == IntPtr.Zero)
+            {
+                state = null;
+                return false;
+            }
+
+            state = GCHandle.FromIntPtr(user).Target as VirtualStreamState;
+            return state != null;
+        }
+
         private sealed class CueTrackRenderer
         {
             private readonly int _cueFrameCount;
@@ -537,62 +593,6 @@ namespace Game
                 destination[offset + 2] = (byte)(value >> 16);
                 destination[offset + 3] = (byte)(value >> 24);
             }
-        }
-
-        [MonoPInvokeCallback(typeof(FileCloseProcedure))]
-        private static void CloseProc(IntPtr user)
-        {
-        }
-
-        [MonoPInvokeCallback(typeof(FileLengthProcedure))]
-        private static long LengthProc(IntPtr user)
-        {
-            try
-            {
-                return TryGetState(user, out var state) ? state.Length : 0;
-            }
-            catch
-            {
-                return 0;
-            }
-        }
-
-        [MonoPInvokeCallback(typeof(FileReadProcedure))]
-        private static int ReadProc(IntPtr buffer, int length, IntPtr user)
-        {
-            try
-            {
-                return TryGetState(user, out var state) ? state.Read(buffer, length) : 0;
-            }
-            catch
-            {
-                return 0;
-            }
-        }
-
-        [MonoPInvokeCallback(typeof(FileSeekProcedure))]
-        private static bool SeekProc(long offset, IntPtr user)
-        {
-            try
-            {
-                return TryGetState(user, out var state) && state.Seek(offset);
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        private static bool TryGetState(IntPtr user, out VirtualStreamState state)
-        {
-            if (user == IntPtr.Zero)
-            {
-                state = null;
-                return false;
-            }
-
-            state = GCHandle.FromIntPtr(user).Target as VirtualStreamState;
-            return state != null;
         }
 
         private sealed class VirtualStreamState

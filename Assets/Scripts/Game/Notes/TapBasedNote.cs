@@ -61,8 +61,12 @@ namespace Game.Notes
 
         private TapJudgeDisplayHandler _judgeDisplayAnimator;
 
+        private int _judgeOffsetLevel;
+
         private void Start()
         {
+            _judgeOffsetLevel = SettingsPool.GetValue("fast_late_display_level");
+
             NoteGenerator = NoteGenerator.Instance;
             var laneIndex = lane - 1;
             var endPoint = Lanes.Instance.endPoints[laneIndex];
@@ -224,10 +228,7 @@ namespace Game.Notes
                 lineSpriteRenderer.enabled = false;
 
             if (judgeState is not JudgeState.CriticalPerfect and not JudgeState.Miss)
-            {
-                var settings = SettingsPool.GetValue("fast_late_display_level");
-
-                switch (settings)
+                switch (_judgeOffsetLevel)
                 {
                     case 0:
                         break;
@@ -253,41 +254,69 @@ namespace Game.Notes
                         else
                             Scoreboard.LateCount++;
                         break;
-                }
-            }
+                    case 3:
+                        if (this is Tap { isBreak: true } || this is Hold { isBreak: true })
+                            if (judgeState is not JudgeState.SemiCriticalPerfect and not JudgeState.Perfect)
+                            {
+                                OffsetDisplayAnimator.Show(isFast
+                                    ? TapJudgeDisplayHandler.ShowFastHash
+                                    : TapJudgeDisplayHandler.ShowLateHash);
+                                if (isFast)
+                                    Scoreboard.FastCount++;
+                                else
+                                    Scoreboard.LateCount++;
+                            }
 
-            if ((this is Tap tap && tap.isBreak) || (this is Hold hold && hold.isBreak))
-                switch (judgeState)
-                {
-                    case JudgeState.CriticalPerfect:
-                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show2600Hash); break;
-                    case JudgeState.SemiCriticalPerfect:
-                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show2550Hash); break;
-                    case JudgeState.Perfect:
-                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show2500Hash); break;
-                    case JudgeState.Great:
-                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show2000Hash); break;
-                    case JudgeState.SemiGreat:
-                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show1500Hash); break;
-                    case JudgeState.QuarterGreat:
-                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show1250Hash); break;
-                    case JudgeState.Good:
-                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show1000Hash); break;
-                    case JudgeState.Miss:
-                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowMissHash); break;
+                        break;
+                    case 4:
+                        if (this is Tap { isBreak: true } || this is Hold { isBreak: true })
+                        {
+                            OffsetDisplayAnimator.Show(isFast
+                                ? TapJudgeDisplayHandler.ShowFastHash
+                                : TapJudgeDisplayHandler.ShowLateHash);
+                            if (isFast)
+                                Scoreboard.FastCount++;
+                            else
+                                Scoreboard.LateCount++;
+                        }
+
+                        break;
                 }
-            else
-                switch (judgeState)
-                {
-                    case JudgeState.Perfect or JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect:
-                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowPerfectHash); break;
-                    case JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat:
-                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowGreatHash); break;
-                    case JudgeState.Good:
-                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowGoodHash); break;
-                    case JudgeState.Miss:
-                        _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowMissHash); break;
-                }
+
+            {
+                if (this is Tap { isBreak: true } || this is Hold { isBreak: true })
+                    switch (judgeState)
+                    {
+                        case JudgeState.CriticalPerfect:
+                            _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show2600Hash); break;
+                        case JudgeState.SemiCriticalPerfect:
+                            _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show2550Hash); break;
+                        case JudgeState.Perfect:
+                            _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show2500Hash); break;
+                        case JudgeState.Great:
+                            _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show2000Hash); break;
+                        case JudgeState.SemiGreat:
+                            _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show1500Hash); break;
+                        case JudgeState.QuarterGreat:
+                            _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show1250Hash); break;
+                        case JudgeState.Good:
+                            _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.Show1000Hash); break;
+                        case JudgeState.Miss:
+                            _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowMissHash); break;
+                    }
+                else
+                    switch (judgeState)
+                    {
+                        case JudgeState.Perfect or JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect:
+                            _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowPerfectHash); break;
+                        case JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat:
+                            _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowGreatHash); break;
+                        case JudgeState.Good:
+                            _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowGoodHash); break;
+                        case JudgeState.Miss:
+                            _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowMissHash); break;
+                    }
+            }
 
             if (judgeState == JudgeState.Miss) return;
             AreaARipple.CancelByLane(lane);

@@ -94,6 +94,8 @@ namespace Game
 
         private bool _paused;
 
+        private AudioHandlerBase _songAudioHandler;
+
         private float _songLengthInSeconds;
         private float _songPositionWhenCalibrationThresholdChanged;
 
@@ -102,6 +104,8 @@ namespace Game
         private bool _startCalibrated;
 
         private float _timeInSeconds;
+
+        private float _timeScale;
         private VideoPlayer _videoPlayer;
         private RenderTexture _videoTexture;
 
@@ -114,7 +118,6 @@ namespace Game
 #if !UNITY_EDITOR
             GarbageCollector.GCMode = GarbageCollector.Mode.Disabled;
 #endif
-
             Instance = this;
             _noteGenerator = NoteGenerator.Instance;
 
@@ -163,7 +166,10 @@ namespace Game
             {
                 isPlaying = false;
                 LMotion.Create(_songVolume, 0, 0.5f).WithOnComplete(OnPlayCompleted)
-                    .Bind(x => Maidata.SongAudioHandler.Volume = x);
+                    .Bind(x =>
+                    {
+                        if (_songAudioHandler != null) _songAudioHandler.Volume = x;
+                    });
             }
 
             var notes = _noteGenerator.notesList;
@@ -191,14 +197,21 @@ namespace Game
         {
             ScreenOrientationManager.Instance.ScreenChanged -= UpdateCameraSize;
             _cueSoundPlayer?.Dispose();
+            DisposeSongAudioHandler();
+        }
+
+        public void DisposeSongAudioHandler()
+        {
+            _songAudioHandler?.Dispose();
+            _songAudioHandler = null;
         }
 
         private void CalibrateTime()
         {
-            if (!Maidata.SongAudioHandler.IsPlaying)
+            if (!_songAudioHandler.IsPlaying)
                 return;
 
-            var songPosition = (float)Maidata.SongAudioHandler.GetPosition();
+            var songPosition = (float)_songAudioHandler.GetPosition();
 
             if (!_startCalibrated &&
                 songPosition > 0)
@@ -256,7 +269,7 @@ namespace Game
             }
 
             _videoPlayer?.Pause();
-            Maidata.SongAudioHandler.Pause();
+            _songAudioHandler.Pause();
             _cueSoundPlayer?.Pause();
 
             _paused = true;
@@ -293,7 +306,7 @@ namespace Game
 
                 _delayedVideoPlaybackRoutine = StartCoroutine(VideoPlaybackRoutine(scheduledDelay));
                 _delayedAudioPlaybackRoutine = StartCoroutine(AudioPlaybackRoutine(scheduledDelay));
-                Maidata.SongAudioHandler.PlayDelayed(scheduledDelay);
+                _songAudioHandler.PlayDelayed(scheduledDelay);
                 _cueSoundPlayer?.Play(scheduledDelayMs);
 
                 yield return new WaitForSeconds(delay);
@@ -373,7 +386,7 @@ namespace Game
 
         private void OnPlayCompleted()
         {
-            Maidata.SongAudioHandler.Stop();
+            _songAudioHandler.Stop();
             _cueSoundPlayer?.Pause();
 
             ShowResult();
@@ -393,7 +406,7 @@ namespace Game
         {
             yield return new WaitForSeconds(delay);
 
-            _timeInSeconds = (float)Maidata.SongAudioHandler.GetPosition();
+            _timeInSeconds = (float)_songAudioHandler.GetPosition();
         }
 
         private IEnumerator VideoPlaybackRoutine(float delay)
@@ -421,13 +434,13 @@ namespace Game
         {
             isPlaying = true;
 
-            _songLengthInSeconds = (float)Maidata.SongAudioHandler.Duration;
+            _songLengthInSeconds = (float)_songAudioHandler.Duration;
 
             var delayMs = Mathf.RoundToInt(_generalPlaybackDelayInSeconds * 1000f);
             var delaySeconds = delayMs / 1000f;
 
             _delayedAudioPlaybackRoutine = StartCoroutine(AudioPlaybackRoutine(delaySeconds));
-            Maidata.SongAudioHandler.PlayDelayed(delaySeconds);
+            _songAudioHandler.PlayDelayed(delaySeconds);
             _cueSoundPlayer?.Play(delayMs);
         }
 
@@ -441,7 +454,16 @@ namespace Game
 
             Maidata = maidata;
 
-            Maidata.SongAudioHandler.Volume = _songVolume;
+            _timeScale = SettingsPool.GetValue("time_scale") / 100f;
+            if (!(_timeScale > 0))
+            {
+                Logger.LogError($"Invalid time scale {_timeScale}, falling back to 1.");
+                _timeScale = 1f;
+            }
+
+            DisposeSongAudioHandler();
+            _songAudioHandler = maidata.CreateSongAudioHandler(_timeScale);
+            _songAudioHandler.Volume = _songVolume;
 
             levelDifficultyIndex = difficultyIndex;
 
@@ -518,7 +540,7 @@ namespace Game
         public void Skip()
         {
             _timeInSeconds = math.max(_songLengthInSeconds, NoteGenerator.Instance.endingTime / 1000f + 0.5f);
-            Maidata.SongAudioHandler.Pause();
+            _songAudioHandler.Pause();
             _cueSoundPlayer?.Pause();
             _videoPlayer?.Stop();
             ShowResult();

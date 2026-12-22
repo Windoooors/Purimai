@@ -33,7 +33,7 @@ namespace UI.Settings
                         BoolValueSet boolValueSet => boolValueSet.DefaultValue ? 1 : 0,
                         _ => 0
                     };
-            
+
             foreach (var settingsItem in SettingsItems.ModItems)
                 if (identifier == settingsItem.Identifier)
                     value = settingsItem.ValueSet switch

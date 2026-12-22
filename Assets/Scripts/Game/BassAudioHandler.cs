@@ -67,12 +67,12 @@ namespace Game
         private bool _hasPendingDelay;
         private int _sourceStream;
 
-        public BassAudioHandler(string filePath)
+        public BassAudioHandler(string filePath, float speed = 1) : base(speed)
         {
             InitFromFile(filePath);
         }
 
-        public BassAudioHandler(byte[] data)
+        public BassAudioHandler(byte[] data, float speed = 1) : base(speed)
         {
             var tempFilePath = WriteTempAudioFile(data);
             InitFromFile(tempFilePath);
@@ -119,7 +119,7 @@ namespace Game
             get
             {
                 CheckDisposed();
-                return Bass.ChannelBytes2Seconds(_sourceStream, Bass.ChannelGetLength(_sourceStream));
+                return SourceToScaled(Bass.ChannelBytes2Seconds(_sourceStream, Bass.ChannelGetLength(_sourceStream)));
             }
         }
 
@@ -164,7 +164,7 @@ namespace Game
             _delayAnchorPosition = Bass.ChannelGetPosition(_sourceStream);
             _hasPendingDelay = true;
 
-            Bass.ChannelLock(mixer, true);
+            Bass.ChannelLock(mixer);
             try
             {
                 BassMix.MixerRemoveChannel(_sourceStream);
@@ -214,13 +214,13 @@ namespace Game
         public override double GetPosition()
         {
             CheckDisposed();
-            return Bass.ChannelBytes2Seconds(_sourceStream, Bass.ChannelGetPosition(_sourceStream));
+            return SourceToScaled(Bass.ChannelBytes2Seconds(_sourceStream, Bass.ChannelGetPosition(_sourceStream)));
         }
 
         public override void SetPosition(double seconds)
         {
             CheckDisposed();
-            var bytePosition = Bass.ChannelSeconds2Bytes(_sourceStream, seconds);
+            var bytePosition = Bass.ChannelSeconds2Bytes(_sourceStream, ScaledToSource(seconds));
             Bass.ChannelSetPosition(_sourceStream, bytePosition);
             if (_hasPendingDelay)
                 _delayAnchorPosition = Bass.ChannelGetPosition(_sourceStream);
@@ -245,6 +245,20 @@ namespace Game
             if (_sourceStream == 0)
                 throw new Exception($"Loading Failed: {Bass.LastError}");
 
+            if (Math.Abs(Speed - 1f) > float.Epsilon)
+            {
+                // Resample the source by changing its playback frequency; the mixer handles the conversion.
+                var sourceFrequency = Bass.ChannelGetInfo(_sourceStream).Frequency;
+                if (!Bass.ChannelSetAttribute(_sourceStream, ChannelAttribute.Frequency,
+                        (float)(sourceFrequency * (double)Speed)))
+                {
+                    var error = Bass.LastError;
+                    Bass.StreamFree(_sourceStream);
+                    _sourceStream = 0;
+                    throw new Exception($"Setting playback speed failed: {error}");
+                }
+            }
+
             BassMix.MixerAddChannel(GlobalAudioMixer.MixerHandle, _sourceStream,
                 MixerChannelFlags | MixerPauseFlag);
         }
@@ -257,7 +271,7 @@ namespace Game
                 return;
 
             var flags = paused ? MixerChannelFlags | MixerPauseFlag : MixerChannelFlags;
-            Bass.ChannelLock(mixer, true);
+            Bass.ChannelLock(mixer);
             try
             {
                 BassMix.MixerRemoveChannel(_sourceStream);

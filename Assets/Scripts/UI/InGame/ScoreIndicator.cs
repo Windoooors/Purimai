@@ -10,12 +10,12 @@ namespace UI.InGame
         private static ScoreIndicator _instance;
         public TextMeshProUGUI scoreText;
         public TextMeshProUGUI titleText;
-        
+
         private AchievementType _achievementType;
+        private bool _autoPlay;
 
         private int _settingsIndex;
-        private bool _autoPlay;
-        
+
         public static ScoreIndicator Instance =>
             _instance ??= FindAnyObjectByType<ScoreIndicator>(FindObjectsInactive.Include);
 
@@ -36,15 +36,12 @@ namespace UI.InGame
         public void UpdateText()
         {
             if (_autoPlay)
-            {
                 titleText.text = _settingsIndex switch
                 {
                     0 => "",
                     _ => "AUTOPLAY"
                 };
-            }
             else
-            {
                 titleText.text = _settingsIndex switch
                 {
                     0 => "",
@@ -55,7 +52,6 @@ namespace UI.InGame
                     5 => "SCORE",
                     _ => ""
                 };
-            }
 
             scoreText.text = _settingsIndex switch
             {

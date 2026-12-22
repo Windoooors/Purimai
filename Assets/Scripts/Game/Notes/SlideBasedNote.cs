@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Game.ChartManagement;
 using Game.NoteEffects;
 using UI.Result;
+using UI.Settings;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -33,6 +34,8 @@ namespace Game.Notes
         private JudgeState _judgeState;
 
         private JudgeManager.JudgeAction _leaveJudgeAction;
+
+        private bool _modernJudgeStyle;
         private NoteEffectPhasingManager _phasingManager;
 
         private int _showJudgeDisplayTiming = -1;
@@ -59,6 +62,7 @@ namespace Game.Notes
 
         private void Start()
         {
+            _modernJudgeStyle = SettingsPool.GetValue("modern_slide_judge") == 1;
             emergingTime = Timing - ChartPlayer.Instance.timeGapBeforeSlideStartsAppearing;
         }
 
@@ -168,7 +172,10 @@ namespace Game.Notes
 
             var isFast = deltaTiming > 0;
 
-            var compensatedPerfectTiming = judgeSettings.perfectTiming; //+ _starInLastSegmentDuration / 8;
+            var compensatedPerfectTiming = judgeSettings.perfectTiming;
+
+            if (_modernJudgeStyle)
+                compensatedPerfectTiming += StarInLastSegmentDuration / 8;
 
             if (absDeltaTiming <=
                 (compensatedPerfectTiming < judgeSettings.fastGoodTiming

@@ -18,8 +18,12 @@ namespace UI.PackageImporting
 
         public static PackageImportLoadingScreenManager Instance =>
             !_instance
+#if UNITY_6000_5_OR_NEWER
+                ? FindObjectsByType<PackageImportLoadingScreenManager>(FindObjectsInactive.Include)[^1]
+#else
                 ? FindObjectsByType<PackageImportLoadingScreenManager>(FindObjectsInactive.Include,
                     FindObjectsSortMode.None)[^1]
+#endif
                 : _instance;
 
         public Label ProgressLabel { get; private set; }

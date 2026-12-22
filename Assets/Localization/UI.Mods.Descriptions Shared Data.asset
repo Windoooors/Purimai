@@ -31,6 +31,14 @@ MonoBehaviour:
     m_Key: settings.rotation
     m_Metadata:
       m_Items: []
+  - m_Id: 107081804412870656
+    m_Key: settings.time_scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107081901708140544
+    m_Key: settings.modern_slide_judge
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
