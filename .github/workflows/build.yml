@@ -156,8 +156,10 @@ jobs:
           EDITOR_ROOT=$(unity editors path "$UNITY_EDITOR_VERSION" --no-banner --format human | tail -n 1)
           AAPT2=$(find "$EDITOR_ROOT/PlaybackEngines/AndroidPlayer/SDK/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1)
 
-          shopt -s nullglob
-          APKS=(build/Android/*.apk)
+          APKS=()
+          while IFS= read -r -d '' apk; do
+            APKS+=("$apk")
+          done < <(find build/Android -type f -name "*.apk" -print0)
           if [ "${#APKS[@]}" -eq 0 ]; then
             echo "::error::No APK files found in build/Android/"
             exit 1
@@ -268,8 +270,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          shopt -s nullglob
-          ASSETS=(build/release/*.apk build/release/*.ipa)
+          ASSETS=()
+          while IFS= read -r -d '' asset; do
+            ASSETS+=("$asset")
+          done < <(find build/release -maxdepth 1 -type f \( -name "*.apk" -o -name "*.ipa" \) -print0)
 
           if [ "${#ASSETS[@]}" -eq 0 ]; then
             echo "::warning::No release assets found to publish."
