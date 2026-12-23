@@ -320,7 +320,7 @@ namespace UI
             SongLoaded = false;
         }
 
-        public void UnloadResources()
+        public void UnloadResources(bool keepSongCover = false)
         {
             SongAudioHandler?.Dispose();
 
@@ -329,17 +329,16 @@ namespace UI
 
             BlurredSongCoverDecodedImage?.Dispose();
 
-            SongCoverDecodedImage?.Dispose();
-
             BlurredSongCoverWithConstantRadiusDecodedImage = null;
             BlurredSongCoverAsBackgroundDecodedImage = null;
             BlurredSongCoverDecodedImage = null;
-            SongCoverDecodedImage = null;
             SongAudioHandler = null;
 
             BlurredSongCoverGenerated = false;
-            CoverDataLoaded = false;
             SongLoaded = false;
+
+            if (!keepSongCover)
+                UnloadSongCover();
         }
 
         public void DisposeForDeletion()

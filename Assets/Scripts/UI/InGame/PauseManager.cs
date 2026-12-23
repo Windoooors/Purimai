@@ -77,7 +77,7 @@ namespace UI.InGame
                 Destroy(UIManager.Instance.circleMaskManager.gameObject);
 
                 ChartPlayer.Instance.DisposeSongAudioHandler();
-                ChartPlayer.Instance.Maidata.UnloadResources();
+                ChartPlayer.Instance.Maidata.UnloadResources(true);
 
                 SimulatedSensor.Clear();
 

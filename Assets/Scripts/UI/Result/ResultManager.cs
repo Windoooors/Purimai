@@ -193,7 +193,7 @@ namespace UI.Result
 
             Destroy(UIManager.Instance.circleMaskManager.gameObject);
 
-            _maidata.UnloadResources();
+            _maidata.UnloadResources(true);
 
             UIManager.Instance.ShowLevelSelector();
 

@@ -127,7 +127,8 @@ namespace UI.LevelSelection
             if (_data == null || _listView.selectedIndex >= _data.Length || _listView.selectedIndex < 0)
                 return;
 
-            var maidata = _data[_listView.selectedIndex].MaidataReferenceCountPair.Maidata;
+            var selectedPair = _data[_listView.selectedIndex].MaidataReferenceCountPair;
+            var maidata = selectedPair.Maidata;
 
             if (maidata.CoverDataLoaded && _largeSongCover != null && maidata.SongCoverDecodedImage != null &&
                 (maidata.SongCoverDecodedImage.HasTexture || TryConsumeTextureUpload()))
@@ -141,7 +142,7 @@ namespace UI.LevelSelection
             }
 
             foreach (var pair in MaidataManager.MaidataList)
-                if (!pair.Referenced && pair.Maidata.CoverDataLoaded)
+                if (!pair.Referenced && pair != selectedPair && pair.Maidata.CoverDataLoaded)
                     pair.Maidata.UnloadSongCover();
 
             if (maidata.SongLoaded && !_songPlaying && songPreviewing)

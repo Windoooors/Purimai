@@ -12,18 +12,52 @@ namespace Game
 {
     public class BassCueSoundPlayer : CueSoundPlayerBase
     {
-        private static readonly FileCloseProcedure StaticCloseProc = CloseProc;
-        private static readonly FileLengthProcedure StaticLengthProc = LengthProc;
-        private static readonly FileReadProcedure StaticReadProc = ReadProc;
-        private static readonly FileSeekProcedure StaticSeekProc = SeekProc;
+#if UNITY_IOS && !UNITY_EDITOR
+        private const string BassLibraryName = "__Internal";
+#else
+        private const string BassLibraryName = "bass";
+#endif
 
-        private static readonly FileProcedures SharedFileProcedures = new()
+        [UnmanagedFunctionPointer(CallingConvention.Winapi)]
+        private delegate void NativeFileCloseProc(IntPtr user);
+
+        [UnmanagedFunctionPointer(CallingConvention.Winapi)]
+        private delegate long NativeFileLengthProc(IntPtr user);
+
+        [UnmanagedFunctionPointer(CallingConvention.Winapi)]
+        private delegate int NativeFileReadProc(IntPtr buffer, int length, IntPtr user);
+
+        [UnmanagedFunctionPointer(CallingConvention.Winapi)]
+        private delegate int NativeFileSeekProc(long offset, IntPtr user);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct NativeFileProcedures
         {
-            Close = StaticCloseProc,
-            Length = StaticLengthProc,
-            Read = StaticReadProc,
-            Seek = StaticSeekProc
+            public IntPtr Close;
+            public IntPtr Length;
+            public IntPtr Read;
+            public IntPtr Seek;
+        }
+
+        private static readonly NativeFileCloseProc StaticCloseProc = CloseProc;
+        private static readonly NativeFileLengthProc StaticLengthProc = LengthProc;
+        private static readonly NativeFileReadProc StaticReadProc = ReadProc;
+        private static readonly NativeFileSeekProc StaticSeekProc = SeekProc;
+
+        private static readonly NativeFileProcedures SharedFileProcedures = new()
+        {
+            Close = Marshal.GetFunctionPointerForDelegate(StaticCloseProc),
+            Length = Marshal.GetFunctionPointerForDelegate(StaticLengthProc),
+            Read = Marshal.GetFunctionPointerForDelegate(StaticReadProc),
+            Seek = Marshal.GetFunctionPointerForDelegate(StaticSeekProc)
         };
+
+        // Call BASS directly to bypass ManagedBass.ChannelReferences.Add, which registers an
+        // unattributed SyncProcedure and throws NotSupportedException on Android IL2CPP.
+        [DllImport(BassLibraryName, EntryPoint = "BASS_StreamCreateFileUser",
+            CallingConvention = CallingConvention.Winapi)]
+        private static extern int NativeStreamCreateFileUser(StreamSystem system, BassFlags flags,
+            in NativeFileProcedures procedures, IntPtr user);
 
         private bool _hasPaused;
         private bool _isPlaying;
@@ -125,7 +159,7 @@ namespace Game
             _wav.Configure(silentPreRollFrames, resumeStartSongFrame, minOnsetSongFrame);
             _streamState.Reset();
 
-            _stream = Bass.CreateStream(StreamSystem.NoBuffer, BassFlags.Decode, SharedFileProcedures,
+            _stream = NativeStreamCreateFileUser(StreamSystem.NoBuffer, BassFlags.Decode, in SharedFileProcedures,
                 GCHandle.ToIntPtr(_stateHandle));
             if (_stream == 0)
                 throw new InvalidOperationException($"Failed to create virtual cue stream: {Bass.LastError}");
@@ -276,12 +310,12 @@ namespace Game
             }
         }
 
-        [MonoPInvokeCallback(typeof(FileCloseProcedure))]
+        [MonoPInvokeCallback(typeof(NativeFileCloseProc))]
         private static void CloseProc(IntPtr user)
         {
         }
 
-        [MonoPInvokeCallback(typeof(FileLengthProcedure))]
+        [MonoPInvokeCallback(typeof(NativeFileLengthProc))]
         private static long LengthProc(IntPtr user)
         {
             try
@@ -294,7 +328,7 @@ namespace Game
             }
         }
 
-        [MonoPInvokeCallback(typeof(FileReadProcedure))]
+        [MonoPInvokeCallback(typeof(NativeFileReadProc))]
         private static int ReadProc(IntPtr buffer, int length, IntPtr user)
         {
             try
@@ -307,16 +341,16 @@ namespace Game
             }
         }
 
-        [MonoPInvokeCallback(typeof(FileSeekProcedure))]
-        private static bool SeekProc(long offset, IntPtr user)
+        [MonoPInvokeCallback(typeof(NativeFileSeekProc))]
+        private static int SeekProc(long offset, IntPtr user)
         {
             try
             {
-                return TryGetState(user, out var state) && state.Seek(offset);
+                return TryGetState(user, out var state) && state.Seek(offset) ? 1 : 0;
             }
             catch
             {
-                return false;
+                return 0;
             }
         }
 

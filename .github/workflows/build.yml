@@ -234,7 +234,6 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            AD_HOC_CODE_SIGNING_ALLOWED=YES \
             build
 
           APP_PATH=$(find build/iOS/DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
@@ -249,6 +248,11 @@ jobs:
 
           mkdir -p build/release build/iOS/ipa_stage/Payload
           cp -R "$APP_PATH" build/iOS/ipa_stage/Payload/
+          # Strip pre-existing detached signatures (e.g. UnityRuntime.framework/_CodeSignature)
+          # and macOS xattrs so Sideloadly/AltStore re-signing passes iOS installd verification.
+          find build/iOS/ipa_stage/Payload -name "_CodeSignature" -type d -exec rm -rf {} +
+          find build/iOS/ipa_stage/Payload -name "embedded.mobileprovision" -type f -delete
+          xattr -cr build/iOS/ipa_stage/Payload
           (
             cd build/iOS/ipa_stage
             zip -qry "../../release/${IPA_NAME}" Payload
