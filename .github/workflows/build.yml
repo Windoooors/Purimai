@@ -76,7 +76,7 @@ jobs:
 
       - name: Clean previous build outputs while keeping Library cache
         run: |
-          rm -rf build Logs/build-android.log Logs/build-ios.log
+          rm -rf build Logs/build-android.log Logs/build-ios.log Logs/set-build-target.log
           git clean -ffd -e Library/ -e Assets/Packages/ -e Assets/StreamingAssets/example_chart/
 
       - name: Checkout private example_chart
@@ -118,6 +118,17 @@ jobs:
             exit 1
           fi
           echo "Using local Unity Editor at: $EDITOR_ROOT"
+
+      # The runner keeps Library between runs, so the previous active profile would otherwise
+      # decide the initial target and compile out target-specific editor callbacks.
+      - name: Set Unity build target to Android
+        run: |
+          unity run . \
+            --log-file ./Logs/set-build-target.log \
+            --no-tail \
+            -- \
+            -buildTarget Android \
+            -activeBuildProfile "Assets/Settings/Build Profiles/Android™ Profile.asset"
 
       - name: Build Android APK
         if: steps.targets.outputs.android == 'true'
