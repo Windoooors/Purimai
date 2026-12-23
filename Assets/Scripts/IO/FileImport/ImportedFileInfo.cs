@@ -5,7 +5,8 @@ namespace IO.FileImport
         Unknown = 0,
         ChartPackage = 1,
         SkinPackage = 2,
-        GenericZipArchive = 3
+        GenericZipArchive = 3,
+        BundlePackage = 4
     }
 
     public enum FileTypeMatchSource
@@ -46,7 +47,7 @@ namespace IO.FileImport
         public string HarmonyWantType { get; }
         public string SourceUri { get; }
         public int ChartCountInArchive { get; }
-        public bool IsMultiChartBundle => ChartCountInArchive > 1;
+        public bool IsMultiChartBundle => ChartCountInArchive > 1 || FileType == ImportedFileType.BundlePackage;
 
         public override string ToString()
         {
