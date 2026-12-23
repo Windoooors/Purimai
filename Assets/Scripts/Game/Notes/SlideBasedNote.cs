@@ -240,7 +240,7 @@ namespace Game.Notes
             var filter = new ContactFilter2D();
             filter.SetLayerMask(LayerMask.GetMask("Sensors"));
 
-            addedCollider.Overlap(filter, overlapResults);
+            addedCollider.OverlapCollider(filter, overlapResults);
 
             Destroy(addedCollider);
 

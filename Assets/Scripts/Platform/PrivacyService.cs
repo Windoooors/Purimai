@@ -1,6 +1,7 @@
 using UI.Settings;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Localization;
 
 namespace Platform
 {

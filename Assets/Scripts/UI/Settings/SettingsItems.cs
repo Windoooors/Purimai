@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Logging;
+using Platform;
 
 namespace UI.Settings
 {

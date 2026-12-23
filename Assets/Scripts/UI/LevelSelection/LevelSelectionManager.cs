@@ -527,8 +527,7 @@ namespace UI.LevelSelection
 
         private void OnSearchHintChanged(string localizedHint)
         {
-            if (_searchField != null)
-                _searchField.textEdition.placeholder = localizedHint;
+
         }
 
         private void OnSearchQueryCommitted(ChangeEvent<string> evt)
