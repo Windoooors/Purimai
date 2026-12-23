@@ -110,7 +110,6 @@ namespace Logging
                     path: logFilePath,
                     rollingInterval: RollingInterval.Day,
                     retainedFileCountLimit: RetainedDays,
-                    shared: true,
                     flushToDiskInterval: TimeSpan.FromSeconds(1),
                     outputTemplate: OutputTemplate)
                 .CreateLogger();
@@ -149,7 +148,7 @@ namespace Logging
                 if (!_initialized)
                     return;
 
-                Log.ForContext("Source", "Lifecycle").Information("Session ended.");
+                Log.ForContext("Source", "Lifecycle").Information("Session ended");
                 Log.CloseAndFlush();
                 _initialized = false;
                 _hooksRegistered = false;
