@@ -2,13 +2,16 @@
 #
 # Security: Triggered ONLY by `v*` tag pushes and manual `workflow_dispatch` (never pull_request).
 #
-# Required Repository Secrets for iOS TestFlight upload (Settings -> Secrets and variables -> Actions):
+# Required Repository Secret for iOS TestFlight upload (Settings -> Secrets and variables -> Actions):
 #   APPLE_TEAM_ID                 10-character Apple Developer Team ID.
-#   ASC_KEY_ID                    App Store Connect API Key ID (e.g. ABC123DEF4).
-#   ASC_ISSUER_ID                 App Store Connect API Issuer ID (UUID).
-#   ASC_PRIVATE_KEY_P8            Full contents of AuthKey_<KeyID>.p8 (or Base64-encoded).
+#                                 On this self-hosted Mac runner, xcodebuild automatically uses the
+#                                 Apple ID signed into Xcode (Settings -> Accounts) and Apple's
+#                                 Cloud-Managed Distribution Certificate.
 #
 # Optional Repository Secrets:
+#   ASC_KEY_ID                    Optional Team API Key ID (only if using a Team API Key instead of Xcode account).
+#   ASC_ISSUER_ID                 Optional Team API Issuer ID (UUID).
+#   ASC_PRIVATE_KEY_P8            Optional Team API AuthKey_<KeyID>.p8 contents (raw or Base64).
 #   EXAMPLE_CHART_PAT             GitHub Personal Access Token (Fine-grained PAT with Read-only
 #                                 Contents access to Windoooors/Purimai-ExampleChart) to bundle
 #                                 Assets/StreamingAssets/example_chart into the build.
@@ -239,23 +242,36 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY_P8: ${{ secrets.ASC_PRIVATE_KEY_P8 }}
         run: |
-          if [ -z "$APPLE_TEAM_ID" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_PRIVATE_KEY_P8" ]; then
-            echo "::error::Missing App Store Connect secrets. Configure APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, and ASC_PRIVATE_KEY_P8."
+          if [ -z "$APPLE_TEAM_ID" ]; then
+            echo "::error::Missing APPLE_TEAM_ID secret. Configure your 10-character Apple Developer Team ID in Repository Secrets."
             exit 1
           fi
 
-          ASC_KEY_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          AUTH_ARGS=()
+          ASC_KEY_PATH=""
           cleanup_asc_key() {
-            rm -f "$ASC_KEY_PATH"
+            if [ -n "$ASC_KEY_PATH" ]; then
+              rm -f "$ASC_KEY_PATH"
+            fi
           }
           trap cleanup_asc_key EXIT
 
-          if printf '%s' "$ASC_PRIVATE_KEY_P8" | grep -q "BEGIN PRIVATE KEY"; then
-            printf '%s\n' "$ASC_PRIVATE_KEY_P8" > "$ASC_KEY_PATH"
+          if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_PRIVATE_KEY_P8" ]; then
+            ASC_KEY_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+            if printf '%s' "$ASC_PRIVATE_KEY_P8" | grep -q "BEGIN PRIVATE KEY"; then
+              printf '%s\n' "$ASC_PRIVATE_KEY_P8" > "$ASC_KEY_PATH"
+            else
+              printf '%s' "$ASC_PRIVATE_KEY_P8" | base64 --decode > "$ASC_KEY_PATH"
+            fi
+            chmod 600 "$ASC_KEY_PATH"
+            AUTH_ARGS=(
+              -authenticationKeyPath "$ASC_KEY_PATH"
+              -authenticationKeyID "$ASC_KEY_ID"
+              -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            )
           else
-            printf '%s' "$ASC_PRIVATE_KEY_P8" | base64 --decode > "$ASC_KEY_PATH"
+            echo "::notice::Using local Xcode account credentials for automatic cloud signing and TestFlight upload."
           fi
-          chmod 600 "$ASC_KEY_PATH"
 
           XCODE_DIR="build/iOS/XcodeProject"
           if [ -f "$XCODE_DIR/Podfile" ]; then
@@ -276,9 +292,7 @@ jobs:
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CODE_SIGN_STYLE=Automatic \
             -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            "${AUTH_ARGS[@]}" \
             archive
 
           EXPORT_OPTIONS_PLIST="build/iOS/ExportOptions.plist"
@@ -308,9 +322,7 @@ jobs:
             -archivePath "$ARCHIVE_PATH" \
             -exportOptionsPlist "$EXPORT_OPTIONS_PLIST" \
             -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            "${AUTH_ARGS[@]}"
 
       - name: Publish GitHub Release
         if: success() && github.ref_type == 'tag'

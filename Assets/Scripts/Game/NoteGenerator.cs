@@ -16,7 +16,7 @@ namespace Game
 {
     public class NoteGenerator : MonoBehaviour
     {
-        private const int GlobalCueSoundOffset = 30;
+        private const int GlobalCueSoundOffset = 0;
         private static NoteGenerator _instance;
 
         public Tap[] tapPrefabs;
