@@ -34,6 +34,7 @@ namespace Editor
             root.SetBoolean("UIRequiresFullScreen", true);
             root.SetBoolean("UIFileSharingEnabled", true);
             root.SetBoolean("LSSupportsOpeningDocumentsInPlace", true);
+            root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             if (root.values.ContainsKey("UIApplicationSceneManifest"))
             {
                 var sceneManifest = root["UIApplicationSceneManifest"].AsDict();

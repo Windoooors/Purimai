@@ -1,8 +1,14 @@
-# Purimai Mobile CI (Android split .apk & iOS unsigned .ipa on a self-hosted macOS runner)
+# Purimai Mobile CI (Android split .apk & iOS TestFlight upload on a self-hosted macOS runner)
 #
 # Security: Triggered ONLY by `v*` tag pushes and manual `workflow_dispatch` (never pull_request).
 #
-# Optional Repository Secrets (Settings -> Secrets and variables -> Actions):
+# Required Repository Secrets for iOS TestFlight upload (Settings -> Secrets and variables -> Actions):
+#   APPLE_TEAM_ID                 10-character Apple Developer Team ID.
+#   ASC_KEY_ID                    App Store Connect API Key ID (e.g. ABC123DEF4).
+#   ASC_ISSUER_ID                 App Store Connect API Issuer ID (UUID).
+#   ASC_PRIVATE_KEY_P8            Full contents of AuthKey_<KeyID>.p8 (or Base64-encoded).
+#
+# Optional Repository Secrets:
 #   EXAMPLE_CHART_PAT             GitHub Personal Access Token (Fine-grained PAT with Read-only
 #                                 Contents access to Windoooors/Purimai-ExampleChart) to bundle
 #                                 Assets/StreamingAssets/example_chart into the build.
@@ -25,7 +31,7 @@ on:
         default: true
         type: boolean
       build_ios:
-        description: 'Build iOS (unsigned .ipa)'
+        description: 'Build iOS & upload to TestFlight'
         required: false
         default: true
         type: boolean
@@ -225,9 +231,32 @@ jobs:
             --log-file ./Logs/build-ios.log \
             --allow-dirty-build
 
-      - name: Compile Xcode project & package unsigned .ipa
+      - name: Archive & upload iOS build to TestFlight
         if: steps.targets.outputs.ios == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY_P8: ${{ secrets.ASC_PRIVATE_KEY_P8 }}
         run: |
+          if [ -z "$APPLE_TEAM_ID" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_PRIVATE_KEY_P8" ]; then
+            echo "::error::Missing App Store Connect secrets. Configure APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, and ASC_PRIVATE_KEY_P8."
+            exit 1
+          fi
+
+          ASC_KEY_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          cleanup_asc_key() {
+            rm -f "$ASC_KEY_PATH"
+          }
+          trap cleanup_asc_key EXIT
+
+          if printf '%s' "$ASC_PRIVATE_KEY_P8" | grep -q "BEGIN PRIVATE KEY"; then
+            printf '%s\n' "$ASC_PRIVATE_KEY_P8" > "$ASC_KEY_PATH"
+          else
+            printf '%s' "$ASC_PRIVATE_KEY_P8" | base64 --decode > "$ASC_KEY_PATH"
+          fi
+          chmod 600 "$ASC_KEY_PATH"
+
           XCODE_DIR="build/iOS/XcodeProject"
           if [ -f "$XCODE_DIR/Podfile" ]; then
             pod install --project-directory="$XCODE_DIR"
@@ -236,48 +265,52 @@ jobs:
             TARGET_ARGS=(-project "$XCODE_DIR/Unity-iPhone.xcodeproj")
           fi
 
+          ARCHIVE_PATH="build/iOS/Purimai.xcarchive"
           xcodebuild \
             "${TARGET_ARGS[@]}" \
             -scheme Unity-iPhone \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath build/iOS/DerivedData \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            build
+            -destination "generic/platform=iOS" \
+            -archivePath "$ARCHIVE_PATH" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            archive
 
-          APP_PATH=$(find build/iOS/DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
-          if [ -z "$APP_PATH" ]; then
-            echo "::error::Failed to locate built .app bundle in DerivedData."
-            exit 1
-          fi
+          EXPORT_OPTIONS_PLIST="build/iOS/ExportOptions.plist"
+          cat > "$EXPORT_OPTIONS_PLIST" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>destination</key>
+            <string>upload</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>teamID</key>
+            <string>${APPLE_TEAM_ID}</string>
+            <key>uploadSymbols</key>
+            <true/>
+            <key>manageAppVersionAndBuildNumber</key>
+            <false/>
+          </dict>
+          </plist>
+          EOF
 
-          IOS_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist" 2>/dev/null || echo "${GITHUB_REF_NAME#v}")
-          IOS_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist" 2>/dev/null || echo "${GITHUB_RUN_NUMBER}")
-          IPA_NAME="Purimai.v${IOS_VERSION}.build.${IOS_BUILD}.ipa"
-
-          mkdir -p build/release build/iOS/ipa_stage/Payload
-          cp -R "$APP_PATH" build/iOS/ipa_stage/Payload/
-          # Strip pre-existing detached signatures (e.g. UnityRuntime.framework/_CodeSignature)
-          # and macOS xattrs so Sideloadly/AltStore re-signing passes iOS installd verification.
-          find build/iOS/ipa_stage/Payload -name "_CodeSignature" -type d -exec rm -rf {} +
-          find build/iOS/ipa_stage/Payload -name "embedded.mobileprovision" -type f -delete
-          xattr -cr build/iOS/ipa_stage/Payload
-          (
-            cd build/iOS/ipa_stage
-            zip -qry "../../release/${IPA_NAME}" Payload
-          )
-          rm -rf build/iOS/ipa_stage
-          echo "Packaged iOS IPA: build/release/${IPA_NAME}"
-
-      - name: Upload iOS IPA artifact
-        if: success() && steps.targets.outputs.ios == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: Purimai-iOS
-          path: build/release/*.ipa
-          if-no-files-found: error
+          xcodebuild \
+            -exportArchive \
+            -archivePath "$ARCHIVE_PATH" \
+            -exportOptionsPlist "$EXPORT_OPTIONS_PLIST" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 
       - name: Publish GitHub Release
         if: success() && github.ref_type == 'tag'
@@ -288,7 +321,7 @@ jobs:
           ASSETS=()
           while IFS= read -r -d '' asset; do
             ASSETS+=("$asset")
-          done < <(find build/release -maxdepth 1 -type f \( -name "*.apk" -o -name "*.ipa" \) -print0)
+          done < <(find build/release -maxdepth 1 -type f -name "*.apk" -print0)
 
           if [ "${#ASSETS[@]}" -eq 0 ]; then
             echo "::warning::No release assets found to publish."
