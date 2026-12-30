@@ -6,6 +6,7 @@ using Game.Notes;
 using Game.Notes.NormalIndividualSlides;
 using Game.Notes.TapBasedNotes;
 using Game.Notes.TouchBasedNotes;
+using Game.Theming;
 using MajSimai;
 using UI.Settings;
 using UnityEngine;
@@ -105,6 +106,7 @@ namespace Game
             _flipVertically = SettingsPool.GetValue("flip_vertically") == 1;
 
             _instance = this;
+            SkinRuntimeBinder.BindNoteGenerator(this);
         }
 
         public void GenerateNotes(SimaiChart simaiChart, float firstNoteTime, bool largeTouches)

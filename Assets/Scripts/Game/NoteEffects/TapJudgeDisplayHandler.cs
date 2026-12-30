@@ -1,85 +1,221 @@
-using System.Collections;
-using System.Collections.Generic;
+using Game.Notes;
+using Game.Theming;
 using UnityEngine;
 
 namespace Game.NoteEffects
 {
     public class TapJudgeDisplayHandler : MonoBehaviour
     {
-        private static readonly int ResetHash = Animator.StringToHash("Reset");
-        public static readonly int ShowRippleHash = Animator.StringToHash("ShowRipple");
-        public static readonly int ShowFastHash = Animator.StringToHash("ShowFast");
-        public static readonly int ShowLateHash = Animator.StringToHash("ShowLate");
-        public static readonly int Show2600Hash = Animator.StringToHash("Show2600");
-        public static readonly int Show2550Hash = Animator.StringToHash("Show2550");
-        public static readonly int Show2500Hash = Animator.StringToHash("Show2500");
-        public static readonly int Show2000Hash = Animator.StringToHash("Show2000");
-        public static readonly int Show1500Hash = Animator.StringToHash("Show1500");
-        public static readonly int Show1250Hash = Animator.StringToHash("Show1250");
-        public static readonly int Show1000Hash = Animator.StringToHash("Show1000");
-        public static readonly int ShowPerfectHash = Animator.StringToHash("ShowPerfect");
-        public static readonly int ShowGreatHash = Animator.StringToHash("ShowGreat");
-        public static readonly int ShowGoodHash = Animator.StringToHash("ShowGood");
-        public static readonly int ShowMissHash = Animator.StringToHash("ShowMiss");
-        public static readonly int ShowFireworksHash = Animator.StringToHash("ShowFireworks");
-
         public float duration = 0.5f;
 
-        private readonly List<SpriteRenderer> _spriteRenderers = new();
-        private Animator _animator;
+        public int primarySortingLayerId;
+        public int primarySortingOrder;
+        public int secondarySortingLayerId;
+        public int secondarySortingOrder = 1;
+        public bool hasTextAnchor;
+        public Vector3 textAnchorLocalPosition = new(-1f, -0.009f, 0f);
+        public Vector3 textAnchorLocalEuler = new(0f, 0f, -90f);
 
-        private Coroutine _coroutine;
+        private EffectSequencePlayer _primaryPlayer;
+        private EffectSequencePlayer _secondaryPlayer;
+        private bool _initialized;
 
         public void Awake()
         {
-            _animator = GetComponent<Animator>();
-
-            _spriteRenderers.AddRange(GetComponentsInChildren<SpriteRenderer>());
+            EnsureInitialized();
         }
 
         public void Stop()
         {
-            _animator.SetTrigger(ResetHash);
-
-            if (_coroutine != null)
-                StopCoroutine(_coroutine);
-
-            _animator.enabled = false;
-            SetRenderersEnabled(false);
+            EnsureInitialized();
+            _primaryPlayer.Stop();
+            if (_secondaryPlayer != null)
+                _secondaryPlayer.Stop();
         }
 
-        public void Show(string triggerName)
+        public void ShowTapJudge(JudgeState state, bool isBreak)
         {
-            Show(Animator.StringToHash(triggerName));
-        }
+            EnsureInitialized();
 
-        public void Show(int triggerHash)
-        {
-            _animator.enabled = true;
-            SetRenderersEnabled(true);
+            string burstKey;
+            string textKey;
 
-            _animator.SetTrigger(triggerHash);
-
-            if (_coroutine != null)
-                StopCoroutine(_coroutine);
-
-            _coroutine = StartCoroutine(WaitAndDisable());
-
-            return;
-
-            IEnumerator WaitAndDisable()
+            if (isBreak)
             {
-                yield return new WaitForSeconds(duration);
+                burstKey = state switch
+                {
+                    JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect or JudgeState.Perfect
+                        => SkinKeys.TapBurstBreakPerfect,
+                    JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat
+                        => SkinKeys.TapBurstBreakGreat,
+                    JudgeState.Good => SkinKeys.TapBurstBreakGood,
+                    _ => null
+                };
 
-                _animator.enabled = false;
-                SetRenderersEnabled(false);
+                textKey = state switch
+                {
+                    JudgeState.CriticalPerfect => SkinKeys.JudgeTextBreak2600,
+                    JudgeState.SemiCriticalPerfect => SkinKeys.JudgeTextBreak2550,
+                    JudgeState.Perfect => SkinKeys.JudgeTextBreak2500,
+                    JudgeState.Great => SkinKeys.JudgeTextBreak2000,
+                    JudgeState.SemiGreat => SkinKeys.JudgeTextBreak1500,
+                    JudgeState.QuarterGreat => SkinKeys.JudgeTextBreak1250,
+                    JudgeState.Good => SkinKeys.JudgeTextBreak1000,
+                    _ => SkinKeys.JudgeTextMiss
+                };
+            }
+            else
+            {
+                burstKey = state switch
+                {
+                    JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect or JudgeState.Perfect
+                        => SkinKeys.TapBurstPerfect,
+                    JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat
+                        => SkinKeys.TapBurstGreat,
+                    JudgeState.Good => SkinKeys.TapBurstGood,
+                    _ => null
+                };
+
+                textKey = state switch
+                {
+                    JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect or JudgeState.Perfect
+                        => SkinKeys.JudgeTextPerfect,
+                    JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat
+                        => SkinKeys.JudgeTextGreat,
+                    JudgeState.Good => SkinKeys.JudgeTextGood,
+                    _ => SkinKeys.JudgeTextMiss
+                };
+            }
+
+            _primaryPlayer.Play(burstKey);
+            if (_secondaryPlayer != null)
+                _secondaryPlayer.Play(textKey);
+        }
+
+        public void ShowTouchJudge(JudgeState state)
+        {
+            EnsureInitialized();
+
+            var burstKey = state switch
+            {
+                JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect or JudgeState.Perfect
+                    => SkinKeys.TouchBurstPerfect,
+                JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat
+                    => SkinKeys.TouchBurstGreat,
+                JudgeState.Good => SkinKeys.TouchBurstGood,
+                _ => null
+            };
+
+            var textKey = state switch
+            {
+                JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect or JudgeState.Perfect
+                    => SkinKeys.JudgeTextPerfect,
+                JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat
+                    => SkinKeys.JudgeTextGreat,
+                JudgeState.Good => SkinKeys.JudgeTextGood,
+                _ => SkinKeys.JudgeTextMiss
+            };
+
+            _primaryPlayer.Play(burstKey);
+            if (_secondaryPlayer != null)
+                _secondaryPlayer.Play(textKey);
+        }
+
+        public void ShowOffset(bool isFast)
+        {
+            EnsureInitialized();
+
+            var targetPlayer = _secondaryPlayer != null ? _secondaryPlayer : _primaryPlayer;
+            targetPlayer.Play(isFast ? SkinKeys.OffsetFast : SkinKeys.OffsetLate);
+        }
+
+        public void ShowSingleEffect(string effectKey)
+        {
+            EnsureInitialized();
+            _primaryPlayer.Play(effectKey);
+        }
+
+        private void EnsureInitialized()
+        {
+            if (_initialized)
+                return;
+
+            _initialized = true;
+            SkinRuntimeBinder.EnsureSkinLoaded();
+
+            var legacyAnimator = GetComponent<Animator>();
+            if (legacyAnimator != null)
+                legacyAnimator.enabled = false;
+
+            var textTr = transform.Find("Text");
+            var hexesTr = transform.Find("Hexes");
+
+            var pLayer = primarySortingLayerId;
+            var pOrder = primarySortingOrder;
+            var sLayer = secondarySortingLayerId;
+            var sOrder = secondarySortingOrder;
+            var useText = hasTextAnchor;
+            var textPos = textAnchorLocalPosition;
+            var textRot = Quaternion.Euler(textAnchorLocalEuler);
+
+            if (hexesTr != null)
+            {
+                var hexSr = hexesTr.GetComponentInChildren<SpriteRenderer>(true);
+                if (hexSr != null && pLayer == 0)
+                {
+                    pLayer = hexSr.sortingLayerID;
+                    pOrder = hexSr.sortingOrder;
+                }
+            }
+            else if (pLayer == 0)
+            {
+                var anySr = GetComponentInChildren<SpriteRenderer>(true);
+                if (anySr != null)
+                {
+                    pLayer = anySr.sortingLayerID;
+                    pOrder = anySr.sortingOrder;
+                }
+            }
+
+            if (textTr != null)
+            {
+                useText = true;
+                textPos = textTr.localPosition;
+                textRot = textTr.localRotation;
+
+                var textSr = textTr.GetComponentInChildren<SpriteRenderer>(true);
+                if (textSr != null && sLayer == 0)
+                {
+                    sLayer = textSr.sortingLayerID;
+                    sOrder = textSr.sortingOrder;
+                }
+            }
+
+            DisableLegacyChildren();
+
+            var primaryGo = new GameObject("PrimaryEffectPlayer");
+            primaryGo.transform.SetParent(transform, false);
+            _primaryPlayer = primaryGo.AddComponent<EffectSequencePlayer>();
+            _primaryPlayer.Initialize(Vector3.zero, Quaternion.identity, pLayer, pOrder);
+
+            if (useText)
+            {
+                var secondaryGo = new GameObject("TextEffectPlayer");
+                secondaryGo.transform.SetParent(transform, false);
+                _secondaryPlayer = secondaryGo.AddComponent<EffectSequencePlayer>();
+                _secondaryPlayer.Initialize(textPos, textRot, sLayer, sOrder);
             }
         }
 
-        private void SetRenderersEnabled(bool isEnabled)
+        private void DisableLegacyChildren()
         {
-            for (var i = 0; i < _spriteRenderers.Count; i++)
-                _spriteRenderers[i].enabled = isEnabled;
+            var renderers = GetComponentsInChildren<SpriteRenderer>(true);
+            for (var i = 0; i < renderers.Length; i++)
+                renderers[i].enabled = false;
+
+            var masks = GetComponentsInChildren<SpriteMask>(true);
+            for (var i = 0; i < masks.Length; i++)
+                masks[i].enabled = false;
         }
     }
 }

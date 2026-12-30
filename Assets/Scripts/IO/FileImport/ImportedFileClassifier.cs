@@ -30,6 +30,8 @@ namespace IO.FileImport
             "LoaderVersion",
             "DisplayNameEn",
             "DisplayNameZh",
+            "Textures",
+            "Effects",
             "SfxData",
             "HasJudgeCircleColor",
             "HoldColorRelatedHoldEffect"

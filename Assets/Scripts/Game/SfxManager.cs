@@ -16,20 +16,20 @@ namespace Game
         {
             audioSoundNameDataDict = new Dictionary<string, AudioSoundNameData>
             {
-                { "cue", new AudioSoundNameData("cue_sound.wav") },
-                { "slide", new AudioSoundNameData("slide_sound.wav") },
-                { "slided_break", new AudioSoundNameData("break_slide_slide_sound.wav") },
-                { "break_extra", new AudioSoundNameData("break_extra_sound.wav") },
-                { "break_perfect", new AudioSoundNameData("break_perfect_sound.wav") },
-                { "break_great", new AudioSoundNameData("break_great_sound.wav") },
-                { "perfect", new AudioSoundNameData("perfect_sound.wav") },
-                { "great", new AudioSoundNameData("great_sound.wav") },
-                { "good", new AudioSoundNameData("good_sound.wav") },
-                { "ex", new AudioSoundNameData("ex_sound.wav") },
-                { "break_slide_launch", new AudioSoundNameData("break_slide_launch_sound.wav") },
-                { "touch_fireworks", new AudioSoundNameData("touch_fireworks.wav") },
-                { "touch", new AudioSoundNameData("touch.wav") },
-                { "touch_hold", new AudioSoundNameData("touch_hold.wav") }
+                { "cue", new AudioSoundNameData("sfx/cue_sound.wav") },
+                { "slide", new AudioSoundNameData("sfx/slide_sound.wav") },
+                { "slided_break", new AudioSoundNameData("sfx/break_slide_slide_sound.wav") },
+                { "break_extra", new AudioSoundNameData("sfx/break_extra_sound.wav") },
+                { "break_perfect", new AudioSoundNameData("sfx/break_perfect_sound.wav") },
+                { "break_great", new AudioSoundNameData("sfx/break_great_sound.wav") },
+                { "perfect", new AudioSoundNameData("sfx/perfect_sound.wav") },
+                { "great", new AudioSoundNameData("sfx/great_sound.wav") },
+                { "good", new AudioSoundNameData("sfx/good_sound.wav") },
+                { "ex", new AudioSoundNameData("sfx/ex_sound.wav") },
+                { "break_slide_launch", new AudioSoundNameData("sfx/break_slide_launch_sound.wav") },
+                { "touch_fireworks", new AudioSoundNameData("sfx/touch_fireworks.wav") },
+                { "touch", new AudioSoundNameData("sfx/touch.wav") },
+                { "touch_hold", new AudioSoundNameData("sfx/touch_hold.wav") }
             }
         };
 
@@ -291,7 +291,7 @@ namespace Game
     public class AudioSoundNameData
     {
         public string fileNameRelativeToDirectory;
-        public string directoryRelativeToStreamingAssets = "default_sfx/game_sfx/";
+        public string directoryRelativeToStreamingAssets = "default_skin/";
 
         public bool inStreamingAssets = true;
 

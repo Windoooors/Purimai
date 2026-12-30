@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Game.NoteEffects;
+using Game.Theming;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -62,7 +63,7 @@ namespace Game
         private void Show(object sender, TouchEventArgs e)
         {
             if (e.SensorId == sensorId)
-                _handler.Show(TapJudgeDisplayHandler.ShowRippleHash);
+                _handler.ShowSingleEffect(SkinKeys.AreaARipple);
         }
     }
 }

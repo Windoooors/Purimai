@@ -139,7 +139,10 @@ namespace Game
 
             slideAppearanceDelay = (SettingsPool.GetValue("slide_appearance_delay") - 10) / 10f;
 
-            slideJudgeDisplayAnimationDuration = (int)(judgeDisplayAnimationClip.length * 1000);
+            if (judgeDisplayAnimationClip != null)
+                slideJudgeDisplayAnimationDuration = (int)(judgeDisplayAnimationClip.length * 1000);
+
+            SkinRuntimeBinder.BindChartPlayer(this);
 
             timeGapBeforeSlideStartsAppearing = (int)(2400 / flowSpeed * (1 - slideAppearanceDelay));
             slideFadeInDuration = timeGapBeforeSlideStartsAppearing > 200 ? timeGapBeforeSlideStartsAppearing : 200;

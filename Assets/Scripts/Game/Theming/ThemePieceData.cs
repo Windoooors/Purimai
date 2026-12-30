@@ -1,20 +1,27 @@
 using System;
 using Newtonsoft.Json;
-using UnityEngine;
 
 namespace Game.Theming
 {
-    [Serializable]
-    public class SkinPieceData
+    [JsonObject]
+    public class SkinTextureEntryDto
     {
-        public string key;
-        public Sprite sprite;
+        public string Key;
+        public string Path;
+        public float? PixelsPerUnit;
+        public float[] Pivot;
+        public float[] Border;
     }
 
-    [Serializable]
-    public class SfxPieceData
+    [JsonObject]
+    public class SkinEffectEntryDto
     {
-        public string key;
+        public string Key;
+        public string Path;
+        public float? Fps;
+        public float[] WorldSize;
+        public float[] Pivot;
+        public bool? Loop;
     }
 
     [JsonObject]
@@ -25,31 +32,24 @@ namespace Game.Theming
     }
 
     [JsonObject]
-    public class SkinPieceDataDto
-    {
-        public string Key;
-        public string Path;
-    }
-
-    [JsonObject]
     public class ThemeDataDto
     {
-        public string Author;
+        public const string CurrentLoaderVersion = "2.0.0";
 
-        public SkinPieceDataDto[] Data;
+        public string LoaderVersion = CurrentLoaderVersion;
+        public string Version = "1.0.0";
+        public string Author = "-";
+        public string DisplayNameEn = "Default";
+        public string DisplayNameZh = "默认";
+        public string DescriptionEn = "-";
+        public string DescriptionZh = "-";
 
-        public string DescriptionEn;
-        public string DescriptionZh;
-        public string DisplayNameEn;
-        public string DisplayNameZh;
-
-        public bool HasJudgeCircleColor;
+        public bool HasJudgeCircleColor = true;
         public bool HoldColorRelatedHoldEffect;
 
-        public string LoaderVersion;
-        public SfxPieceDataDto[] SfxData;
-
-        public string Version;
+        public SkinTextureEntryDto[] Textures = Array.Empty<SkinTextureEntryDto>();
+        public SkinEffectEntryDto[] Effects = Array.Empty<SkinEffectEntryDto>();
+        public SfxPieceDataDto[] SfxData = Array.Empty<SfxPieceDataDto>();
     }
 
     public class ThemeData
