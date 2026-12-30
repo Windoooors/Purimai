@@ -117,7 +117,8 @@ namespace IO.FileImport
         {
             if (depth > MaxArchiveNestingDepth)
             {
-                Logger.LogError($"Exceeded max archive nesting depth ({MaxArchiveNestingDepth}): {fileInfo.OriginalFileName}");
+                Logger.LogError(
+                    $"Exceeded max archive nesting depth ({MaxArchiveNestingDepth}): {fileInfo.OriginalFileName}");
                 context.Report(progressEnd, fileInfo.OriginalFileName);
                 return;
             }
@@ -126,17 +127,14 @@ namespace IO.FileImport
 
             var validEntries = new List<NormalizedArchiveEntry>(archive.Entries.Count);
             foreach (var entry in archive.Entries)
-            {
-                if (ImportedFileClassifier.TryNormalizeFileEntryPath(entry.FullName, out var normalizedPath, out var fileName))
+                if (ImportedFileClassifier.TryNormalizeFileEntryPath(entry.FullName, out var normalizedPath,
+                        out var fileName))
                     validEntries.Add(new NormalizedArchiveEntry(entry, normalizedPath, fileName));
-            }
 
             var chartRootSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var item in validEntries)
-            {
                 if (string.Equals(item.FileName, "maidata.txt", StringComparison.OrdinalIgnoreCase))
                     chartRootSet.Add(GetNormalizedParentDirectory(item.NormalizedPath));
-            }
 
             var chartRoots = chartRootSet.OrderBy(x => x.Length).ToList();
 
@@ -152,9 +150,7 @@ namespace IO.FileImport
 
                 if (fileInfo.FileType == ImportedFileType.SkinPackage ||
                     ImportedFileClassifier.LooksLikePurimaiSkinMetadata(item.Entry))
-                {
                     skinRootSet.Add(parentDir);
-                }
             }
 
             var skinRoots = skinRootSet.OrderBy(x => x.Length).ToList();
@@ -388,13 +384,9 @@ namespace IO.FileImport
         {
             string best = null;
             foreach (var root in sortedUnitRoots)
-            {
                 if (root.Length == 0 ||
                     normalizedPath.StartsWith(root + "/", StringComparison.OrdinalIgnoreCase))
-                {
                     best = root;
-                }
-            }
 
             return best;
         }

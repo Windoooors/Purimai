@@ -5,6 +5,7 @@ using UnityEngine;
 using CompressionLevel = System.IO.Compression.CompressionLevel;
 #if UNITY_EDITOR
 using UnityEditor;
+
 #elif UNITY_IOS
 using System.Runtime.InteropServices;
 #endif
@@ -71,7 +72,8 @@ namespace Logging
                     var entryName = Path.GetFileName(logFile);
                     var entry = archive.CreateEntry(entryName, CompressionLevel.Optimal);
 
-                    using var sourceStream = new FileStream(logFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    using var sourceStream =
+                        new FileStream(logFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
                     using var entryStream = entry.Open();
                     sourceStream.CopyTo(entryStream);
                 }
@@ -84,7 +86,6 @@ namespace Logging
         private static void CleanupPreviousArchives(string exportDir)
         {
             foreach (var oldZip in Directory.GetFiles(exportDir, "*.zip"))
-            {
                 try
                 {
                     File.Delete(oldZip);
@@ -93,7 +94,6 @@ namespace Logging
                 {
                     // Ignore locked or already-removed temporary archives.
                 }
-            }
         }
 
         private static void ShareArchive(string archivePath)

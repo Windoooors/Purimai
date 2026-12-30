@@ -15,10 +15,10 @@ namespace Game.NoteEffects
         public bool hasTextAnchor;
         public Vector3 textAnchorLocalPosition = new(-1f, -0.009f, 0f);
         public Vector3 textAnchorLocalEuler = new(0f, 0f, -90f);
+        private bool _initialized;
 
         private EffectSequencePlayer _primaryPlayer;
         private EffectSequencePlayer _secondaryPlayer;
-        private bool _initialized;
 
         public void Awake()
         {
@@ -29,7 +29,7 @@ namespace Game.NoteEffects
         {
             EnsureInitialized();
             _primaryPlayer.Stop();
-            if (_secondaryPlayer != null)
+            if (_secondaryPlayer)
                 _secondaryPlayer.Stop();
         }
 
@@ -88,7 +88,7 @@ namespace Game.NoteEffects
             }
 
             _primaryPlayer.Play(burstKey);
-            if (_secondaryPlayer != null)
+            if (_secondaryPlayer)
                 _secondaryPlayer.Play(textKey);
         }
 
@@ -117,7 +117,7 @@ namespace Game.NoteEffects
             };
 
             _primaryPlayer.Play(burstKey);
-            if (_secondaryPlayer != null)
+            if (_secondaryPlayer)
                 _secondaryPlayer.Play(textKey);
         }
 
@@ -125,7 +125,7 @@ namespace Game.NoteEffects
         {
             EnsureInitialized();
 
-            var targetPlayer = _secondaryPlayer != null ? _secondaryPlayer : _primaryPlayer;
+            var targetPlayer = _secondaryPlayer ? _secondaryPlayer : _primaryPlayer;
             targetPlayer.Play(isFast ? SkinKeys.OffsetFast : SkinKeys.OffsetLate);
         }
 
@@ -143,10 +143,6 @@ namespace Game.NoteEffects
             _initialized = true;
             SkinRuntimeBinder.EnsureSkinLoaded();
 
-            var legacyAnimator = GetComponent<Animator>();
-            if (legacyAnimator != null)
-                legacyAnimator.enabled = false;
-
             var textTr = transform.Find("Text");
             var hexesTr = transform.Find("Hexes");
 
@@ -158,10 +154,10 @@ namespace Game.NoteEffects
             var textPos = textAnchorLocalPosition;
             var textRot = Quaternion.Euler(textAnchorLocalEuler);
 
-            if (hexesTr != null)
+            if (hexesTr)
             {
                 var hexSr = hexesTr.GetComponentInChildren<SpriteRenderer>(true);
-                if (hexSr != null && pLayer == 0)
+                if (hexSr && pLayer == 0)
                 {
                     pLayer = hexSr.sortingLayerID;
                     pOrder = hexSr.sortingOrder;
@@ -170,21 +166,21 @@ namespace Game.NoteEffects
             else if (pLayer == 0)
             {
                 var anySr = GetComponentInChildren<SpriteRenderer>(true);
-                if (anySr != null)
+                if (anySr)
                 {
                     pLayer = anySr.sortingLayerID;
                     pOrder = anySr.sortingOrder;
                 }
             }
 
-            if (textTr != null)
+            if (textTr)
             {
                 useText = true;
                 textPos = textTr.localPosition;
                 textRot = textTr.localRotation;
 
                 var textSr = textTr.GetComponentInChildren<SpriteRenderer>(true);
-                if (textSr != null && sLayer == 0)
+                if (textSr && sLayer == 0)
                 {
                     sLayer = textSr.sortingLayerID;
                     sOrder = textSr.sortingOrder;

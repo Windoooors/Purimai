@@ -14,13 +14,15 @@ namespace Game
 
         private TapJudgeDisplayHandler _handler;
 
+        private bool _showRippleFlag = true;
+
         private void Start()
         {
             AreaARipples.Add(this);
 
-            SimulatedSensor.OnTap += Show;
-
             _handler = GetComponent<TapJudgeDisplayHandler>();
+
+            SimulatedSensor.OnTap += Show;
 
             SceneManager.sceneLoaded += ClearList;
             return;
@@ -50,20 +52,20 @@ namespace Game
             for (var i = 0; i < AreaARipples.Count; i++)
                 if (AreaARipples[i].sensorId == targetSensorId)
                 {
-                    AreaARipples[i].CancelAnimation();
+                    AreaARipples[i]._showRippleFlag = false;
                     return;
                 }
-        }
-
-        public void CancelAnimation()
-        {
-            _handler.Stop();
         }
 
         private void Show(object sender, TouchEventArgs e)
         {
             if (e.SensorId == sensorId)
-                _handler.ShowSingleEffect(SkinKeys.AreaARipple);
+            {
+                if (_showRippleFlag)
+                    _handler.ShowSingleEffect(SkinKeys.AreaARipple);
+                else
+                    _showRippleFlag = true;
+            }
         }
     }
 }

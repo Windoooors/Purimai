@@ -43,16 +43,12 @@ namespace Game.Theming
 
                 var fullPath = Path.Combine(themeData.Path, relPath);
                 if (File.Exists(fullPath))
-                {
                     soundDict[spec.Key] = new AudioSoundNameData(fullPath)
                     {
                         inStreamingAssets = false
                     };
-                }
                 else
-                {
                     soundDict[spec.Key] = CreateDefaultStreamingSound(spec);
-                }
             }
 
             SfxManager.Instance.AdaptToSettings();

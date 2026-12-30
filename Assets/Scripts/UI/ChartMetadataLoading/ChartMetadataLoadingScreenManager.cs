@@ -80,7 +80,6 @@ namespace UI.ChartMetadataLoading
                 Directory.CreateDirectory(Path.Combine(Application.persistentDataPath, "Charts"));
 
             if (BetterStreamingAssets.DirectoryExists("example_chart"))
-            {
                 if (!Directory.Exists(Path.Combine(Application.persistentDataPath, "Charts/example_chart")))
                 {
                     Directory.CreateDirectory(Path.Combine(Application.persistentDataPath, "Charts/example_chart"));
@@ -100,7 +99,6 @@ namespace UI.ChartMetadataLoading
                         Path.Combine(Application.persistentDataPath, "Charts/example_chart/bg.png"),
                         bg);
                 }
-            }
 
             var progress = new Progress<MaidataManager.LoadProgressReport>(report =>
             {

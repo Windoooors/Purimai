@@ -73,7 +73,10 @@ Shader "Purimai/EffectSequenceArray"
         Pass
         {
             Name "Universal2D"
-            Tags { "LightMode" = "Universal2D" }
+            Tags
+            {
+                "LightMode" = "Universal2D"
+            }
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex Vert
@@ -84,7 +87,10 @@ Shader "Purimai/EffectSequenceArray"
         Pass
         {
             Name "UniversalForward"
-            Tags { "LightMode" = "UniversalForward" }
+            Tags
+            {
+                "LightMode" = "UniversalForward"
+            }
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex Vert

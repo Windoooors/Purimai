@@ -10,20 +10,20 @@ namespace Game.Theming
     public sealed class RuntimeSkinSprite
     {
         public string SourceSignature;
-        public Texture2D Texture;
         public Sprite Sprite;
+        public Texture2D Texture;
     }
 
     public sealed class RuntimeSkinEffect
     {
-        public string SourceSignature;
-        public Texture2DArray Frames;
-        public int FrameCount;
         public float Fps;
-        public Vector2 WorldSize;
-        public Vector2 Pivot;
+        public int FrameCount;
+        public Texture2DArray Frames;
         public bool Loop;
+        public Vector2 Pivot;
         public bool PremultipliedAlpha;
+        public string SourceSignature;
+        public Vector2 WorldSize;
 
         public float Duration => Fps > 0f ? FrameCount / Fps : 0f;
     }

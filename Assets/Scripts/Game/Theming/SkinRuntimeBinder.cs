@@ -1,4 +1,4 @@
-using Game.Notes.NormalIndividualSlides;
+using Game.Notes;
 using Game.Notes.TapBasedNotes;
 using UnityEngine;
 using Touch = Game.Notes.TouchBasedNotes.Touch;
@@ -395,7 +395,7 @@ namespace Game.Theming
         }
 
         private static void BindIndividualSlideArray<T>(T[] slides, Sprite starSprite)
-            where T : Notes.IndividualSlideBase
+            where T : IndividualSlideBase
         {
             if (slides == null)
                 return;

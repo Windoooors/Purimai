@@ -58,7 +58,8 @@ namespace Game.Theming
 
             var savePath = Path.Combine(Application.persistentDataPath, "skin_settings.json");
             var skinSettings = File.Exists(savePath)
-                ? JsonConvert.DeserializeObject<SkinSettingsItem[]>(File.ReadAllText(savePath)) ?? Array.Empty<SkinSettingsItem>()
+                ? JsonConvert.DeserializeObject<SkinSettingsItem[]>(File.ReadAllText(savePath)) ??
+                  Array.Empty<SkinSettingsItem>()
                 : Array.Empty<SkinSettingsItem>();
 
             for (var i = 0; i < skinSettings.Length; i++)
@@ -75,13 +76,11 @@ namespace Game.Theming
                 var mask = 1 << m;
                 var assigned = false;
                 for (var i = 0; i < SkinDataList.Count; i++)
-                {
                     if ((SkinDataList[i].AppliedModules & mask) != 0)
                     {
                         assigned = true;
                         break;
                     }
-                }
 
                 if (!assigned)
                 {
@@ -102,7 +101,6 @@ namespace Game.Theming
 
             ThemeDataDto dto = null;
             if (BetterStreamingAssets.FileExists(defaultMetaPath))
-            {
                 try
                 {
                     var json = Encoding.UTF8.GetString(BetterStreamingAssets.ReadAllBytes(defaultMetaPath));
@@ -112,7 +110,6 @@ namespace Game.Theming
                 {
                     Logger.LogError($"Failed to parse default_skin metadata.json: {e.Message}");
                 }
-            }
 
             dto ??= new ThemeDataDto
             {

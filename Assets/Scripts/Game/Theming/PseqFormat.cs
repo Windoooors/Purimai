@@ -82,9 +82,9 @@ namespace Game.Theming
             return format switch
             {
                 PseqPixelFormat.Rgba32 => (uint)(width * height * 4),
-                PseqPixelFormat.Astc4x4 => (uint)(((width + 3) / 4) * ((height + 3) / 4) * 16),
-                PseqPixelFormat.Astc6x6 => (uint)(((width + 5) / 6) * ((height + 5) / 6) * 16),
-                PseqPixelFormat.Astc8x8 => (uint)(((width + 7) / 8) * ((height + 7) / 8) * 16),
+                PseqPixelFormat.Astc4x4 => (uint)((width + 3) / 4 * ((height + 3) / 4) * 16),
+                PseqPixelFormat.Astc6x6 => (uint)((width + 5) / 6 * ((height + 5) / 6) * 16),
+                PseqPixelFormat.Astc8x8 => (uint)((width + 7) / 8 * ((height + 7) / 8) * 16),
                 _ => throw new NotSupportedException($"Unsupported PSEQ pixel format: {format}")
             };
         }
@@ -279,7 +279,8 @@ namespace Game.Theming
             };
 
             var bytesPerFrame = (int)header.BytesPerFrame;
-            using var nativeData = new NativeArray<byte>(bytesPerFrame, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
+            using var nativeData =
+                new NativeArray<byte>(bytesPerFrame, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
 
             for (var slice = 0; slice < header.FrameCount; slice++)
             {

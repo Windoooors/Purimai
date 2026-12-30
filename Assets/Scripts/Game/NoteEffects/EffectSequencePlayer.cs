@@ -17,70 +17,6 @@ namespace Game.NoteEffects
         private MaterialPropertyBlock _propertyBlock;
         private SpriteRenderer _spriteRenderer;
 
-        public void Initialize(
-            Vector3 anchorLocalPosition,
-            Quaternion anchorLocalRotation,
-            int sortingLayerId,
-            int sortingOrder)
-        {
-            _anchorLocalPosition = anchorLocalPosition;
-            _anchorLocalRotation = anchorLocalRotation;
-
-            transform.localPosition = anchorLocalPosition;
-            transform.localRotation = anchorLocalRotation;
-
-            _propertyBlock = new MaterialPropertyBlock();
-
-            _spriteRenderer = gameObject.GetComponent<SpriteRenderer>();
-            if (_spriteRenderer == null)
-                _spriteRenderer = gameObject.AddComponent<SpriteRenderer>();
-
-            _spriteRenderer.sprite = SkinRepository.GetUnitQuadSprite();
-            _spriteRenderer.sharedMaterial = SkinRepository.GetEffectSharedMaterial();
-            _spriteRenderer.sortingLayerID = sortingLayerId;
-            _spriteRenderer.sortingOrder = sortingOrder;
-            _spriteRenderer.enabled = false;
-
-            enabled = false;
-        }
-
-        public void Play(string effectKey)
-        {
-            if (string.IsNullOrEmpty(effectKey))
-            {
-                Stop();
-                return;
-            }
-
-            var effect = SkinRepository.GetEffect(effectKey);
-            if (effect == null || effect.Frames == null || effect.FrameCount <= 0)
-            {
-                Stop();
-                return;
-            }
-
-            _currentEffect = effect;
-            _elapsed = 0f;
-            _lastAppliedFrame = -1;
-
-            ApplyTransformForEffect(effect);
-            ApplyFrame(0);
-
-            _spriteRenderer.enabled = true;
-            enabled = true;
-        }
-
-        public void Stop()
-        {
-            _currentEffect = null;
-            _lastAppliedFrame = -1;
-
-            if (_spriteRenderer != null)
-                _spriteRenderer.enabled = false;
-
-            enabled = false;
-        }
-
         private void Update()
         {
             if (_currentEffect == null || _currentEffect.Frames == null)
@@ -108,6 +44,70 @@ namespace Game.NoteEffects
 
             if (rawFrame != _lastAppliedFrame)
                 ApplyFrame(rawFrame);
+        }
+
+        public void Initialize(
+            Vector3 anchorLocalPosition,
+            Quaternion anchorLocalRotation,
+            int sortingLayerId,
+            int sortingOrder)
+        {
+            _anchorLocalPosition = anchorLocalPosition;
+            _anchorLocalRotation = anchorLocalRotation;
+
+            transform.localPosition = anchorLocalPosition;
+            transform.localRotation = anchorLocalRotation;
+
+            _propertyBlock = new MaterialPropertyBlock();
+
+            _spriteRenderer = gameObject.GetComponent<SpriteRenderer>();
+            if (!_spriteRenderer)
+                _spriteRenderer = gameObject.AddComponent<SpriteRenderer>();
+
+            _spriteRenderer.sprite = SkinRepository.GetUnitQuadSprite();
+            _spriteRenderer.sharedMaterial = SkinRepository.GetEffectSharedMaterial();
+            _spriteRenderer.sortingLayerID = sortingLayerId;
+            _spriteRenderer.sortingOrder = sortingOrder;
+            _spriteRenderer.enabled = false;
+
+            enabled = false;
+        }
+
+        public void Play(string effectKey)
+        {
+            if (string.IsNullOrEmpty(effectKey))
+            {
+                Stop();
+                return;
+            }
+
+            var effect = SkinRepository.GetEffect(effectKey);
+            if (effect == null || !effect.Frames || effect.FrameCount <= 0)
+            {
+                Stop();
+                return;
+            }
+
+            _currentEffect = effect;
+            _elapsed = 0f;
+            _lastAppliedFrame = -1;
+
+            ApplyTransformForEffect(effect);
+            ApplyFrame(0);
+
+            _spriteRenderer.enabled = true;
+            enabled = true;
+        }
+
+        public void Stop()
+        {
+            _currentEffect = null;
+            _lastAppliedFrame = -1;
+
+            if (_spriteRenderer)
+                _spriteRenderer.enabled = false;
+
+            enabled = false;
         }
 
         private void ApplyTransformForEffect(RuntimeSkinEffect effect)

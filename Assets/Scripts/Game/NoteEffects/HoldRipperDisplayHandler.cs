@@ -9,9 +9,9 @@ namespace Game.NoteEffects
         public float duration = 0.1f;
         public int sortingLayerId;
         public int sortingOrder;
+        private bool _initialized;
 
         private EffectSequencePlayer _player;
-        private bool _initialized;
 
         public void Awake()
         {
@@ -24,13 +24,12 @@ namespace Game.NoteEffects
 
             string key;
             if (ThemeManager.HoldColorRelatedHoldEffect)
-            {
                 key = isEach
                     ? isTouch ? SkinKeys.TouchHoldRipplePerfect : SkinKeys.TapHoldRipplePerfect
-                    : isTouch ? SkinKeys.TouchHoldRippleGreat : SkinKeys.TapHoldRippleGreat;
-            }
+                    : isTouch
+                        ? SkinKeys.TouchHoldRippleGreat
+                        : SkinKeys.TapHoldRippleGreat;
             else
-            {
                 key = headJudgeState switch
                 {
                     JudgeState.Good => isTouch ? SkinKeys.TouchHoldRippleGood : SkinKeys.TapHoldRippleGood,
@@ -38,7 +37,6 @@ namespace Game.NoteEffects
                         => isTouch ? SkinKeys.TouchHoldRippleGreat : SkinKeys.TapHoldRippleGreat,
                     _ => isTouch ? SkinKeys.TouchHoldRipplePerfect : SkinKeys.TapHoldRipplePerfect
                 };
-            }
 
             _player.Play(key);
         }
@@ -58,7 +56,7 @@ namespace Game.NoteEffects
             SkinRuntimeBinder.EnsureSkinLoaded();
 
             var legacyAnimator = GetComponent<Animator>();
-            if (legacyAnimator != null)
+            if (legacyAnimator)
                 legacyAnimator.enabled = false;
 
             var layer = sortingLayerId;
