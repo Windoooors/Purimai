@@ -327,7 +327,7 @@ namespace Game
             }
         }
 
-        private bool TryLoadVideo(string path)
+        private bool TryLoadVideo(string path, float timeScale)
         {
             if (path == "" || SettingsPool.GetValue("background_video_playback") == 0)
                 return false;
@@ -339,6 +339,7 @@ namespace Game
             _videoPlayer.playOnAwake = false;
             _videoPlayer.renderMode = VideoRenderMode.RenderTexture;
             _videoPlayer.url = path;
+            _videoPlayer.playbackSpeed = timeScale;
 
             _videoPlayer.prepareCompleted += vp =>
             {
@@ -560,7 +561,7 @@ namespace Game
 
             var useBlurredCover = SettingsPool.GetValue("blurred_cover") != 0;
 
-            if (!TryLoadVideo(maidata.PvPath))
+            if (!TryLoadVideo(maidata.PvPath, _timeScale))
             {
                 backgroundImage.color = Color.white;
                 var tex = useBlurredCover
