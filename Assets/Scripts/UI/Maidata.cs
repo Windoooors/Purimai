@@ -16,11 +16,14 @@ namespace UI
 {
     public class Maidata
     {
+        public const int DefaultClockCount = 4;
+
         public static readonly HashSet<char> UsedCharacters = new();
 
         public readonly string Artist;
         public readonly float Bpm;
         public readonly Chart[] Charts;
+        public readonly int ClockCount;
         public readonly string DirectoryPath;
         public readonly float FirstNoteTime;
         public readonly string Genre;
@@ -74,6 +77,11 @@ namespace UI
                                   out parsedWholeBpm);
             Bpm = hasWholeBpm ? parsedWholeBpm : -1f;
             FirstNoteTime = metadata.Offset;
+            ClockCount = TryGetCommandValue(metadata.Commands, "clock_count", out var clockCountValue) &&
+                         int.TryParse(clockCountValue, NumberStyles.Integer, CultureInfo.InvariantCulture,
+                             out var parsedClockCount)
+                ? Math.Max(0, parsedClockCount)
+                : DefaultClockCount;
 
             AddUsedCharacters(Title);
             AddUsedCharacters(Artist);

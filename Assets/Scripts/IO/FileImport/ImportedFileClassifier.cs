@@ -34,7 +34,8 @@ namespace IO.FileImport
             "Effects",
             "SfxData",
             "HasJudgeCircleColor",
-            "HoldColorRelatedHoldEffect"
+            "HoldColorRelatedHoldEffect",
+            "HoldGlowIntensity"
         };
 
         public static ImportedFileInfo Classify(

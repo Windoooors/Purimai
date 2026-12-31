@@ -44,6 +44,7 @@ namespace Game.Theming
 
         public bool HasJudgeCircleColor = true;
         public bool HoldColorRelatedHoldEffect;
+        public float[] HoldGlowIntensity = { 0f, 1f };
 
         public string LoaderVersion = CurrentLoaderVersion;
         public SfxPieceDataDto[] SfxData = Array.Empty<SfxPieceDataDto>();

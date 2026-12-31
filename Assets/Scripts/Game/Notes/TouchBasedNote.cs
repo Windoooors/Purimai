@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Game.NoteEffects;
+using Game.Notes.TouchBasedNotes;
 using Game.Theming;
 using UI.Result;
 using UI.Settings;
@@ -198,7 +199,7 @@ namespace Game.Notes
                 }
             }
 
-            _judgeDisplayAnimator.ShowTouchJudge(judgeState);
+            _judgeDisplayAnimator.ShowTouchBasedJudge(judgeState, this is TouchHold);
 
             if (judgeState == JudgeState.Miss) return;
 

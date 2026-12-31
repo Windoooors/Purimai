@@ -16,9 +16,11 @@ namespace Game.Notes.NormalIndividualSlides
                     ? 2
                     : 0;
 
-            judgeDisplaySpriteRenderer.sprite = NoteGenerator.Instance
-                .slideJudgeDisplaySprites[judgeDisplaySpriteGroupIndex]
-                .circleSlideJudgeSprites[index];
+            var group = NoteGenerator.Instance.slideJudgeDisplaySprites[judgeDisplaySpriteGroupIndex];
+            SlideBasedNote.ApplyJudgeDisplayVisual(
+                judgeDisplaySpriteRenderer,
+                group.circleSlideJudgeSprites[index],
+                group.circleSlideJudgeGlowingTextures[index]);
 
             if (!judgeSpriteNeedsChange) judgeDisplaySpriteRenderer.transform.eulerAngles += new Vector3(0, 0, 180);
 

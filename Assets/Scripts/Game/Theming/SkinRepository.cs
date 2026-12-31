@@ -10,20 +10,22 @@ namespace Game.Theming
     public sealed class RuntimeSkinSprite
     {
         public string SourceSignature;
-        public Sprite Sprite;
+        public string SharedTextureKey;
         public Texture2D Texture;
+        public Sprite Sprite;
     }
 
     public sealed class RuntimeSkinEffect
     {
-        public float Fps;
-        public int FrameCount;
-        public Texture2DArray Frames;
-        public bool Loop;
-        public Vector2 Pivot;
-        public bool PremultipliedAlpha;
         public string SourceSignature;
+        public string SharedTextureKey;
+        public Texture2DArray Frames;
+        public int FrameCount;
+        public float Fps;
         public Vector2 WorldSize;
+        public Vector2 Pivot;
+        public bool Loop;
+        public bool PremultipliedAlpha;
 
         public float Duration => Fps > 0f ? FrameCount / Fps : 0f;
     }
@@ -32,6 +34,8 @@ namespace Game.Theming
     {
         private static readonly Dictionary<string, RuntimeSkinSprite> Sprites = new();
         private static readonly Dictionary<string, RuntimeSkinEffect> Effects = new();
+        private static readonly Dictionary<string, SharedPngTexture> SharedPngPool = new();
+        private static readonly Dictionary<string, SharedPseqTexture> SharedPseqPool = new();
 
         private static Sprite _unitQuadSprite;
         private static Texture2D _unitQuadTexture;
@@ -118,10 +122,21 @@ namespace Game.Theming
                 moduleOwners[m] = selected ?? ThemeManager.DefaultTheme;
             }
 
-            ThemeManager.HoldColorRelatedHoldEffect =
-                moduleOwners[(int)SkinModule.Hold].themeDataDto.HoldColorRelatedHoldEffect;
+            var holdThemeDto = moduleOwners[(int)SkinModule.Hold].themeDataDto;
+            ThemeManager.HoldColorRelatedHoldEffect = holdThemeDto.HoldColorRelatedHoldEffect;
+            if (holdThemeDto.HoldGlowIntensity is { Length: >= 2 })
+            {
+                ThemeManager.HoldGlowMinIntensity = holdThemeDto.HoldGlowIntensity[0];
+                ThemeManager.HoldGlowMaxIntensity = holdThemeDto.HoldGlowIntensity[1];
+            }
+            else
+            {
+                ThemeManager.HoldGlowMinIntensity = 0f;
+                ThemeManager.HoldGlowMaxIntensity = 1f;
+            }
+
             ThemeManager.HasJudgeCircleColor =
-                moduleOwners[(int)SkinModule.JudgeAndMisc].themeDataDto.HasJudgeCircleColor;
+                moduleOwners[(int)SkinModule.Misc].themeDataDto.HasJudgeCircleColor;
 
             var anyChanged = false;
 
@@ -155,34 +170,21 @@ namespace Game.Theming
                 existing.SourceSignature == signature)
                 return false;
 
-            var bytes = ReadSkinBytes(resolved.Theme, resolved.RelativePath);
-            if (bytes == null && resolved.Theme != ThemeManager.DefaultTheme)
+            var sharedTex = AcquireSharedPng(resolved.Theme, resolved.RelativePath);
+            if (sharedTex == null && resolved.Theme != ThemeManager.DefaultTheme)
             {
                 resolved = ResolveTextureSource(spec, ThemeManager.DefaultTheme);
                 signature = BuildSignature(resolved.Theme, resolved.RelativePath, resolved.Entry);
-                bytes = ReadSkinBytes(resolved.Theme, resolved.RelativePath);
+                sharedTex = AcquireSharedPng(resolved.Theme, resolved.RelativePath);
             }
 
-            if (bytes == null)
+            if (sharedTex == null)
             {
                 Logger.LogError($"Missing skin texture '{spec.Key}' at '{resolved.RelativePath}'.");
                 return false;
             }
 
-            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false)
-            {
-                name = "SkinTex_" + spec.Key,
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp
-            };
-
-            if (!texture.LoadImage(bytes, true))
-            {
-                Object.Destroy(texture);
-                Logger.LogError($"Failed to decode PNG for skin texture '{spec.Key}'.");
-                return false;
-            }
-
+            var texture = sharedTex.Value.Texture;
             var entry = resolved.Entry;
             var scaleX = spec.DefaultWidth > 0 ? texture.width / (float)spec.DefaultWidth : 1f;
             var scaleY = spec.DefaultHeight > 0 ? texture.height / (float)spec.DefaultHeight : 1f;
@@ -213,13 +215,13 @@ namespace Game.Theming
             {
                 if (existing.Sprite != null)
                     Object.Destroy(existing.Sprite);
-                if (existing.Texture != null)
-                    Object.Destroy(existing.Texture);
+                ReleaseSharedPng(existing.SharedTextureKey);
             }
 
             Sprites[spec.Key] = new RuntimeSkinSprite
             {
                 SourceSignature = signature,
+                SharedTextureKey = sharedTex.Value.FileKey,
                 Texture = texture,
                 Sprite = sprite
             };
@@ -237,39 +239,18 @@ namespace Game.Theming
                 existing.SourceSignature == signature)
                 return false;
 
-            var bytes = ReadSkinBytes(resolved.Theme, resolved.RelativePath);
-            if (bytes == null && resolved.Theme != ThemeManager.DefaultTheme)
+            var sharedPseq = AcquireSharedPseq(resolved.Theme, resolved.RelativePath);
+            if (sharedPseq == null && resolved.Theme != ThemeManager.DefaultTheme)
             {
                 resolved = ResolveEffectSource(spec, ThemeManager.DefaultTheme);
                 signature = BuildEffectSignature(resolved.Theme, resolved.RelativePath, resolved.Entry);
-                bytes = ReadSkinBytes(resolved.Theme, resolved.RelativePath);
+                sharedPseq = AcquireSharedPseq(resolved.Theme, resolved.RelativePath);
             }
 
-            if (bytes == null)
+            if (sharedPseq == null)
             {
                 Logger.LogError($"Missing PSEQ effect '{spec.Key}' at '{resolved.RelativePath}'.");
                 return false;
-            }
-
-            Texture2DArray textureArray;
-            PseqHeader header;
-            try
-            {
-                textureArray = PseqFile.LoadTextureArray(bytes, "SkinPseq_" + spec.Key, out header);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError($"Failed to load PSEQ effect '{spec.Key}': {ex.Message}");
-                if (resolved.Theme == ThemeManager.DefaultTheme)
-                    return false;
-
-                resolved = ResolveEffectSource(spec, ThemeManager.DefaultTheme);
-                signature = BuildEffectSignature(resolved.Theme, resolved.RelativePath, resolved.Entry);
-                bytes = ReadSkinBytes(resolved.Theme, resolved.RelativePath);
-                if (bytes == null)
-                    return false;
-
-                textureArray = PseqFile.LoadTextureArray(bytes, "SkinPseq_" + spec.Key, out header);
             }
 
             var entry = resolved.Entry;
@@ -282,13 +263,15 @@ namespace Game.Theming
                 : spec.DefaultPivot;
             var loop = entry?.Loop ?? spec.DefaultLoop;
 
-            if (existing?.Frames != null)
-                Object.Destroy(existing.Frames);
+            if (existing != null)
+                ReleaseSharedPseq(existing.SharedTextureKey);
 
+            var header = sharedPseq.Value.Header;
             Effects[spec.Key] = new RuntimeSkinEffect
             {
                 SourceSignature = signature,
-                Frames = textureArray,
+                SharedTextureKey = sharedPseq.Value.FileKey,
+                Frames = sharedPseq.Value.TextureArray,
                 FrameCount = header.FrameCount,
                 Fps = fps,
                 WorldSize = worldSize,
@@ -298,6 +281,102 @@ namespace Game.Theming
             };
 
             return true;
+        }
+
+        private static (string FileKey, Texture2D Texture)? AcquireSharedPng(ThemeData theme, string relativePath)
+        {
+            var fileKey = BuildFileKey(theme, relativePath);
+            if (SharedPngPool.TryGetValue(fileKey, out var cached) && cached.Texture != null)
+            {
+                cached.RefCount++;
+                return (fileKey, cached.Texture);
+            }
+
+            var bytes = ReadSkinBytes(theme, relativePath);
+            if (bytes == null)
+                return null;
+
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false)
+            {
+                name = "SkinTex_" + Path.GetFileNameWithoutExtension(relativePath),
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+
+            if (!texture.LoadImage(bytes, true))
+            {
+                Object.Destroy(texture);
+                return null;
+            }
+
+            SharedPngPool[fileKey] = new SharedPngTexture
+            {
+                Texture = texture,
+                RefCount = 1
+            };
+            return (fileKey, texture);
+        }
+
+        private static void ReleaseSharedPng(string fileKey)
+        {
+            if (string.IsNullOrEmpty(fileKey) || !SharedPngPool.TryGetValue(fileKey, out var cached))
+                return;
+
+            cached.RefCount--;
+            if (cached.RefCount > 0)
+                return;
+
+            if (cached.Texture != null)
+                Object.Destroy(cached.Texture);
+            SharedPngPool.Remove(fileKey);
+        }
+
+        private static (string FileKey, Texture2DArray TextureArray, PseqHeader Header)? AcquireSharedPseq(
+            ThemeData theme,
+            string relativePath)
+        {
+            var fileKey = BuildFileKey(theme, relativePath);
+            if (SharedPseqPool.TryGetValue(fileKey, out var cached) && cached.TextureArray != null)
+            {
+                cached.RefCount++;
+                return (fileKey, cached.TextureArray, cached.Header);
+            }
+
+            var bytes = ReadSkinBytes(theme, relativePath);
+            if (bytes == null)
+                return null;
+
+            try
+            {
+                var texName = "SkinPseq_" + Path.GetFileNameWithoutExtension(relativePath);
+                var textureArray = PseqFile.LoadTextureArray(bytes, texName, out var header);
+                SharedPseqPool[fileKey] = new SharedPseqTexture
+                {
+                    TextureArray = textureArray,
+                    Header = header,
+                    RefCount = 1
+                };
+                return (fileKey, textureArray, header);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError($"Failed to decode PSEQ '{relativePath}': {ex.Message}");
+                return null;
+            }
+        }
+
+        private static void ReleaseSharedPseq(string fileKey)
+        {
+            if (string.IsNullOrEmpty(fileKey) || !SharedPseqPool.TryGetValue(fileKey, out var cached))
+                return;
+
+            cached.RefCount--;
+            if (cached.RefCount > 0)
+                return;
+
+            if (cached.TextureArray != null)
+                Object.Destroy(cached.TextureArray);
+            SharedPseqPool.Remove(fileKey);
         }
 
         private static (ThemeData Theme, string RelativePath, SkinTextureEntryDto Entry) ResolveTextureSource(
@@ -327,21 +406,25 @@ namespace Game.Theming
             ThemeData owner)
         {
             var entry = FindEffectEntry(owner.themeDataDto.Effects, spec.Key);
-            var relPath = !string.IsNullOrWhiteSpace(entry?.Path) ? entry.Path : spec.DefaultRelativePath;
+            if (!string.IsNullOrWhiteSpace(entry?.Path) && SkinFileExists(owner, entry.Path))
+                return (owner, entry.Path, entry);
 
-            if (SkinFileExists(owner, relPath))
-                return (owner, relPath, entry);
+            if (SkinFileExists(owner, spec.ConventionalRelativePath))
+                return (owner, spec.ConventionalRelativePath, entry);
+
+            if (owner == ThemeManager.DefaultTheme && SkinFileExists(owner, spec.DefaultSharedRelativePath))
+                return (owner, spec.DefaultSharedRelativePath, entry);
 
             if (owner != ThemeManager.DefaultTheme)
             {
                 var defaultEntry = FindEffectEntry(ThemeManager.DefaultTheme.themeDataDto.Effects, spec.Key);
                 var defaultRel = !string.IsNullOrWhiteSpace(defaultEntry?.Path)
                     ? defaultEntry.Path
-                    : spec.DefaultRelativePath;
+                    : spec.DefaultSharedRelativePath;
                 return (ThemeManager.DefaultTheme, defaultRel, defaultEntry);
             }
 
-            return (owner, relPath, entry);
+            return (owner, spec.DefaultSharedRelativePath, entry);
         }
 
         private static SkinTextureEntryDto FindTextureEntry(SkinTextureEntryDto[] entries, string key)
@@ -401,17 +484,36 @@ namespace Game.Theming
             return string.IsNullOrEmpty(a) ? b : a + "/" + b;
         }
 
+        private static string BuildFileKey(ThemeData theme, string relPath)
+        {
+            var normalizedRel = (relPath ?? string.Empty).Replace('\\', '/').TrimStart('/');
+            return $"{theme.InStreamingAssets}|{theme.Path}|{normalizedRel}";
+        }
+
         private static string BuildSignature(ThemeData theme, string relPath, SkinTextureEntryDto entry)
         {
             var ppu = entry?.PixelsPerUnit?.ToString("R") ?? "-";
-            return $"{theme.InStreamingAssets}|{theme.Path}|{relPath}|{ppu}";
+            return $"{BuildFileKey(theme, relPath)}|{ppu}";
         }
 
         private static string BuildEffectSignature(ThemeData theme, string relPath, SkinEffectEntryDto entry)
         {
             var fps = entry?.Fps?.ToString("R") ?? "-";
             var ws = entry?.WorldSize is { Length: >= 2 } ? $"{entry.WorldSize[0]:R}x{entry.WorldSize[1]:R}" : "-";
-            return $"{theme.InStreamingAssets}|{theme.Path}|{relPath}|{fps}|{ws}|{entry?.Loop}";
+            return $"{BuildFileKey(theme, relPath)}|{fps}|{ws}|{entry?.Loop}";
+        }
+
+        private sealed class SharedPngTexture
+        {
+            public Texture2D Texture;
+            public int RefCount;
+        }
+
+        private sealed class SharedPseqTexture
+        {
+            public Texture2DArray TextureArray;
+            public PseqHeader Header;
+            public int RefCount;
         }
     }
 }

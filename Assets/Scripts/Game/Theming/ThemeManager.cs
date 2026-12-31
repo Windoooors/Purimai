@@ -13,6 +13,8 @@ namespace Game.Theming
         public static readonly List<ThemeData> SkinDataList = new();
         public static ThemeData DefaultTheme { get; private set; }
         public static bool HoldColorRelatedHoldEffect { get; set; }
+        public static float HoldGlowMinIntensity { get; set; }
+        public static float HoldGlowMaxIntensity { get; set; } = 1f;
         public static bool HasJudgeCircleColor { get; set; }
 
         public static void Load()
@@ -121,7 +123,8 @@ namespace Game.Theming
                 LoaderVersion = ThemeDataDto.CurrentLoaderVersion,
                 Version = "2.0.0",
                 HasJudgeCircleColor = true,
-                HoldColorRelatedHoldEffect = false
+                HoldColorRelatedHoldEffect = false,
+                HoldGlowIntensity = new[] { 0f, 1f }
             };
 
             NormalizeDto(dto);
@@ -140,6 +143,13 @@ namespace Game.Theming
             dto.Textures ??= Array.Empty<SkinTextureEntryDto>();
             dto.Effects ??= Array.Empty<SkinEffectEntryDto>();
             dto.SfxData ??= Array.Empty<SfxPieceDataDto>();
+
+            if (dto.HoldGlowIntensity is not { Length: >= 2 } ||
+                float.IsNaN(dto.HoldGlowIntensity[0]) ||
+                float.IsInfinity(dto.HoldGlowIntensity[0]) ||
+                float.IsNaN(dto.HoldGlowIntensity[1]) ||
+                float.IsInfinity(dto.HoldGlowIntensity[1]))
+                dto.HoldGlowIntensity = new[] { 0f, 1f };
         }
     }
 }

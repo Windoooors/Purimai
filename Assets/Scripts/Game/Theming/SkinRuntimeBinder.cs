@@ -10,6 +10,7 @@ namespace Game.Theming
     {
         private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
         private static readonly int GlowingTexId = Shader.PropertyToID("_GlowingTex");
+        private static Material _fallbackSlideJudgeGlowMaterial;
 
         private static readonly string[] WifiNormalKeys =
         {
@@ -119,7 +120,7 @@ namespace Game.Theming
             BindSlidePrefabs(generator);
         }
 
-        public static void BindTapInstance(Tap tap, bool isEach, bool isDoubleStar)
+        public static void BindTapInstance(Tap tap, bool isEach, bool isStar, bool isDoubleStar)
         {
             if (tap == null)
                 return;
@@ -128,13 +129,13 @@ namespace Game.Theming
                 ? SkinKeys.TapBreakLine
                 : isEach
                     ? SkinKeys.TapEachLine
-                    : tap.isStarHead
+                    : isStar
                         ? SkinKeys.StarLine
                         : SkinKeys.TapLine;
 
             string bodyKey;
             string glowKey = null;
-            if (tap.isStarHead)
+            if (isStar)
             {
                 if (tap.isBreak)
                 {
@@ -175,7 +176,7 @@ namespace Game.Theming
 
             if (tap.exSpriteRenderer != null)
             {
-                var exKey = tap.isStarHead
+                var exKey = isStar
                     ? isDoubleStar ? SkinKeys.StarMultipleEx : SkinKeys.StarEx
                     : SkinKeys.TapEx;
                 AssignSpritePreservingSize(tap.exSpriteRenderer, SkinRepository.GetSprite(exKey));
@@ -293,6 +294,13 @@ namespace Game.Theming
                 false, true, false, true, false, true,
                 false, false, false
             };
+            bool[] starFlags =
+            {
+                false, false, true, true, true, true,
+                false, true, true,
+                false, false, true, true, true, true,
+                false, true, true
+            };
             bool[] doubleFlags =
             {
                 false, false, false, false, true, true,
@@ -302,7 +310,7 @@ namespace Game.Theming
             };
 
             for (var i = 0; i < prefabs.Length && i < eachFlags.Length; i++)
-                BindTapInstance(prefabs[i], eachFlags[i], doubleFlags[i]);
+                BindTapInstance(prefabs[i], eachFlags[i], starFlags[i], doubleFlags[i]);
         }
 
         private static void BindHoldPrefabs(Hold[] prefabs)
@@ -355,6 +363,8 @@ namespace Game.Theming
 
         private static void BindSlidePrefabs(NoteGenerator generator)
         {
+            var glowShader = ResolveGlowWithTexturesShader(generator);
+
             if (generator.slideArrowPrefab != null)
             {
                 var sr = generator.slideArrowPrefab.GetComponent<SpriteRenderer>();
@@ -365,44 +375,88 @@ namespace Game.Theming
             {
                 var sr = generator.breakSlideArrowPrefab.GetComponent<SpriteRenderer>();
                 AssignSpritePreservingSize(sr, generator.slideBreakSprite);
-                if (sr != null && sr.sharedMaterial != null)
-                {
-                    sr.sharedMaterial.SetTexture(MainTexId, SkinRepository.GetTexture(SkinKeys.Hold));
-                    sr.sharedMaterial.SetTexture(GlowingTexId, SkinRepository.GetTexture(SkinKeys.HoldGlowing));
-                }
             }
 
-            if (generator.wifiSlidePrefab != null && generator.wifiSlidePrefab.wifiStars != null)
+            if (generator.wifiSlidePrefab != null)
             {
-                var star = generator.starSprite;
-                for (var i = 0; i < generator.wifiSlidePrefab.wifiStars.Length; i++)
-                    if (generator.wifiSlidePrefab.wifiStars[i] != null)
-                        AssignSpritePreservingSize(generator.wifiSlidePrefab.wifiStars[i].spriteRenderer, star);
+                EnsureGlowWithTexturesMaterial(generator.wifiSlidePrefab.judgeDisplaySpriteRenderer, glowShader);
+
+                if (generator.wifiSlidePrefab.wifiStars != null)
+                {
+                    var star = generator.starSprite;
+                    for (var i = 0; i < generator.wifiSlidePrefab.wifiStars.Length; i++)
+                        if (generator.wifiSlidePrefab.wifiStars[i] != null)
+                            AssignSpritePreservingSize(generator.wifiSlidePrefab.wifiStars[i].spriteRenderer, star);
+                }
             }
 
             var data = generator.individualSlidePrefabs;
             if (data == null)
                 return;
 
-            BindIndividualSlideArray(data.cycleSlidePrefabs, generator.starSprite);
-            BindIndividualSlideArray(data.pqSlidePrefabs, generator.starSprite);
-            BindIndividualSlideArray(data.vSlidePrefabs, generator.starSprite);
-            BindIndividualSlideArray(data.lineSlidePrefabs, generator.starSprite);
-            BindIndividualSlideArray(data.bigVSlidePrefabs, generator.starSprite);
-            BindIndividualSlideArray(data.bigPqSlidePrefabs, generator.starSprite);
-            if (data.zsSlidePrefab != null && data.zsSlidePrefab.star != null)
-                AssignSpritePreservingSize(data.zsSlidePrefab.star.spriteRenderer, generator.starSprite);
+            BindIndividualSlideArray(data.cycleSlidePrefabs, generator.starSprite, glowShader);
+            BindIndividualSlideArray(data.pqSlidePrefabs, generator.starSprite, glowShader);
+            BindIndividualSlideArray(data.vSlidePrefabs, generator.starSprite, glowShader);
+            BindIndividualSlideArray(data.lineSlidePrefabs, generator.starSprite, glowShader);
+            BindIndividualSlideArray(data.bigVSlidePrefabs, generator.starSprite, glowShader);
+            BindIndividualSlideArray(data.bigPqSlidePrefabs, generator.starSprite, glowShader);
+            if (data.zsSlidePrefab != null)
+            {
+                EnsureGlowWithTexturesMaterial(data.zsSlidePrefab.judgeDisplaySpriteRenderer, glowShader);
+                if (data.zsSlidePrefab.star != null)
+                    AssignSpritePreservingSize(data.zsSlidePrefab.star.spriteRenderer, generator.starSprite);
+            }
         }
 
-        private static void BindIndividualSlideArray<T>(T[] slides, Sprite starSprite)
+        private static void BindIndividualSlideArray<T>(T[] slides, Sprite starSprite, Shader glowShader)
             where T : IndividualSlideBase
         {
             if (slides == null)
                 return;
 
             for (var i = 0; i < slides.Length; i++)
-                if (slides[i] != null && slides[i].star != null)
+            {
+                if (slides[i] == null)
+                    continue;
+
+                EnsureGlowWithTexturesMaterial(slides[i].judgeDisplaySpriteRenderer, glowShader);
+                if (slides[i].star != null)
                     AssignSpritePreservingSize(slides[i].star.spriteRenderer, starSprite);
+            }
+        }
+
+        private static Shader ResolveGlowWithTexturesShader(NoteGenerator generator)
+        {
+            if (generator.holdPrefabs == null)
+                return null;
+
+            for (var i = 0; i < generator.holdPrefabs.Length; i++)
+            {
+                var hold = generator.holdPrefabs[i];
+                if (hold != null &&
+                    hold.holdSpriteRenderer != null &&
+                    hold.holdSpriteRenderer.sharedMaterial != null)
+                    return hold.holdSpriteRenderer.sharedMaterial.shader;
+            }
+
+            return null;
+        }
+
+        private static void EnsureGlowWithTexturesMaterial(SpriteRenderer renderer, Shader glowShader)
+        {
+            if (renderer == null || glowShader == null)
+                return;
+
+            if (renderer.sharedMaterial != null && renderer.sharedMaterial.shader == glowShader)
+                return;
+
+            if (_fallbackSlideJudgeGlowMaterial == null)
+                _fallbackSlideJudgeGlowMaterial = new Material(glowShader)
+                {
+                    name = "SlideJudgeDisplayGlowRuntime"
+                };
+
+            renderer.sharedMaterial = _fallbackSlideJudgeGlowMaterial;
         }
 
         private static Sprite[] GetSprites(string[] keys)
@@ -435,6 +489,11 @@ namespace Game.Theming
                     SkinRepository.GetSprite(prefix + "_line_0"),
                     SkinRepository.GetSprite(prefix + "_line_1")
                 },
+                normalSlideJudgeGlowingTextures = new[]
+                {
+                    SkinRepository.GetTexture(prefix + "_line_0_glowing"),
+                    SkinRepository.GetTexture(prefix + "_line_1_glowing")
+                },
                 circleSlideJudgeSprites = new[]
                 {
                     SkinRepository.GetSprite(prefix + "_circle_0"),
@@ -442,10 +501,22 @@ namespace Game.Theming
                     SkinRepository.GetSprite(prefix + "_circle_2"),
                     SkinRepository.GetSprite(prefix + "_circle_3")
                 },
+                circleSlideJudgeGlowingTextures = new[]
+                {
+                    SkinRepository.GetTexture(prefix + "_circle_0_glowing"),
+                    SkinRepository.GetTexture(prefix + "_circle_1_glowing"),
+                    SkinRepository.GetTexture(prefix + "_circle_2_glowing"),
+                    SkinRepository.GetTexture(prefix + "_circle_3_glowing")
+                },
                 wifiSlideJudgeSprites = new[]
                 {
                     SkinRepository.GetSprite(prefix + "_wifi_0"),
                     SkinRepository.GetSprite(prefix + "_wifi_1")
+                },
+                wifiSlideJudgeGlowingTextures = new[]
+                {
+                    SkinRepository.GetTexture(prefix + "_wifi_0_glowing"),
+                    SkinRepository.GetTexture(prefix + "_wifi_1_glowing")
                 }
             };
         }

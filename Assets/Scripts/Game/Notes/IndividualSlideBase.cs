@@ -35,12 +35,15 @@ namespace Game.Notes
             var judgeSpriteNeedsChange =
                 judgeDisplaySpriteRenderer.transform.rotation.eulerAngles.z is > 265 and <= 365 or > -5 and <= 95;
 
-            judgeDisplaySpriteRenderer.sprite = NoteGenerator.Instance
-                .slideJudgeDisplaySprites[judgeSpriteGroupIndex]
-                .normalSlideJudgeSprites[
-                    judgeSpriteNeedsChange
-                        ? SlideJudgeDisplaySpriteIndexes[1]
-                        : SlideJudgeDisplaySpriteIndexes[0]];
+            var group = NoteGenerator.Instance.slideJudgeDisplaySprites[judgeSpriteGroupIndex];
+            var index = judgeSpriteNeedsChange
+                ? SlideJudgeDisplaySpriteIndexes[1]
+                : SlideJudgeDisplaySpriteIndexes[0];
+
+            SlideBasedNote.ApplyJudgeDisplayVisual(
+                judgeDisplaySpriteRenderer,
+                group.normalSlideJudgeSprites[index],
+                group.normalSlideJudgeGlowingTextures[index]);
 
             if (!judgeSpriteNeedsChange)
                 judgeDisplaySpriteRenderer.transform.eulerAngles += new Vector3(0, 0, 180);

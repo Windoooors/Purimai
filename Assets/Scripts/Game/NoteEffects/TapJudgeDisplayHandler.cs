@@ -4,6 +4,13 @@ using UnityEngine;
 
 namespace Game.NoteEffects
 {
+    public enum TapJudgeNoteKind
+    {
+        Tap,
+        ExTap,
+        Hold
+    }
+
     public class TapJudgeDisplayHandler : MonoBehaviour
     {
         public float duration = 0.5f;
@@ -15,10 +22,10 @@ namespace Game.NoteEffects
         public bool hasTextAnchor;
         public Vector3 textAnchorLocalPosition = new(-1f, -0.009f, 0f);
         public Vector3 textAnchorLocalEuler = new(0f, 0f, -90f);
-        private bool _initialized;
 
         private EffectSequencePlayer _primaryPlayer;
         private EffectSequencePlayer _secondaryPlayer;
+        private bool _initialized;
 
         public void Awake()
         {
@@ -29,30 +36,104 @@ namespace Game.NoteEffects
         {
             EnsureInitialized();
             _primaryPlayer.Stop();
-            if (_secondaryPlayer)
+            if (_secondaryPlayer != null)
                 _secondaryPlayer.Stop();
         }
 
-        public void ShowTapJudge(JudgeState state, bool isBreak)
+        public void ShowTapBasedJudge(JudgeState state, TapJudgeNoteKind noteKind, bool isBreak)
         {
             EnsureInitialized();
 
-            string burstKey;
-            string textKey;
+            var burstKey = ResolveTapBasedBurstKey(state, noteKind, isBreak);
+            var textKey = ResolveJudgeTextKey(state, isBreak);
+
+            _primaryPlayer.Play(burstKey);
+            if (_secondaryPlayer != null)
+                _secondaryPlayer.Play(textKey);
+        }
+
+        public void ShowTouchBasedJudge(JudgeState state, bool isTouchHold)
+        {
+            EnsureInitialized();
+
+            var burstKey = (isTouchHold, state) switch
+            {
+                (true, JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect or JudgeState.Perfect)
+                    => SkinKeys.TouchHoldBurstPerfect,
+                (true, JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat)
+                    => SkinKeys.TouchHoldBurstGreat,
+                (true, JudgeState.Good) => SkinKeys.TouchHoldBurstGood,
+                (false, JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect or JudgeState.Perfect)
+                    => SkinKeys.TouchBurstPerfect,
+                (false, JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat)
+                    => SkinKeys.TouchBurstGreat,
+                (false, JudgeState.Good) => SkinKeys.TouchBurstGood,
+                _ => null
+            };
+
+            var textKey = ResolveJudgeTextKey(state, false);
+
+            _primaryPlayer.Play(burstKey);
+            if (_secondaryPlayer != null)
+                _secondaryPlayer.Play(textKey);
+        }
+
+        public void ShowOffset(bool isFast)
+        {
+            EnsureInitialized();
+
+            var targetPlayer = _secondaryPlayer != null ? _secondaryPlayer : _primaryPlayer;
+            targetPlayer.Play(isFast ? SkinKeys.OffsetFast : SkinKeys.OffsetLate);
+        }
+
+        public void ShowSingleEffect(string effectKey)
+        {
+            EnsureInitialized();
+            _primaryPlayer.Play(effectKey);
+        }
+
+        private static string ResolveTapBasedBurstKey(JudgeState state, TapJudgeNoteKind noteKind, bool isBreak)
+        {
+            if (state == JudgeState.Miss)
+                return null;
+
+            var tier = state switch
+            {
+                JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect or JudgeState.Perfect => 0,
+                JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat => 1,
+                _ => 2
+            };
 
             if (isBreak)
-            {
-                burstKey = state switch
+                return tier switch
                 {
-                    JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect or JudgeState.Perfect
-                        => SkinKeys.TapBurstBreakPerfect,
-                    JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat
-                        => SkinKeys.TapBurstBreakGreat,
-                    JudgeState.Good => SkinKeys.TapBurstBreakGood,
-                    _ => null
+                    0 => SkinKeys.BreakBurstPerfect,
+                    1 => SkinKeys.BreakBurstGreat,
+                    _ => SkinKeys.BreakBurstGood
                 };
 
-                textKey = state switch
+            return (noteKind, tier) switch
+            {
+                (TapJudgeNoteKind.Tap, 0) => SkinKeys.TapBurstPerfect,
+                (TapJudgeNoteKind.Tap, 1) => SkinKeys.TapBurstGreat,
+                (TapJudgeNoteKind.Tap, _) => SkinKeys.TapBurstGood,
+
+                (TapJudgeNoteKind.ExTap, 0) => SkinKeys.ExTapBurstPerfect,
+                (TapJudgeNoteKind.ExTap, 1) => SkinKeys.ExTapBurstGreat,
+                (TapJudgeNoteKind.ExTap, _) => SkinKeys.ExTapBurstGood,
+
+                (TapJudgeNoteKind.Hold, 0) => SkinKeys.HoldBurstPerfect,
+                (TapJudgeNoteKind.Hold, 1) => SkinKeys.HoldBurstGreat,
+                (TapJudgeNoteKind.Hold, _) => SkinKeys.HoldBurstGood,
+
+                _ => null
+            };
+        }
+
+        private static string ResolveJudgeTextKey(JudgeState state, bool isBreak)
+        {
+            if (isBreak)
+                return state switch
                 {
                     JudgeState.CriticalPerfect => SkinKeys.JudgeTextBreak2600,
                     JudgeState.SemiCriticalPerfect => SkinKeys.JudgeTextBreak2550,
@@ -63,50 +144,8 @@ namespace Game.NoteEffects
                     JudgeState.Good => SkinKeys.JudgeTextBreak1000,
                     _ => SkinKeys.JudgeTextMiss
                 };
-            }
-            else
-            {
-                burstKey = state switch
-                {
-                    JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect or JudgeState.Perfect
-                        => SkinKeys.TapBurstPerfect,
-                    JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat
-                        => SkinKeys.TapBurstGreat,
-                    JudgeState.Good => SkinKeys.TapBurstGood,
-                    _ => null
-                };
 
-                textKey = state switch
-                {
-                    JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect or JudgeState.Perfect
-                        => SkinKeys.JudgeTextPerfect,
-                    JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat
-                        => SkinKeys.JudgeTextGreat,
-                    JudgeState.Good => SkinKeys.JudgeTextGood,
-                    _ => SkinKeys.JudgeTextMiss
-                };
-            }
-
-            _primaryPlayer.Play(burstKey);
-            if (_secondaryPlayer)
-                _secondaryPlayer.Play(textKey);
-        }
-
-        public void ShowTouchJudge(JudgeState state)
-        {
-            EnsureInitialized();
-
-            var burstKey = state switch
-            {
-                JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect or JudgeState.Perfect
-                    => SkinKeys.TouchBurstPerfect,
-                JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat
-                    => SkinKeys.TouchBurstGreat,
-                JudgeState.Good => SkinKeys.TouchBurstGood,
-                _ => null
-            };
-
-            var textKey = state switch
+            return state switch
             {
                 JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect or JudgeState.Perfect
                     => SkinKeys.JudgeTextPerfect,
@@ -115,24 +154,6 @@ namespace Game.NoteEffects
                 JudgeState.Good => SkinKeys.JudgeTextGood,
                 _ => SkinKeys.JudgeTextMiss
             };
-
-            _primaryPlayer.Play(burstKey);
-            if (_secondaryPlayer)
-                _secondaryPlayer.Play(textKey);
-        }
-
-        public void ShowOffset(bool isFast)
-        {
-            EnsureInitialized();
-
-            var targetPlayer = _secondaryPlayer ? _secondaryPlayer : _primaryPlayer;
-            targetPlayer.Play(isFast ? SkinKeys.OffsetFast : SkinKeys.OffsetLate);
-        }
-
-        public void ShowSingleEffect(string effectKey)
-        {
-            EnsureInitialized();
-            _primaryPlayer.Play(effectKey);
         }
 
         private void EnsureInitialized()
@@ -142,6 +163,10 @@ namespace Game.NoteEffects
 
             _initialized = true;
             SkinRuntimeBinder.EnsureSkinLoaded();
+
+            var legacyAnimator = GetComponent<Animator>();
+            if (legacyAnimator != null)
+                legacyAnimator.enabled = false;
 
             var textTr = transform.Find("Text");
             var hexesTr = transform.Find("Hexes");
@@ -154,10 +179,10 @@ namespace Game.NoteEffects
             var textPos = textAnchorLocalPosition;
             var textRot = Quaternion.Euler(textAnchorLocalEuler);
 
-            if (hexesTr)
+            if (hexesTr != null)
             {
                 var hexSr = hexesTr.GetComponentInChildren<SpriteRenderer>(true);
-                if (hexSr && pLayer == 0)
+                if (hexSr != null && pLayer == 0)
                 {
                     pLayer = hexSr.sortingLayerID;
                     pOrder = hexSr.sortingOrder;
@@ -166,21 +191,21 @@ namespace Game.NoteEffects
             else if (pLayer == 0)
             {
                 var anySr = GetComponentInChildren<SpriteRenderer>(true);
-                if (anySr)
+                if (anySr != null)
                 {
                     pLayer = anySr.sortingLayerID;
                     pOrder = anySr.sortingOrder;
                 }
             }
 
-            if (textTr)
+            if (textTr != null)
             {
                 useText = true;
                 textPos = textTr.localPosition;
                 textRot = textTr.localRotation;
 
                 var textSr = textTr.GetComponentInChildren<SpriteRenderer>(true);
-                if (textSr && sLayer == 0)
+                if (textSr != null && sLayer == 0)
                 {
                     sLayer = textSr.sortingLayerID;
                     sOrder = textSr.sortingOrder;

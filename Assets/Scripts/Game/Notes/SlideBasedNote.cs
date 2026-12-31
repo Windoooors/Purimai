@@ -14,8 +14,23 @@ namespace Game.Notes
     {
         private static readonly int IntensityPropertyId = Shader.PropertyToID("_Intensity");
         private static readonly int MainTexPropertyId = Shader.PropertyToID("_MainTex");
+        private static readonly int GlowingTexPropertyId = Shader.PropertyToID("_GlowingTex");
         private static readonly int TransitionPropertyId = Shader.PropertyToID("_Transition");
         private static readonly int ShowJudgeDisplayTriggerHash = Animator.StringToHash("ShowJudgeDisplay");
+        private static MaterialPropertyBlock _judgeDisplayPropertyBlock;
+
+        public static void ApplyJudgeDisplayVisual(SpriteRenderer renderer, Sprite sprite, Texture2D glowingTexture)
+        {
+            if (renderer == null)
+                return;
+
+            renderer.sprite = sprite;
+            _judgeDisplayPropertyBlock ??= new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(_judgeDisplayPropertyBlock);
+            if (glowingTexture != null)
+                _judgeDisplayPropertyBlock.SetTexture(GlowingTexPropertyId, glowingTexture);
+            renderer.SetPropertyBlock(_judgeDisplayPropertyBlock);
+        }
 
         public Segment[] Segments;
 

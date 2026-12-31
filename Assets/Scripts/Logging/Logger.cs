@@ -1,6 +1,9 @@
 using System;
 using System.IO;
 using System.Runtime.CompilerServices;
+#if !UNITY_EDITOR
+using System.Threading.Tasks;
+#endif
 using Serilog;
 using UnityEngine;
 

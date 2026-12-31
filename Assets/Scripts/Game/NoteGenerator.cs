@@ -665,8 +665,11 @@ namespace Game
         public class SlideJudgeDisplayDataObject
         {
             public Sprite[] normalSlideJudgeSprites;
+            public Texture2D[] normalSlideJudgeGlowingTextures;
             public Sprite[] circleSlideJudgeSprites;
+            public Texture2D[] circleSlideJudgeGlowingTextures;
             public Sprite[] wifiSlideJudgeSprites;
+            public Texture2D[] wifiSlideJudgeGlowingTextures;
         }
     }
 }

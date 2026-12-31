@@ -1,6 +1,7 @@
 #if !UNITY_EDITOR
 using UnityEngine.Scripting;
 #endif
+using System;
 using System.Collections;
 using System.Linq;
 using Game.NoteEffects;
@@ -8,6 +9,7 @@ using Game.Notes;
 using Game.Notes.TapBasedNotes;
 using Game.Theming;
 using LitMotion;
+using MajSimai;
 using UI;
 using UI.Settings;
 using Unity.Mathematics;
@@ -20,15 +22,13 @@ using Logger = Logging.Logger;
 using EditorScript;
 #endif
 
-#if !UNITY_EDITOR
-using System;
-#endif
-
 namespace Game
 {
     public class ChartPlayer : MonoBehaviour
     {
         private const float DefaultLandscapeSize = 5.5f;
+        private const float DefaultPlaybackDelayInSeconds = 3f;
+        private const float PreparatoryBeatSchedulingMarginSeconds = 0.1f;
 
         private const int GlobalInputOffset = 11;
 
@@ -76,7 +76,6 @@ namespace Game
 
         public int levelDifficultyIndex;
 
-        private readonly float _generalPlaybackDelayInSeconds = 3f;
         private readonly float _maxCalibrationRate = 0.1f;
         private int _calibrationTimes;
 
@@ -85,6 +84,7 @@ namespace Game
         private bool _chartHasVideo;
 
         private CueSoundPlayerBase _cueSoundPlayer;
+        private CueSoundPlayerBase _preparatoryBeatPlayer;
 
         private Coroutine _delayedAudioPlaybackRoutine;
 
@@ -93,6 +93,7 @@ namespace Game
         private NoteGenerator _noteGenerator;
 
         private bool _paused;
+        private float _playbackDelayInSeconds = DefaultPlaybackDelayInSeconds;
 
         private AudioHandlerBase _songAudioHandler;
 
@@ -149,7 +150,7 @@ namespace Game
 
             SceneManager.sceneUnloaded += _ => { Destroy(_videoTexture); };
 
-            _timeInSeconds = -_generalPlaybackDelayInSeconds;
+            _timeInSeconds = -_playbackDelayInSeconds;
 
             _songVolume = SettingsPool.GetValue("volume.song") / 10f;
 
@@ -200,6 +201,7 @@ namespace Game
         {
             ScreenOrientationManager.Instance.ScreenChanged -= UpdateCameraSize;
             _cueSoundPlayer?.Dispose();
+            _preparatoryBeatPlayer?.Dispose();
             DisposeSongAudioHandler();
         }
 
@@ -274,6 +276,7 @@ namespace Game
             _videoPlayer?.Pause();
             _songAudioHandler.Pause();
             _cueSoundPlayer?.Pause();
+            _preparatoryBeatPlayer?.Pause();
 
             _paused = true;
 
@@ -311,6 +314,7 @@ namespace Game
                 _delayedAudioPlaybackRoutine = StartCoroutine(AudioPlaybackRoutine(scheduledDelay));
                 _songAudioHandler.PlayDelayed(scheduledDelay);
                 _cueSoundPlayer?.Play(scheduledDelayMs);
+                _preparatoryBeatPlayer?.Play(scheduledDelayMs);
 
                 yield return new WaitForSeconds(delay);
 
@@ -391,17 +395,21 @@ namespace Game
         {
             _songAudioHandler.Stop();
             _cueSoundPlayer?.Pause();
+            _preparatoryBeatPlayer?.Pause();
 
             ShowResult();
         }
 
         private void Play()
         {
-            _delayedVideoPlaybackRoutine = StartCoroutine(VideoPlaybackRoutine(_generalPlaybackDelayInSeconds));
+            var delayMs = Mathf.RoundToInt(_playbackDelayInSeconds * 1000f);
+            var delaySeconds = delayMs / 1000f;
+
+            _delayedVideoPlaybackRoutine = StartCoroutine(VideoPlaybackRoutine(delaySeconds));
 
             isPlaying = true;
 
-            PlayAudio();
+            PlayAudio(delayMs, delaySeconds);
         }
 
 
@@ -433,18 +441,72 @@ namespace Game
                 _camera.orthographicSize = DefaultLandscapeSize / aspectRatio;
         }
 
-        private void PlayAudio()
+        private void PlayAudio(int delayMs, float delaySeconds)
         {
             isPlaying = true;
 
             _songLengthInSeconds = (float)_songAudioHandler.Duration;
 
-            var delayMs = Mathf.RoundToInt(_generalPlaybackDelayInSeconds * 1000f);
-            var delaySeconds = delayMs / 1000f;
-
             _delayedAudioPlaybackRoutine = StartCoroutine(AudioPlaybackRoutine(delaySeconds));
             _songAudioHandler.PlayDelayed(delaySeconds);
             _cueSoundPlayer?.Play(delayMs);
+            _preparatoryBeatPlayer?.Play(delayMs);
+        }
+
+        private static int[] BuildPreparatoryBeatTimeTable(SimaiChart simaiChart, Maidata maidata, float timeScale)
+        {
+            if (simaiChart == null || simaiChart.NoteTimings.Length == 0 ||
+                maidata == null || maidata.ClockCount <= 0 || !(timeScale > 0f))
+                return Array.Empty<int>();
+
+            var initialBpm = ResolveInitialBpm(simaiChart, maidata);
+            if (!(initialBpm > 0d))
+                return Array.Empty<int>();
+
+            var beatIntervalSeconds = 60.0 / (initialBpm * timeScale);
+            var count = maidata.ClockCount;
+            var clockWindowSeconds = count * beatIntervalSeconds;
+            var hasNoteInFirstClockWindow = false;
+
+            var noteTimings = simaiChart.NoteTimings;
+            for (var i = 0; i < noteTimings.Length; i++)
+            {
+                var noteTimeSeconds = (noteTimings[i].Timing + maidata.FirstNoteTime) / (double)timeScale;
+                if (noteTimeSeconds < clockWindowSeconds)
+                {
+                    hasNoteInFirstClockWindow = true;
+                    break;
+                }
+            }
+
+            var times = new int[count];
+            for (var i = 0; i < count; i++)
+            {
+                var beatTimeSeconds = hasNoteInFirstClockWindow
+                    ? -(count - i) * beatIntervalSeconds
+                    : i * beatIntervalSeconds;
+                times[i] = (int)Math.Round(beatTimeSeconds * 1000.0);
+            }
+
+            return times;
+        }
+
+        private static double ResolveInitialBpm(SimaiChart simaiChart, Maidata maidata)
+        {
+            if (simaiChart != null)
+            {
+                var noteTimings = simaiChart.NoteTimings;
+                for (var i = 0; i < noteTimings.Length; i++)
+                    if (noteTimings[i].Bpm > 0)
+                        return noteTimings[i].Bpm;
+
+                var commaTimings = simaiChart.CommaTimings;
+                for (var i = 0; i < commaTimings.Length; i++)
+                    if (commaTimings[i].Bpm > 0)
+                        return commaTimings[i].Bpm;
+            }
+
+            return maidata.Bpm > 0f ? maidata.Bpm : 0d;
         }
 
         public void InitializeLevel(Maidata maidata, int difficultyIndex)
@@ -480,6 +542,21 @@ namespace Game
             _cueSoundPlayer?.Dispose();
             _cueSoundPlayer = CueSoundPlayerBase.Create();
             _cueSoundPlayer.Initialize(_noteGenerator.CriticalTimeList.ToArray());
+
+            var preparatoryBeatTimesMs = BuildPreparatoryBeatTimeTable(simaiChart, maidata, _timeScale);
+
+            // Only extend the lead-in when the first preparatory beat would fall before playback starts;
+            // the margin keeps the earliest beat schedulable on the Unity audio backend.
+            var requiredLeadInSeconds = preparatoryBeatTimesMs.Length > 0
+                ? -preparatoryBeatTimesMs[0] / 1000f + PreparatoryBeatSchedulingMarginSeconds
+                : 0f;
+            _playbackDelayInSeconds = Mathf.Max(DefaultPlaybackDelayInSeconds, requiredLeadInSeconds);
+
+            _timeInSeconds = -_playbackDelayInSeconds;
+
+            _preparatoryBeatPlayer?.Dispose();
+            _preparatoryBeatPlayer = CueSoundPlayerBase.Create();
+            _preparatoryBeatPlayer.Initialize(preparatoryBeatTimesMs, SkinKeys.SfxPreparatoryBeat);
 
             var useBlurredCover = SettingsPool.GetValue("blurred_cover") != 0;
 
@@ -545,6 +622,7 @@ namespace Game
             _timeInSeconds = math.max(_songLengthInSeconds, NoteGenerator.Instance.endingTime / 1000f + 0.5f);
             _songAudioHandler.Pause();
             _cueSoundPlayer?.Pause();
+            _preparatoryBeatPlayer?.Pause();
             _videoPlayer?.Stop();
             ShowResult();
         }

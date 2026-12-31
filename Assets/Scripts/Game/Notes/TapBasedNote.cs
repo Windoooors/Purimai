@@ -275,8 +275,14 @@ namespace Game.Notes
                         break;
                 }
 
-            var isBreakNote = this is Tap { isBreak: true } || this is Hold { isBreak: true };
-            _judgeDisplayAnimator.ShowTapJudge(judgeState, isBreakNote);
+            var (noteKind, isBreakNote) = this switch
+            {
+                Tap { isEx: true } tap => (TapJudgeNoteKind.ExTap, tap.isBreak),
+                Tap tap => (TapJudgeNoteKind.Tap, tap.isBreak),
+                Hold hold => (TapJudgeNoteKind.Hold, hold.isBreak),
+                _ => (TapJudgeNoteKind.Tap, false)
+            };
+            _judgeDisplayAnimator.ShowTapBasedJudge(judgeState, noteKind, isBreakNote);
 
             if (judgeState == JudgeState.Miss) return;
             AreaARipple.CancelByLane(lane);

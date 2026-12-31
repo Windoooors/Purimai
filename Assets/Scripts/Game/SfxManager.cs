@@ -17,6 +17,7 @@ namespace Game
             audioSoundNameDataDict = new Dictionary<string, AudioSoundNameData>
             {
                 { "cue", new AudioSoundNameData("sfx/cue_sound.wav") },
+                { "preparatory_beat", new AudioSoundNameData("sfx/preparatory_beat_sound.wav") },
                 { "slide", new AudioSoundNameData("sfx/slide_sound.wav") },
                 { "slided_break", new AudioSoundNameData("sfx/break_slide_slide_sound.wav") },
                 { "break_extra", new AudioSoundNameData("sfx/break_extra_sound.wav") },
@@ -259,6 +260,9 @@ namespace Game
                 var path = Path.Combine(soundNameData.directoryRelativeToStreamingAssets,
                     soundNameData.fileNameRelativeToDirectory);
 
+                if (!BetterStreamingAssets.FileExists(path))
+                    return;
+
                 var data = BetterStreamingAssets.ReadAllBytes(path);
 
                 var audioHandler = AudioHandlerBase.Create(data);
@@ -268,6 +272,9 @@ namespace Game
             else
             {
                 var path = soundNameData.fileNameRelativeToDirectory;
+
+                if (!File.Exists(path))
+                    return;
 
                 var audioHandler = AudioHandlerBase.Create(path);
 
