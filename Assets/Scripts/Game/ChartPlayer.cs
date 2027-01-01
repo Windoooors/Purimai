@@ -49,7 +49,7 @@ namespace Game
         public float slideAppearanceDelay;
 
         public int slideJudgeDisplayAnimationDuration = 600;
-        public int slideConcealDelay = 33;
+        public int slideConcealDelay = 66;
 
         public int judgeDelay;
 

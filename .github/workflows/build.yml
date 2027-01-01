@@ -9,6 +9,8 @@
 #                                 Cloud-Managed Distribution Certificate.
 #
 # Optional Repository Secrets:
+#   MACOS_KEYCHAIN_PASSWORD       macOS login keychain password to unlock login.keychain-db when
+#                                 the self-hosted runner executes while the Mac screen is locked.
 #   ASC_KEY_ID                    Optional Team API Key ID (only if using a Team API Key instead of Xcode account).
 #   ASC_ISSUER_ID                 Optional Team API Issuer ID (UUID).
 #   ASC_PRIVATE_KEY_P8            Optional Team API AuthKey_<KeyID>.p8 contents (raw or Base64).
@@ -238,6 +240,7 @@ jobs:
         if: steps.targets.outputs.ios == 'true'
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          MACOS_KEYCHAIN_PASSWORD: ${{ secrets.MACOS_KEYCHAIN_PASSWORD }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY_P8: ${{ secrets.ASC_PRIVATE_KEY_P8 }}
@@ -245,6 +248,10 @@ jobs:
           if [ -z "$APPLE_TEAM_ID" ]; then
             echo "::error::Missing APPLE_TEAM_ID secret. Configure your 10-character Apple Developer Team ID in Repository Secrets."
             exit 1
+          fi
+
+          if [ -n "$MACOS_KEYCHAIN_PASSWORD" ]; then
+            security unlock-keychain -p "$MACOS_KEYCHAIN_PASSWORD" "$HOME/Library/Keychains/login.keychain-db"
           fi
 
           AUTH_ARGS=()
