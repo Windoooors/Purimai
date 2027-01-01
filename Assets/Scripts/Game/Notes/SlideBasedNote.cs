@@ -255,7 +255,11 @@ namespace Game.Notes
             var filter = new ContactFilter2D();
             filter.SetLayerMask(LayerMask.GetMask("Sensors"));
 
+            #if UNITY_6000
             addedCollider.Overlap(filter, overlapResults);
+            #else
+            addedCollider.OverlapCollider(filter, overlapResults);
+            #endif
 
             Destroy(addedCollider);
 

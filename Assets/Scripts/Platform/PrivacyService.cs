@@ -1,6 +1,9 @@
 using UI.Settings;
 using UnityEditor;
 using UnityEngine;
+#if UNITY_OPENHARMONY
+using UnityEngine.Localization;
+#endif
 
 namespace Platform
 {

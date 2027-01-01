@@ -527,8 +527,10 @@ namespace UI.LevelSelection
 
         private void OnSearchHintChanged(string localizedHint)
         {
+            #if !UNITY_OPENHARMONY
             if (_searchField != null)
                 _searchField.textEdition.placeholder = localizedHint;
+            #endif
         }
 
         private void OnSearchQueryCommitted(ChangeEvent<string> evt)
