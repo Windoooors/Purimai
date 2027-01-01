@@ -20,7 +20,7 @@ Purimai 支持单独和批量地导入谱面和主题
 :::
 ## 主题导入
 ::: info
-Purimai `2.0.0` 采用直带式 `.puriskin` 主题格式（支持静态贴图 `textures/`、120Hz 预渲染特效序列 `effects/*.pseq` 与音效 `sfx/`），详细制作规范请参考 [主题皮肤规范](./puriskin.md)。
+自 Purimai `v0.4.3` 起，音符动画效果不再使用 Animation，转而采用预渲染的方式实现，主题文件布局因此有较大变动。所以，Purimai 不再兼容 v2（`LoaderVersion: "2.0.0"`）之前的主题。如果您是主题创作者，请参考[主题规范](./puriskin.md)迁移您的主题。Purimai 交流群中已经发布辉、紫皮肤的 v2 版本，请自行获取安装。
 :::
 ### 导入主题
 1. 下载 `.puriskin` 格式的主题文件到设备
