@@ -1,5 +1,4 @@
 using Game.NoteEffects;
-using Game.Theming;
 using UI.Result;
 using Unity.Mathematics;
 using UnityEngine;
@@ -345,23 +344,7 @@ namespace Game.Notes.TapBasedNotes
 
             isFast = state.isFast;
 
-            ChartPlayer.Instance.holdRippleAnimators[lane - 1].Show(ThemeManager.HoldColorRelatedHoldEffect
-                ? isEach switch
-                {
-                    true => HoldRipperDisplayHandler.HoldPerfectHash,
-                    false => HoldRipperDisplayHandler.HoldGreatHash
-                }
-                : _headJudgeState switch
-                {
-                    JudgeState.CriticalPerfect => HoldRipperDisplayHandler.HoldPerfectHash,
-                    JudgeState.SemiCriticalPerfect => HoldRipperDisplayHandler.HoldPerfectHash,
-                    JudgeState.Perfect => HoldRipperDisplayHandler.HoldPerfectHash,
-                    JudgeState.Good => HoldRipperDisplayHandler.HoldGoodHash,
-                    JudgeState.QuarterGreat => HoldRipperDisplayHandler.HoldGreatHash,
-                    JudgeState.SemiGreat => HoldRipperDisplayHandler.HoldGreatHash,
-                    JudgeState.Great => HoldRipperDisplayHandler.HoldGreatHash,
-                    _ => HoldRipperDisplayHandler.HoldPerfectHash
-                });
+            ChartPlayer.Instance.holdRippleAnimators[lane - 1].ShowHoldRipple(_headJudgeState, isEach, false);
 
             if (isEx)
                 SfxManager.Instance.PlayExSound();

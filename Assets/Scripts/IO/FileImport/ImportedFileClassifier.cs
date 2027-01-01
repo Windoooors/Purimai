@@ -30,9 +30,12 @@ namespace IO.FileImport
             "LoaderVersion",
             "DisplayNameEn",
             "DisplayNameZh",
+            "Textures",
+            "Effects",
             "SfxData",
             "HasJudgeCircleColor",
-            "HoldColorRelatedHoldEffect"
+            "HoldColorRelatedHoldEffect",
+            "HoldGlowIntensity"
         };
 
         public static ImportedFileInfo Classify(
@@ -98,7 +101,6 @@ namespace IO.FileImport
             {
                 if (archiveSummary.NestedPackageCount > 0 ||
                     (archiveSummary.MaidataCount > 0 && archiveSummary.HasSkinMetadata))
-                {
                     return new ImportedFileInfo(
                         ImportedFileType.BundlePackage,
                         FileTypeMatchSource.ArchiveContentInspection,
@@ -108,7 +110,6 @@ namespace IO.FileImport
                         wantType,
                         sourceUri,
                         archiveSummary.MaidataCount);
-                }
 
                 if (archiveSummary.MaidataCount > 0)
                     return new ImportedFileInfo(
@@ -160,13 +161,11 @@ namespace IO.FileImport
             var hasReplacementChar = false;
 
             foreach (var entry in archive.Entries)
-            {
                 if (!string.IsNullOrEmpty(entry.FullName) && entry.FullName.IndexOf('\uFFFD') >= 0)
                 {
                     hasReplacementChar = true;
                     break;
                 }
-            }
 
             if (!hasReplacementChar)
                 return archive;

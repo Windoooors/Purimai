@@ -20,69 +20,27 @@ Purimai 支持单独和批量地导入谱面和主题
 :::
 ## 主题导入
 ::: info
-Purimai 的群聊当中分享有各类主题，您也可以根据下面的教程导入适用于 MajdataPlay 的主题
+Purimai `2.0.0` 采用直带式 `.puriskin` 主题格式（支持静态贴图 `textures/`、120Hz 预渲染特效序列 `effects/*.pseq` 与音效 `sfx/`），详细制作规范请参考 [主题皮肤规范](./puriskin.md)。
 :::
-### 导入一般的主题
-1. 下载 .puriskin 格式的主题文件到设备
-2. 在文件管理器中找到该文件，用 Purimai 打开它
-### 导入适合于 MajdataPlay 的主题
-1. 从 Purimai 群聊中下载 "Ported Theme Template.zip"
-2. 解压该压缩包，得到 Ported Theme Template 文件夹
-3. 处理 MajdataPlay 主题
-    - 下载并解压缩需要的 MajdataPlay 主题
-    - 将解压得到的文件放入 Ported Theme Template 文件夹
-    ::: tip
-    此时 Ported Theme Template 文件夹中的结构应当为：
-    ```
-    Ported Theme Template
-    ├── GameSkins
-    │   └── judge_circle_glow.png
-    ├── HoldSkins
-    │   ├── hold_break_on.png
-    │   ├── ...
-    ├── JudgeTextSkins
-    │   ├── fast.png
-    │   ├── judge_text_break_0.png
-    │   ├── ...
-    ├── metadata.json
-    ├── now_loading.png
-    ├── outline.png
-    ├── SlideOKSkins
-    │   ├── just_curv_l_fast_gd.png
-    │   ├── ...
-    ├── SlideSkins
-    │   ├── slide_break.png
-    │   ├── ...
-    ├── StarSkins
-    │   ├── star_break_double.png
-    │   ├── ...
-    ├── SubBackgourd.png
-    ├── TapSkins
-    │   ├── tap_break.png
-    │   ├── ...
-    ├── TouchHoldSkins
-    │   ├── touchhold_0.png
-    │   ├── ...
-    ├── TouchSkins
-    │   ├── touch_border_2_each.png
-    │   ├── ...
-    └── WifiSkins
-        ├── wifi_0.png
-        ├── ...
-    ```
-    :::
-4. 修改 metadata.json 中的各项属性（可选）
-5. 用 zip 压缩 Ported Theme Template，并将文件后缀名改为 .puriskin
-    ::: tip
-    此时主题文件的结构应当为
-    ```
-    Ported Theme Template.puriskin
-    ├── GameSkins
-    │   └── judge_circle_glow.png
-    ├── ...
-    ```
-    :::
-6. 像一般主题一样导入 Purimai
+### 导入主题
+1. 下载 `.puriskin` 格式的主题文件到设备
+2. 在文件管理器中找到该文件，选择用 Purimai 打开即可自动导入
+::: tip
+`.puriskin`（ZIP 归档）的目录结构如下：
+```text
+my_skin.puriskin
+├── metadata.json
+├── textures/
+│   ├── tap.png
+│   └── ...
+├── effects/
+│   ├── tap_burst_perfect.pseq
+│   └── ...
+└── sfx/
+    ├── perfect_sound.wav
+    └── ...
+```
+:::
 
 ## 批量导入
 你可以将 .adx 和 .purimai 文件放进同一个 zip 压缩包中，

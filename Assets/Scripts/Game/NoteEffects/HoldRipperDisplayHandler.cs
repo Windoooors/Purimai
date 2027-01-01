@@ -1,70 +1,83 @@
-using System.Collections;
-using System.Collections.Generic;
+using Game.Notes;
+using Game.Theming;
 using UnityEngine;
 
 namespace Game.NoteEffects
 {
     public class HoldRipperDisplayHandler : MonoBehaviour
     {
-        private static readonly int ResetHash = Animator.StringToHash("Reset");
-        public static readonly int HoldPerfectHash = Animator.StringToHash("HoldPerfect");
-        public static readonly int HoldGreatHash = Animator.StringToHash("HoldGreat");
-        public static readonly int HoldGoodHash = Animator.StringToHash("HoldGood");
-
         public float duration = 0.1f;
+        public int sortingLayerId;
+        public int sortingOrder;
+        private bool _initialized;
 
-        private readonly List<SpriteRenderer> _spriteRenderers = new();
-        private Animator _animator;
-
-        private Coroutine _coroutine;
+        private EffectSequencePlayer _player;
 
         public void Awake()
         {
-            _animator = GetComponent<Animator>();
-
-            _spriteRenderers.AddRange(GetComponentsInChildren<SpriteRenderer>());
+            EnsureInitialized();
         }
 
-        public void Show(string triggerName)
+        public void ShowHoldRipple(JudgeState headJudgeState, bool isEach, bool isTouch)
         {
-            Show(Animator.StringToHash(triggerName));
-        }
+            EnsureInitialized();
 
-        public void Show(int triggerHash)
-        {
-            if (_coroutine != null)
-                StopCoroutine(_coroutine);
+            string key;
+            if (ThemeManager.HoldColorRelatedHoldEffect)
+                key = isEach
+                    ? isTouch ? SkinKeys.TouchHoldRipplePerfect : SkinKeys.TapHoldRipplePerfect
+                    : isTouch
+                        ? SkinKeys.TouchHoldRippleGreat
+                        : SkinKeys.TapHoldRippleGreat;
+            else
+                key = headJudgeState switch
+                {
+                    JudgeState.Good => isTouch ? SkinKeys.TouchHoldRippleGood : SkinKeys.TapHoldRippleGood,
+                    JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat
+                        => isTouch ? SkinKeys.TouchHoldRippleGreat : SkinKeys.TapHoldRippleGreat,
+                    _ => isTouch ? SkinKeys.TouchHoldRipplePerfect : SkinKeys.TapHoldRipplePerfect
+                };
 
-            _animator.enabled = true;
-            SetRenderersEnabled(true);
-
-            _animator.SetTrigger(triggerHash);
+            _player.Play(key);
         }
 
         public void Hide()
         {
-            _animator.SetTrigger(ResetHash);
-
-            if (_coroutine != null)
-                StopCoroutine(_coroutine);
-
-            _coroutine = StartCoroutine(WaitAndDisable());
-
-            return;
-
-            IEnumerator WaitAndDisable()
-            {
-                yield return new WaitForSeconds(duration);
-
-                _animator.enabled = false;
-                SetRenderersEnabled(false);
-            }
+            EnsureInitialized();
+            _player.Stop();
         }
 
-        private void SetRenderersEnabled(bool isEnabled)
+        private void EnsureInitialized()
         {
-            for (var i = 0; i < _spriteRenderers.Count; i++)
-                _spriteRenderers[i].enabled = isEnabled;
+            if (_initialized)
+                return;
+
+            _initialized = true;
+            SkinRuntimeBinder.EnsureSkinLoaded();
+
+            var legacyAnimator = GetComponent<Animator>();
+            if (legacyAnimator)
+                legacyAnimator.enabled = false;
+
+            var layer = sortingLayerId;
+            var order = sortingOrder;
+
+            var renderers = GetComponentsInChildren<SpriteRenderer>(true);
+            for (var i = 0; i < renderers.Length; i++)
+            {
+                if (i == 0 && layer == 0)
+                {
+                    layer = renderers[i].sortingLayerID;
+                    order = renderers[i].sortingOrder;
+                }
+
+                renderers[i].enabled = false;
+            }
+
+            var playerGo = new GameObject("HoldRippleEffectPlayer");
+            playerGo.transform.SetParent(transform, false);
+            _player = playerGo.AddComponent<EffectSequencePlayer>();
+            _player.Initialize(Vector3.zero, Quaternion.identity, layer, order);
         }
     }
 }

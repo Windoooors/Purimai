@@ -6,6 +6,7 @@ using Game.Notes;
 using Game.Notes.NormalIndividualSlides;
 using Game.Notes.TapBasedNotes;
 using Game.Notes.TouchBasedNotes;
+using Game.Theming;
 using MajSimai;
 using UI.Settings;
 using UnityEngine;
@@ -16,7 +17,7 @@ namespace Game
 {
     public class NoteGenerator : MonoBehaviour
     {
-        private const int GlobalCueSoundOffset = 30;
+        private const int GlobalCueSoundOffset = 0;
         private static NoteGenerator _instance;
 
         public Tap[] tapPrefabs;
@@ -105,6 +106,7 @@ namespace Game
             _flipVertically = SettingsPool.GetValue("flip_vertically") == 1;
 
             _instance = this;
+            SkinRuntimeBinder.BindNoteGenerator(this);
         }
 
         public void GenerateNotes(SimaiChart simaiChart, float firstNoteTime, bool largeTouches)
@@ -663,8 +665,11 @@ namespace Game
         public class SlideJudgeDisplayDataObject
         {
             public Sprite[] normalSlideJudgeSprites;
+            public Texture2D[] normalSlideJudgeGlowingTextures;
             public Sprite[] circleSlideJudgeSprites;
+            public Texture2D[] circleSlideJudgeGlowingTextures;
             public Sprite[] wifiSlideJudgeSprites;
+            public Texture2D[] wifiSlideJudgeGlowingTextures;
         }
     }
 }

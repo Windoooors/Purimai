@@ -19,6 +19,9 @@ hero:
     - theme: alt
       text: GitHub
       link: "https://github.com/Windoooors/Purimai"
+    - theme: alt
+      text: 爱发电
+      link: "https://ifdian.net/a/setchinishere"
 
 features:
   - title: 主题系统

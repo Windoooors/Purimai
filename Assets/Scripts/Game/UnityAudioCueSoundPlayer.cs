@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Game.Theming;
 using UI.Settings;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -22,7 +23,7 @@ namespace Game
         private int[] _timeTableMs = Array.Empty<int>();
         private float _volume;
 
-        public override void Initialize(int[] timeTableInMilliSeconds)
+        public override void Initialize(int[] timeTableInMilliSeconds, string soundKey = SkinKeys.SfxCue)
         {
             CheckDisposed();
             ReleaseResources();
@@ -46,7 +47,13 @@ namespace Game
             if (_volume <= 0f)
                 return;
 
-            _cueClip = LoadCueClip();
+            _cueClip = LoadCueClip(soundKey);
+            if (!_cueClip)
+            {
+                _timeTableMs = Array.Empty<int>();
+                return;
+            }
+
             _clipDuration = _cueClip.samples / (double)_cueClip.frequency;
 
             var hostObject = new GameObject("[UnityAudioCueSoundPlayer]");
@@ -115,6 +122,11 @@ namespace Game
             while (_scheduleIndex < _timeTableMs.Length)
             {
                 var cueDspTime = _songZeroDspTime + _timeTableMs[_scheduleIndex] / 1000.0;
+                if (cueDspTime < nowDsp)
+                {
+                    _scheduleIndex++;
+                    continue;
+                }
 
                 if (TryScheduleSingleCue(cueDspTime, nowDsp))
                     _scheduleIndex++;
@@ -210,15 +222,24 @@ namespace Game
             _timeTableMs = Array.Empty<int>();
         }
 
-        private static AudioClip LoadCueClip()
+        private static AudioClip LoadCueClip(string soundKey)
         {
-            var soundData = SfxManager.Instance.GameSoundNameData.audioSoundNameDataDict["cue"];
+            if (string.IsNullOrEmpty(soundKey) ||
+                !SfxManager.Instance.GameSoundNameData.audioSoundNameDataDict.TryGetValue(soundKey, out var soundData))
+                return null;
+
             if (soundData.inStreamingAssets)
             {
                 var path = Path.Combine(soundData.directoryRelativeToStreamingAssets,
                     soundData.fileNameRelativeToDirectory);
+                if (!BetterStreamingAssets.FileExists(path))
+                    return null;
+
                 return UnityAudioHandler.LoadClip(BetterStreamingAssets.ReadAllBytes(path));
             }
+
+            if (!File.Exists(soundData.fileNameRelativeToDirectory))
+                return null;
 
             return UnityAudioHandler.LoadClip(soundData.fileNameRelativeToDirectory);
         }

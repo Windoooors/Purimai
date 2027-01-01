@@ -98,7 +98,7 @@ namespace UI.Settings
 
             _audioHandler =
                 AudioHandlerBase.Create(
-                    BetterStreamingAssets.ReadAllBytes("default_sfx/user_interface_sfx/calibration_beat.wav"));
+                    BetterStreamingAssets.ReadAllBytes("user_interface_sfx/calibration_beat.wav"));
 
             _audioHandler.Play();
             _audioHandler.Volume = 0;

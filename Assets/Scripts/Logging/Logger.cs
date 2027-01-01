@@ -1,7 +1,9 @@
 using System;
 using System.IO;
 using System.Runtime.CompilerServices;
+#if !UNITY_EDITOR
 using System.Threading.Tasks;
+#endif
 using Serilog;
 using UnityEngine;
 
@@ -107,7 +109,7 @@ namespace Logging
             Log.Logger = new LoggerConfiguration()
                 .MinimumLevel.Debug()
                 .WriteTo.File(
-                    path: logFilePath,
+                    logFilePath,
                     rollingInterval: RollingInterval.Day,
                     retainedFileCountLimit: RetainedDays,
                     flushToDiskInterval: TimeSpan.FromSeconds(1),

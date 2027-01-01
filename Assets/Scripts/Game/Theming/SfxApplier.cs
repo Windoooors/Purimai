@@ -1,59 +1,78 @@
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 
 namespace Game.Theming
 {
     public static class SfxApplier
     {
-        private static Dictionary<string, AudioSoundNameData> _defaultSfxData;
-
         public static void LoadSfx()
         {
-            if (_defaultSfxData == null)
-            {
-                _defaultSfxData = new Dictionary<string, AudioSoundNameData>();
+            if (SfxManager.Instance == null)
+                return;
 
-                foreach (var pair in SfxManager.Instance.GameSoundNameData.audioSoundNameDataDict)
-                    _defaultSfxData.Add(pair.Key, pair.Value);
+            ThemeData owner = null;
+            var sfxMask = 1 << (int)SkinModule.Sfx;
+            for (var i = 0; i < ThemeManager.SkinDataList.Count; i++)
+            {
+                var candidate = ThemeManager.SkinDataList[i];
+                if ((candidate.AppliedModules & sfxMask) != 0)
+                {
+                    owner = candidate;
+                    break;
+                }
             }
 
-            ThemeManager.SkinDataList.ForEach(x =>
-            {
-                if ((x.AppliedModules & (1 << 7)) == 0)
-                    return;
-
-                var list = ThemeApplier.Instance.GetSfxPieceDataList();
-                LoadSingleSfxData(x, list);
-            });
+            owner ??= ThemeManager.DefaultTheme;
+            ApplySfxFromTheme(owner);
         }
 
-        private static void LoadSingleSfxData(ThemeData themeData, List<SfxPieceData> list)
+        private static void ApplySfxFromTheme(ThemeData themeData)
         {
-            foreach (var sfxPieceData in list)
+            var soundDict = SfxManager.Instance.GameSoundNameData.audioSoundNameDataDict;
+
+            for (var i = 0; i < SkinKeys.AllSfx.Count; i++)
             {
-                var match = themeData.themeDataDto.SfxData.ToList().Find(x => x.Key == sfxPieceData.key);
+                var spec = SkinKeys.AllSfx[i];
+                var entry = FindSfxEntry(themeData.themeDataDto.SfxData, spec.Key);
+                var relPath = !string.IsNullOrWhiteSpace(entry?.Path) ? entry.Path : spec.DefaultRelativePath;
 
-                var path = match != null ? Path.Combine(themeData.Path, match.Path) : "";
-
-                if (!File.Exists(path)) path = Path.Combine(themeData.Path, "GameSfx/" + sfxPieceData.key + ".wav");
-                if (!File.Exists(path))
-                    path = Path.Combine(themeData.Path, "GameSfx/" + sfxPieceData.key + ".wav");
-                if (!File.Exists(path))
+                if (themeData.InStreamingAssets)
                 {
-                    SfxManager.Instance.GameSoundNameData.audioSoundNameDataDict[sfxPieceData.key] =
-                        _defaultSfxData[sfxPieceData.key];
+                    soundDict[spec.Key] = CreateDefaultStreamingSound(spec);
                     continue;
                 }
 
-                SfxManager.Instance.GameSoundNameData.audioSoundNameDataDict[sfxPieceData.key] =
-                    new AudioSoundNameData(path)
+                var fullPath = Path.Combine(themeData.Path, relPath);
+                if (File.Exists(fullPath))
+                    soundDict[spec.Key] = new AudioSoundNameData(fullPath)
                     {
                         inStreamingAssets = false
                     };
+                else
+                    soundDict[spec.Key] = CreateDefaultStreamingSound(spec);
             }
 
             SfxManager.Instance.AdaptToSettings();
+        }
+
+        private static AudioSoundNameData CreateDefaultStreamingSound(in SkinSfxSpec spec)
+        {
+            return new AudioSoundNameData(spec.DefaultRelativePath)
+            {
+                directoryRelativeToStreamingAssets = SkinKeys.DefaultSkinFolder + "/",
+                inStreamingAssets = true
+            };
+        }
+
+        private static SfxPieceDataDto FindSfxEntry(SfxPieceDataDto[] entries, string key)
+        {
+            if (entries == null)
+                return null;
+
+            for (var i = 0; i < entries.Length; i++)
+                if (entries[i] != null && entries[i].Key == key)
+                    return entries[i];
+
+            return null;
         }
     }
 }

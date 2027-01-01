@@ -1,3 +1,4 @@
+using Game.Theming;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -10,7 +11,6 @@ namespace Game.NoteEffects
         private const float TapPeak = 1.5f;
         private const int TapRepeatTimes = 2;
 
-        private const float HoldPeak = 1f;
         private const int HoldRepeatTimes = 3;
 
         private const float SlidePeak = 0.5f;
@@ -46,11 +46,15 @@ namespace Game.NoteEffects
             _time += Time.deltaTime;
 
             var phase = _time % TotalDuration;
+            var holdWave = math.abs(phase % _holdDuration / _holdDuration - 0.5f) * 2f;
 
-            BreakSlideGlowingPhase = math.abs(phase % _slideDuration / _slideDuration - 0.5f) * 2 * SlidePeak;
-            TapBreakGlowingPhase = math.abs(phase % _tapDuration / _tapDuration - 0.5f) * 2 * TapPeak;
-            HoldGlowingPhase = math.abs(phase % _holdDuration / _holdDuration - 0.5f) * 2 * HoldPeak;
-            HoldNormalPhase = 0;
+            BreakSlideGlowingPhase = math.abs(phase % _slideDuration / _slideDuration - 0.5f) * 2f * SlidePeak;
+            TapBreakGlowingPhase = math.abs(phase % _tapDuration / _tapDuration - 0.5f) * 2f * TapPeak;
+            HoldGlowingPhase = math.lerp(
+                ThemeManager.HoldGlowMinIntensity,
+                ThemeManager.HoldGlowMaxIntensity,
+                holdWave);
+            HoldNormalPhase = 0f;
         }
     }
 }

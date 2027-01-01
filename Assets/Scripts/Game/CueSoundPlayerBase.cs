@@ -1,4 +1,5 @@
 using System;
+using Game.Theming;
 
 namespace Game
 {
@@ -24,7 +25,7 @@ namespace Game
 #endif
         }
 
-        public abstract void Initialize(int[] timeTableInMilliSeconds);
+        public abstract void Initialize(int[] timeTableInMilliSeconds, string soundKey = SkinKeys.SfxCue);
         public abstract void Play(int delayInMilliSeconds);
         public abstract void Pause();
 

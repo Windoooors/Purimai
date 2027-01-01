@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Logging;
+#if UNITY_OPENHARMONY
 using Platform;
+#endif
 
 namespace UI.Settings
 {

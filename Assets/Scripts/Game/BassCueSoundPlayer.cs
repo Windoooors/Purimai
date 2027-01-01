@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using AOT;
+using Game.Theming;
 using ManagedBass;
 using ManagedBass.Mix;
 using UI.Settings;
@@ -76,7 +77,7 @@ namespace Game
             Dispose();
         }
 
-        public override void Initialize(int[] timeTableInMilliSeconds)
+        public override void Initialize(int[] timeTableInMilliSeconds, string soundKey = SkinKeys.SfxCue)
         {
             CheckDisposed();
             ReleaseResources();
@@ -100,7 +101,7 @@ namespace Game
             var sampleRate = mixerInfo.Frequency > 0 ? mixerInfo.Frequency : GlobalAudioMixer.SampleRate;
             var channels = mixerInfo.Channels > 0 ? mixerInfo.Channels : GlobalAudioMixer.Channels;
 
-            var cuePcmBytes = LoadCuePcm16(sampleRate, channels);
+            var cuePcmBytes = LoadCuePcm16(sampleRate, channels, soundKey);
             if (cuePcmBytes.Length == 0)
                 return;
 
@@ -134,7 +135,7 @@ namespace Game
             {
                 silentPreRollFrames = 0;
                 resumeStartSongFrame = -delayFrames;
-                minOnsetSongFrame = long.MinValue;
+                minOnsetSongFrame = -delayFrames;
             }
             else if (_pausedSongFrame <= 0)
             {
@@ -235,18 +236,27 @@ namespace Game
             _renderer = null;
         }
 
-        private static byte[] LoadCuePcm16(int sampleRate, int channels)
+        private static byte[] LoadCuePcm16(int sampleRate, int channels, string soundKey)
         {
-            var soundData = SfxManager.Instance.GameSoundNameData.audioSoundNameDataDict["cue"];
+            if (string.IsNullOrEmpty(soundKey) ||
+                !SfxManager.Instance.GameSoundNameData.audioSoundNameDataDict.TryGetValue(soundKey, out var soundData))
+                return Array.Empty<byte>();
+
             byte[] encodedBytes;
             if (soundData.inStreamingAssets)
             {
                 var path = Path.Combine(soundData.directoryRelativeToStreamingAssets,
                     soundData.fileNameRelativeToDirectory);
+                if (!BetterStreamingAssets.FileExists(path))
+                    return Array.Empty<byte>();
+
                 encodedBytes = BetterStreamingAssets.ReadAllBytes(path);
             }
             else
             {
+                if (!File.Exists(soundData.fileNameRelativeToDirectory))
+                    return Array.Empty<byte>();
+
                 encodedBytes = File.ReadAllBytes(soundData.fileNameRelativeToDirectory);
             }
 

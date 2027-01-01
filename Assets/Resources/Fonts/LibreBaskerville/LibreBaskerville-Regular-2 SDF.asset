@@ -1,5 +1,5 @@
 %YAML 1.1
-%TAG !u! tag:yousandi.cn,2023:
+%TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15,6 +15,7 @@ MonoBehaviour:
   m_Version: 1.1.0
   m_Material: {fileID: 6353790362866601221}
   m_SourceFontFileGUID: 5004f49d686ab4499ad40c876c8a9fe2
+  m_ShowObsoleteProperties: 0
   m_fontAssetCreationEditorSettings:
     sourceFontFileGUID: 5004f49d686ab4499ad40c876c8a9fe2
     faceIndex: 0
@@ -37,6 +38,7 @@ MonoBehaviour:
   m_SourceFontFilePath: 
   m_AtlasPopulationMode: 1
   InternalDynamicOS: 0
+  IsEditorFont: 0
   m_FaceInfo:
     m_FaceIndex: 0
     m_FamilyName: Libre Baskerville
@@ -65,6 +67,7 @@ MonoBehaviour:
   - {fileID: 6110556389919980491}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 1
+  m_GetFontFeatures: 1
   m_ClearDynamicDataOnBuild: 1
   m_AtlasWidth: 1024
   m_AtlasHeight: 1024
@@ -152287,6 +152290,7 @@ MonoBehaviour:
       m_FeatureLookupFlags: 1142292480
     m_MarkToBaseAdjustmentRecords: []
     m_MarkToMarkAdjustmentRecords: []
+  m_ShouldReimportFontFeatures: 0
   m_FallbackFontAssetTable:
   - {fileID: 11400000, guid: 402fd9e604f6445b2a32bc7140f536d4, type: 2}
   m_FontWeightTable:
@@ -152326,21 +152330,12 @@ Texture2D:
   m_ImageContentsHash:
     serializedVersion: 2
     Hash: 00000000000000000000000000000000
-  m_ForcedFallbackFormat: 4
-  m_DownscaleFallback: 0
   m_IsAlphaChannelOptional: 0
-  serializedVersion: 6
+  serializedVersion: 4
   m_Width: 1
   m_Height: 1
   m_CompleteImageSize: 1
   m_MipsStripped: 0
-  m_WebStreaming: 0
-  m_StreamingEntry:
-    guid: 00000000000000000000000000000000
-    hash:
-      serializedVersion: 2
-      Hash: 00000000000000000000000000000000
-    formats: 
   m_TextureFormat: 1
   m_MipCount: 1
   m_IsReadable: 1
@@ -152371,9 +152366,6 @@ Texture2D:
     offset: 0
     size: 0
     path: 
-  m_OriginalWidth: 0
-  m_OriginalHeight: 0
-  m_OriginalAssetGuid: 00000000000000000000000000000000
 --- !u!21 &6353790362866601221
 Material:
   serializedVersion: 8
@@ -152430,3 +152422,4 @@ Material:
     - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
     - _UnderlayColor: {r: 0, g: 0, b: 0, a: 0.5}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1

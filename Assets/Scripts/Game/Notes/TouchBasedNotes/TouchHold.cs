@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Game.NoteEffects;
-using Game.Theming;
 using UI.Result;
 using Unity.Mathematics;
 using UnityEngine;
@@ -195,23 +194,7 @@ namespace Game.Notes.TouchBasedNotes
 
         private void PlayHoldAnimation(JudgeState targetJudgeState)
         {
-            _holdAnimator.Show(ThemeManager.HoldColorRelatedHoldEffect
-                ? isEach switch
-                {
-                    true => HoldRipperDisplayHandler.HoldPerfectHash,
-                    false => HoldRipperDisplayHandler.HoldGreatHash
-                }
-                : targetJudgeState switch
-                {
-                    JudgeState.CriticalPerfect => HoldRipperDisplayHandler.HoldPerfectHash,
-                    JudgeState.SemiCriticalPerfect => HoldRipperDisplayHandler.HoldPerfectHash,
-                    JudgeState.Perfect => HoldRipperDisplayHandler.HoldPerfectHash,
-                    JudgeState.Good => HoldRipperDisplayHandler.HoldGoodHash,
-                    JudgeState.QuarterGreat => HoldRipperDisplayHandler.HoldGreatHash,
-                    JudgeState.SemiGreat => HoldRipperDisplayHandler.HoldGreatHash,
-                    JudgeState.Great => HoldRipperDisplayHandler.HoldGreatHash,
-                    _ => HoldRipperDisplayHandler.HoldPerfectHash
-                });
+            _holdAnimator.ShowHoldRipple(targetJudgeState, isEach, true);
         }
 
         private float GetTouchGroupHeadJudgedProportion()

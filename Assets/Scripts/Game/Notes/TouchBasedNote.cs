@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Game.NoteEffects;
+using Game.Notes.TouchBasedNotes;
+using Game.Theming;
 using UI.Result;
 using UI.Settings;
 using UnityEngine;
@@ -179,9 +181,7 @@ namespace Game.Notes
                     case 1:
                         if (judgeState is not JudgeState.SemiCriticalPerfect and not JudgeState.Perfect)
                         {
-                            OffsetDisplayAnimator.Show(isFast
-                                ? TapJudgeDisplayHandler.ShowFastHash
-                                : TapJudgeDisplayHandler.ShowLateHash);
+                            OffsetDisplayAnimator.ShowOffset(isFast);
                             if (isFast)
                                 Scoreboard.FastCount++;
                             else
@@ -190,9 +190,7 @@ namespace Game.Notes
 
                         break;
                     case 2:
-                        OffsetDisplayAnimator.Show(isFast
-                            ? TapJudgeDisplayHandler.ShowFastHash
-                            : TapJudgeDisplayHandler.ShowLateHash);
+                        OffsetDisplayAnimator.ShowOffset(isFast);
                         if (isFast)
                             Scoreboard.FastCount++;
                         else
@@ -201,24 +199,14 @@ namespace Game.Notes
                 }
             }
 
-            switch (judgeState)
-            {
-                case JudgeState.Perfect or JudgeState.CriticalPerfect or JudgeState.SemiCriticalPerfect:
-                    _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowPerfectHash); break;
-                case JudgeState.Great or JudgeState.SemiGreat or JudgeState.QuarterGreat:
-                    _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowGreatHash); break;
-                case JudgeState.Good:
-                    _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowGoodHash); break;
-                case JudgeState.Miss:
-                    _judgeDisplayAnimator.Show(TapJudgeDisplayHandler.ShowMissHash); break;
-            }
+            _judgeDisplayAnimator.ShowTouchBasedJudge(judgeState, this is TouchHold);
 
             if (judgeState == JudgeState.Miss) return;
 
             if (withFireworks)
             {
                 _fireworksDisplayAnimator.transform.position = transform.position;
-                _fireworksDisplayAnimator.Show(TapJudgeDisplayHandler.ShowFireworksHash);
+                _fireworksDisplayAnimator.ShowSingleEffect(SkinKeys.Fireworks);
             }
 
             if (sensorId.Length > 0 && sensorId[0] == 'A')
