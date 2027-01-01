@@ -9,7 +9,7 @@ description: Purimai 官方下载与安装教程：涵盖 iOS、Android 以及 H
 ## Android
 1. 从 [GitHub](https://github.com/Windoooors/Purimai/releases) 下载 Purimai 的 apk 文件并安装
 ## HarmonyOS NEXT
-1. [接受测试邀请](https://appgallery.huawei.com/link/invite-test-wap?taskId=e916d1e765fd67d65bad5b702bb6505e&invitationCode=3d4KZbFmqq9)
+1. [接受测试邀请](https://appgallery.huawei.com/link/invite-test-wap?taskId=0709b028a7336e62b85e0c13ca56f6f6&invitationCode=3d4KZbFmqq9)
 
 ## FAQ
 - Q. 遇到了 Bug？
