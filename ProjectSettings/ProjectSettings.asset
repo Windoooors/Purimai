@@ -186,7 +186,7 @@ PlayerSettings:
   loadStoreDebugModeEnabled: 0
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
-  bundleVersion: 0.4.1
+  bundleVersion: 0.4.3
   preloadedAssets:
   - {fileID: 0}
   - {fileID: 11400000, guid: 8ce1ed979496a47569009d9be3466404, type: 2}
@@ -1354,7 +1354,7 @@ PlayerSettings:
   openHarmonyDeviceTypes: 7
   openHarmonyAppIconTypes: 1
   openHarmonySupportWindowModes: 1
-  OpenHarmonyBundleVersionCode: 104
+  OpenHarmonyBundleVersionCode: 106
   forceOpenHarmonyInternetPermission: 0
   forceOpenHarmonySDCardPermission: 0
   openHarmonyUseLowAccuracyLocation: 0

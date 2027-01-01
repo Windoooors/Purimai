@@ -22,6 +22,7 @@ MonoBehaviour:
       type: 3}
     debugCoarseDepthShader: {fileID: 4800000, guid: fba25e4299b148d3a3a56badad070f0e,
       type: 3}
+    blitPS: {fileID: 4800000, guid: c17132b1f77d20942aa75f8429c0f8bc, type: 3}
   m_RendererFeatures: []
   m_RendererFeatureMap: 
   m_UseNativeRenderPass: 0
